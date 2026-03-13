@@ -47,7 +47,7 @@ class _MyHomePageState extends State<MyHomePage> {
         child: Column(
           mainAxisAlignment: .center,
           children: [
-            const Text('Aboubakr Boulahya 5irman Mandi'),
+            const Text('Aboubakr Boulahya 5irman JAMAL BOUKDF'),
             Text(
               '$_counter',
               style: Theme.of(context).textTheme.headlineMedium,
