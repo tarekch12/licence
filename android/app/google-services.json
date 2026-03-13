@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "341434092341",
+    "project_id": "licence-7271e",
+    "storage_bucket": "licence-7271e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:341434092341:android:2f537f2b11a98d82ce5a7c",
+        "android_client_info": {
+          "package_name": "com.example.licence"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCoTtvJ4qUam03q7fkqGvTUdlNaC_J_pBg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
