@@ -1,20 +1,28 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:licence/main.dart';
+import 'package:licence/app/job_connect_app.dart';
 
 void main() {
-  testWidgets('job connect screen shows role-based onboarding', (
+  testWidgets('job connect routes from auth choice to poster profile', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(const JobConnectApp());
 
-    expect(find.text('Job Connect'), findsOneWidget);
-    expect(find.text('Build your access'), findsOneWidget);
-    expect(find.text('Candidate registration'), findsOneWidget);
+    expect(find.text('Choose how the user enters the app'), findsOneWidget);
+
+    await tester.tap(find.text('Open sign up'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Account registration'), findsOneWidget);
+
+    await tester.tap(find.text('Create account and select type'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Select Type'), findsOneWidget);
 
     await tester.tap(find.text('Poster'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Poster registration'), findsOneWidget);
-    expect(find.text('Create poster account'), findsOneWidget);
+    expect(find.text('Complete poster profile'), findsOneWidget);
+    expect(find.text('Publish poster profile'), findsOneWidget);
   });
 }
