@@ -17,12 +17,12 @@ class JobConnectApp extends StatelessWidget {
       title: 'Job Connect',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF0F766E),
+          seedColor: const Color(0xFF2563EB),
           brightness: Brightness.light,
         ),
-        scaffoldBackgroundColor: const Color(0xFFF4F1EA),
+        scaffoldBackgroundColor: const Color(0xFFF5F7FB),
         useMaterial3: true,
-        fontFamily: 'Georgia',
+        fontFamily: 'Roboto',
       ),
       initialRoute: AppRoutes.authChoice,
       onGenerateRoute: (settings) {
@@ -33,9 +33,8 @@ class JobConnectApp extends StatelessWidget {
               settings: settings,
             );
           case AppRoutes.authForm:
-            final mode = settings.arguments as AuthMode? ?? AuthMode.signUp;
             return MaterialPageRoute<void>(
-              builder: (_) => AuthFormScreen(mode: mode),
+              builder: (_) => const AuthFormScreen(),
               settings: settings,
             );
           case AppRoutes.accountType:

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:licence/models/app_flow.dart';
-import 'package:licence/widgets/field_preview_tile.dart';
+import 'package:licence/widgets/app_text_field.dart';
 import 'package:licence/widgets/page_shell.dart';
 
-class CandidateProfileScreen extends StatelessWidget {
+class CandidateProfileScreen extends StatefulWidget {
   const CandidateProfileScreen({
     super.key,
     required this.mode,
@@ -12,77 +12,115 @@ class CandidateProfileScreen extends StatelessWidget {
   final AuthMode mode;
 
   @override
+  State<CandidateProfileScreen> createState() => _CandidateProfileScreenState();
+}
+
+class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
+  late final TextEditingController _nameController;
+  late final TextEditingController _cvController;
+  late final TextEditingController _specialtiesController;
+  late final TextEditingController _experienceController;
+  late final TextEditingController _domainController;
+  late final TextEditingController _locationController;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController();
+    _cvController = TextEditingController();
+    _specialtiesController = TextEditingController();
+    _experienceController = TextEditingController();
+    _domainController = TextEditingController();
+    _locationController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _cvController.dispose();
+    _specialtiesController.dispose();
+    _experienceController.dispose();
+    _domainController.dispose();
+    _locationController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return PageShell(
       title: 'User Profile',
-      headline: 'Candidate setup for searching jobs and presenting a clear CV.',
-      description:
-          'This screen is dedicated to the user profile after authentication and type selection.',
+      headline: 'Complete your profile.',
+      description: 'Add CV and core info.',
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            mode == AuthMode.signUp ? 'Complete candidate profile' : 'Update candidate profile',
+            widget.mode == AuthMode.signUp ? 'Candidate profile' : 'Edit profile',
             style: const TextStyle(
-              fontSize: 28,
+              fontSize: 22,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF1D2A30),
+              color: Color(0xFF111827),
             ),
           ),
           const SizedBox(height: 8),
           const Text(
-            'Recommended fields for the user: CV, name, specialties, phone, preferred domain, and experience.',
+            'Use real fields for the candidate info.',
             style: TextStyle(
-              fontSize: 15,
-              height: 1.5,
-              color: Color(0xFF55646C),
+              fontSize: 14,
+              height: 1.4,
+              color: Color(0xFF6B7280),
             ),
           ),
-          const SizedBox(height: 24),
-          const Wrap(
-            spacing: 14,
-            runSpacing: 14,
-            children: [
-              FieldPreviewTile(
-                label: 'Full name',
-                hint: 'Aboubakr Boulahya',
-                icon: Icons.badge_outlined,
-              ),
-              FieldPreviewTile(
-                label: 'CV file',
-                hint: 'Resume_2026.pdf',
-                icon: Icons.description_outlined,
-              ),
-              FieldPreviewTile(
-                label: 'Specialties',
-                hint: 'Flutter, UI Design, Firebase',
-                icon: Icons.workspace_premium_outlined,
-              ),
-              FieldPreviewTile(
-                label: 'Experience',
-                hint: 'Junior / Mid / Senior',
-                icon: Icons.trending_up,
-              ),
-              FieldPreviewTile(
-                label: 'Preferred domain',
-                hint: 'Mobile development',
-                icon: Icons.cases_outlined,
-              ),
-              FieldPreviewTile(
-                label: 'Location',
-                hint: 'Algiers, Algeria',
-                icon: Icons.location_on_outlined,
-              ),
-            ],
+          const SizedBox(height: 20),
+          AppTextField(
+            controller: _nameController,
+            label: 'Full name',
+            hint: 'Aboubakr Boulahya',
+            icon: Icons.badge_outlined,
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 12),
+          AppTextField(
+            controller: _cvController,
+            label: 'CV file',
+            hint: 'Resume_2026.pdf',
+            icon: Icons.description_outlined,
+          ),
+          const SizedBox(height: 12),
+          AppTextField(
+            controller: _specialtiesController,
+            label: 'Specialties',
+            hint: 'Flutter, UI Design',
+            icon: Icons.workspace_premium_outlined,
+          ),
+          const SizedBox(height: 12),
+          AppTextField(
+            controller: _experienceController,
+            label: 'Experience',
+            hint: 'Junior / Mid / Senior',
+            icon: Icons.trending_up,
+          ),
+          const SizedBox(height: 12),
+          AppTextField(
+            controller: _domainController,
+            label: 'Preferred domain',
+            hint: 'Mobile development',
+            icon: Icons.cases_outlined,
+          ),
+          const SizedBox(height: 12),
+          AppTextField(
+            controller: _locationController,
+            label: 'Location',
+            hint: 'Algiers, Algeria',
+            icon: Icons.location_on_outlined,
+          ),
+          const SizedBox(height: 20),
           FilledButton.icon(
             onPressed: () {},
             icon: const Icon(Icons.check_circle_outline),
-            label: const Text('Save candidate profile'),
+            label: const Text('Save profile'),
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFF0F766E),
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              minimumSize: const Size(double.infinity, 54),
+              backgroundColor: const Color(0xFF111827),
             ),
           ),
         ],

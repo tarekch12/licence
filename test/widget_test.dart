@@ -7,22 +7,25 @@ void main() {
   ) async {
     await tester.pumpWidget(const JobConnectApp());
 
-    expect(find.text('Choose how the user enters the app'), findsOneWidget);
+    expect(find.text('Sign in'), findsWidgets);
 
-    await tester.tap(find.text('Open sign up'));
+    await tester.tap(find.text('No account? Sign up'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Account registration'), findsOneWidget);
+    expect(find.text('Sign up'), findsWidgets);
 
-    await tester.tap(find.text('Create account and select type'));
+    await tester.tap(find.text('Sign up').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Select Type'), findsOneWidget);
+    expect(find.text('Select the account role.'), findsOneWidget);
 
     await tester.tap(find.text('Poster'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Complete poster profile'), findsOneWidget);
-    expect(find.text('Publish poster profile'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Poster profile'), findsOneWidget);
+    expect(find.text('Publish profile'), findsOneWidget);
   });
 }

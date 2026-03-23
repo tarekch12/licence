@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:licence/models/app_flow.dart';
 import 'package:licence/routes/app_routes.dart';
 import 'package:licence/widgets/page_shell.dart';
-import 'package:licence/widgets/type_option_card.dart';
 
-class AccountTypeScreen extends StatelessWidget {
+class AccountTypeScreen extends StatefulWidget {
   const AccountTypeScreen({
     super.key,
     required this.mode,
@@ -13,72 +12,86 @@ class AccountTypeScreen extends StatelessWidget {
   final AuthMode mode;
 
   @override
+  State<AccountTypeScreen> createState() => _AccountTypeScreenState();
+}
+
+class _AccountTypeScreenState extends State<AccountTypeScreen> {
+  AccountType _selectedType = AccountType.candidate;
+
+  void _continue(BuildContext context) {
+    Navigator.pushNamed(
+      context,
+      _selectedType == AccountType.candidate
+          ? AppRoutes.candidateProfile
+          : AppRoutes.posterProfile,
+      arguments: widget.mode,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     return PageShell(
-      title: 'Select Type',
-      headline: 'Choose the side of the hiring process for this account.',
-      description:
-          'After authentication, the app routes to a dedicated setup screen for the selected type.',
+      title: 'Type',
+      headline: 'Pick account type.',
+      description: 'Choose user or poster.',
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${mode.title} completed',
+            '${widget.mode.title} done',
             style: const TextStyle(
-              fontSize: 28,
+              fontSize: 22,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF1D2A30),
+              color: Color(0xFF111827),
             ),
           ),
           const SizedBox(height: 8),
           const Text(
-            'Now select whether the account is for a candidate searching jobs or a poster publishing offers.',
+            'Select the account role.',
             style: TextStyle(
-              fontSize: 15,
-              height: 1.5,
-              color: Color(0xFF55646C),
+              fontSize: 14,
+              height: 1.4,
+              color: Color(0xFF6B7280),
             ),
           ),
-          const SizedBox(height: 24),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final vertical = constraints.maxWidth < 700;
-              final children = [
-                Expanded(
-                  child: TypeOptionCard(
-                    title: 'User',
-                    subtitle:
-                        'The job seeker adds CV, name, specialties, experience, and domain.',
-                    icon: Icons.person_search_outlined,
-                    onTap: () {
-                      Navigator.pushNamed(
-                        context,
-                        AppRoutes.candidateProfile,
-                        arguments: mode,
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(width: 16, height: 16),
-                Expanded(
-                  child: TypeOptionCard(
-                    title: 'Poster',
-                    subtitle:
-                        'The offer poster adds place, company name, domain, and role details.',
-                    icon: Icons.apartment_outlined,
-                    onTap: () {
-                      Navigator.pushNamed(
-                        context,
-                        AppRoutes.posterProfile,
-                        arguments: mode,
-                      );
-                    },
-                  ),
-                ),
-              ];
-
-              return vertical ? Column(children: children) : Row(children: children);
+          const SizedBox(height: 20),
+          SegmentedButton<AccountType>(
+            segments: const [
+              ButtonSegment<AccountType>(
+                value: AccountType.candidate,
+                icon: Icon(Icons.person_search_outlined),
+                label: Text('User'),
+              ),
+              ButtonSegment<AccountType>(
+                value: AccountType.poster,
+                icon: Icon(Icons.apartment_outlined),
+                label: Text('Poster'),
+              ),
+            ],
+            selected: {_selectedType},
+            showSelectedIcon: false,
+            onSelectionChanged: (selection) {
+              setState(() => _selectedType = selection.first);
             },
+          ),
+          const SizedBox(height: 16),
+          Text(
+            _selectedType == AccountType.candidate
+                ? 'User: CV, specialties, profile.'
+                : 'Poster: company, place, job details.',
+            style: const TextStyle(
+              fontSize: 14,
+              color: Color(0xFF6B7280),
+            ),
+          ),
+          const SizedBox(height: 20),
+          FilledButton(
+            onPressed: () => _continue(context),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(double.infinity, 54),
+              backgroundColor: const Color(0xFF111827),
+            ),
+            child: const Text('Continue'),
           ),
         ],
       ),
