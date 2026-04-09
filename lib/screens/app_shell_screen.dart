@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:licence/models/app_flow.dart';
 import 'package:licence/models/social_models.dart';
+import 'package:licence/routes/app_routes.dart';
 import 'package:licence/screens/chat_screen.dart';
 import 'package:licence/screens/home_feed_screen.dart';
 import 'package:licence/screens/notifications_screen.dart';
@@ -412,6 +413,7 @@ class _AppShellScreenState extends State<AppShellScreen> {
               _openConversation(_conversations.first);
             }
           },
+          onLogoutTap: _logoutToSignUp,
         ),
       ),
     ]);
@@ -427,6 +429,13 @@ class _AppShellScreenState extends State<AppShellScreen> {
     if (index == 0) {
       _homeKey.currentState?.refreshFeed();
     }
+  }
+
+  void _logoutToSignUp() {
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      AppRoutes.authForm,
+      (route) => false,
+    );
   }
 
   @override
@@ -824,6 +833,7 @@ class _ProfileTab extends StatelessWidget {
     required this.savedPosts,
     required this.reviews,
     required this.onMessageTap,
+    required this.onLogoutTap,
   });
 
   final AppUser user;
@@ -832,6 +842,7 @@ class _ProfileTab extends StatelessWidget {
   final List<JobPost> savedPosts;
   final List<RatingReview> reviews;
   final VoidCallback onMessageTap;
+  final VoidCallback onLogoutTap;
 
   @override
   Widget build(BuildContext context) {
@@ -839,6 +850,15 @@ class _ProfileTab extends StatelessWidget {
       key: const PageStorageKey<String>('profile-tab'),
       children: [
         ProfileHeader(user: user, onMessageTap: onMessageTap),
+        const SizedBox(height: 16),
+        OutlinedButton.icon(
+          onPressed: onLogoutTap,
+          icon: const Icon(Icons.logout_rounded),
+          label: const Text('Logout'),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(double.infinity, 52),
+          ),
+        ),
         const SizedBox(height: 16),
         if (isEmployer) ...[
           const _SectionTitle(title: 'Posts'),
