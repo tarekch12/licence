@@ -35,7 +35,7 @@ class _AuthFormScreenState extends State<AuthFormScreen> {
   @override
   Widget build(BuildContext context) {
     return PageShell(
-      title: 'Job Connect',
+      title: 'DZ Service',
       headline: 'Sign up',
       description: 'Create your account.',
       body: Column(

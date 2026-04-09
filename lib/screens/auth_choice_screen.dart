@@ -32,7 +32,7 @@ class _AuthChoiceScreenState extends State<AuthChoiceScreen> {
   @override
   Widget build(BuildContext context) {
     return PageShell(
-      title: 'Job Connect',
+      title: 'DZ Service',
       headline: 'Sign in',
       description: 'Access your account.',
       body: Column(

@@ -21,10 +21,8 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
   void _continue(BuildContext context) {
     Navigator.pushNamed(
       context,
-      _selectedType == AccountType.candidate
-          ? AppRoutes.candidateProfile
-          : AppRoutes.posterProfile,
-      arguments: widget.mode,
+      AppRoutes.appShell,
+      arguments: _selectedType,
     );
   }
 
@@ -33,7 +31,7 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
     return PageShell(
       title: 'Type',
       headline: 'Pick account type.',
-      description: 'Choose user or poster.',
+      description: 'Choose worker or employer.',
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -60,12 +58,12 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
               ButtonSegment<AccountType>(
                 value: AccountType.candidate,
                 icon: Icon(Icons.person_search_outlined),
-                label: Text('User'),
+                label: Text('Worker'),
               ),
               ButtonSegment<AccountType>(
                 value: AccountType.poster,
                 icon: Icon(Icons.apartment_outlined),
-                label: Text('Poster'),
+                label: Text('Employer'),
               ),
             ],
             selected: {_selectedType},
@@ -77,8 +75,8 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
           const SizedBox(height: 16),
           Text(
             _selectedType == AccountType.candidate
-                ? 'User: CV, specialties, profile.'
-                : 'Poster: company, place, job details.',
+                ? 'Worker: profile, reviews, saved jobs.'
+                : 'Employer: create posts, manage hiring, messages.',
             style: const TextStyle(
               fontSize: 14,
               color: Color(0xFF6B7280),
