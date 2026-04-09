@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:licence/models/app_flow.dart';
 import 'package:licence/routes/app_routes.dart';
+import 'package:licence/screens/app_shell_screen.dart';
 import 'package:licence/screens/account_type_screen.dart';
 import 'package:licence/screens/auth_choice_screen.dart';
 import 'package:licence/screens/auth_form_screen.dart';
 import 'package:licence/screens/candidate_profile_screen.dart';
 import 'package:licence/screens/poster_profile_screen.dart';
+import 'package:licence/theme/dz_theme.dart';
 
 class JobConnectApp extends StatelessWidget {
   const JobConnectApp({super.key});
@@ -14,16 +16,8 @@ class JobConnectApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Job Connect',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2563EB),
-          brightness: Brightness.light,
-        ),
-        scaffoldBackgroundColor: const Color(0xFFF5F7FB),
-        useMaterial3: true,
-        fontFamily: 'Roboto',
-      ),
+      title: 'DZ Service',
+      theme: buildDzTheme(),
       initialRoute: AppRoutes.authChoice,
       onGenerateRoute: (settings) {
         switch (settings.name) {
@@ -53,6 +47,13 @@ class JobConnectApp extends StatelessWidget {
             final mode = settings.arguments as AuthMode? ?? AuthMode.signUp;
             return MaterialPageRoute<void>(
               builder: (_) => PosterProfileScreen(mode: mode),
+              settings: settings,
+            );
+          case AppRoutes.appShell:
+            final accountType =
+                settings.arguments as AccountType? ?? AccountType.candidate;
+            return MaterialPageRoute<void>(
+              builder: (_) => AppShellScreen(accountType: accountType),
               settings: settings,
             );
         }

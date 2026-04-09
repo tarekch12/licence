@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:licence/theme/dz_theme.dart';
 
 class PageShell extends StatelessWidget {
   const PageShell({
@@ -19,7 +20,7 @@ class PageShell extends StatelessWidget {
     return Scaffold(
       body: Stack(
         children: [
-          const _AppBackground(),
+          const DzBackground(),
           SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
@@ -55,49 +56,6 @@ class PageShell extends StatelessWidget {
                       body,
                     ],
                   ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AppBackground extends StatelessWidget {
-  const _AppBackground();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: const Color(0xFFF5F7FB),
-      child: Stack(
-        children: [
-          Positioned(
-            top: -80,
-            right: -30,
-            child: Container(
-              width: 220,
-              height: 220,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  colors: [Color(0x332563EB), Color(0x1122C55E)],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            top: 170,
-            left: -90,
-            child: Container(
-              width: 200,
-              height: 200,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  colors: [Color(0x2222C55E), Color(0x112563EB)],
                 ),
               ),
             ),
