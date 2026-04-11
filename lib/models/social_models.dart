@@ -14,6 +14,8 @@ class AppUser {
     required this.averageRating,
     required this.ratingCount,
     required this.completedJobs,
+    this.cvLabel,
+    this.cvUrl,
   });
 
   final String id;
@@ -27,6 +29,29 @@ class AppUser {
   final double averageRating;
   final int ratingCount;
   final int completedJobs;
+  final String? cvLabel;
+  final String? cvUrl;
+
+  AppUser copyWith({
+    String? cvLabel,
+    String? cvUrl,
+  }) {
+    return AppUser(
+      id: id,
+      name: name,
+      role: role,
+      avatarUrl: avatarUrl,
+      location: location,
+      skills: skills,
+      experience: experience,
+      age: age,
+      averageRating: averageRating,
+      ratingCount: ratingCount,
+      completedJobs: completedJobs,
+      cvLabel: cvLabel ?? this.cvLabel,
+      cvUrl: cvUrl ?? this.cvUrl,
+    );
+  }
 }
 
 class JobPost {
@@ -44,6 +69,7 @@ class JobPost {
     this.imageUrls = const [],
     this.isLiked = false,
     this.isSaved = false,
+    this.isApplied = false,
   });
 
   final String id;
@@ -59,12 +85,14 @@ class JobPost {
   final List<String> imageUrls;
   final bool isLiked;
   final bool isSaved;
+  final bool isApplied;
 
   JobPost copyWith({
     int? likeCount,
     int? commentCount,
     bool? isLiked,
     bool? isSaved,
+    bool? isApplied,
   }) {
     return JobPost(
       id: id,
@@ -80,6 +108,7 @@ class JobPost {
       imageUrls: imageUrls,
       isLiked: isLiked ?? this.isLiked,
       isSaved: isSaved ?? this.isSaved,
+      isApplied: isApplied ?? this.isApplied,
     );
   }
 }
@@ -222,6 +251,8 @@ class MockSocialData {
     averageRating: 4.9,
     ratingCount: 48,
     completedJobs: 86,
+    cvLabel: 'Yasmine_Belaid_CV_2026.pdf',
+    cvUrl: 'worker-cv-yasmine.pdf',
   );
 
   static final List<AppUser> employers = [

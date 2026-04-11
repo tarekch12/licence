@@ -8,10 +8,22 @@ class ProfileHeader extends StatelessWidget {
     super.key,
     required this.user,
     required this.onMessageTap,
+    required this.onEditProfileTap,
+    required this.onShareTap,
+    required this.onMenuTap,
+    required this.showCvSection,
+    required this.canViewCv,
+    required this.onCvTap,
   });
 
   final AppUser user;
   final VoidCallback onMessageTap;
+  final VoidCallback onEditProfileTap;
+  final VoidCallback onShareTap;
+  final VoidCallback onMenuTap;
+  final bool showCvSection;
+  final bool canViewCv;
+  final VoidCallback onCvTap;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +38,7 @@ class ProfileHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               CircleAvatar(
                 radius: 34,
@@ -46,7 +59,7 @@ class ProfileHeader extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${user.age} yrs · ${user.location}',
+                      '${user.age} yrs / ${user.location}',
                       style: const TextStyle(
                         color: DzColors.muted,
                         fontSize: 13,
@@ -70,6 +83,14 @@ class ProfileHeader extends StatelessWidget {
                   ],
                 ),
               ),
+              IconButton(
+                onPressed: onShareTap,
+                icon: const Icon(Icons.outbox_outlined),
+              ),
+              IconButton(
+                onPressed: onMenuTap,
+                icon: const Icon(Icons.more_horiz_rounded),
+              ),
             ],
           ),
           const SizedBox(height: 18),
@@ -80,7 +101,8 @@ class ProfileHeader extends StatelessWidget {
                 .map(
                   (skill) => Chip(
                     label: Text(skill),
-                    avatar: const Icon(Icons.workspace_premium_outlined, size: 16),
+                    avatar:
+                        const Icon(Icons.workspace_premium_outlined, size: 16),
                   ),
                 )
                 .toList(),
@@ -88,12 +110,7 @@ class ProfileHeader extends StatelessWidget {
           const SizedBox(height: 14),
           Row(
             children: [
-              Expanded(
-                child: _MetricCard(
-                  label: 'Experience',
-                  value: user.experience,
-                ),
-              ),
+              Expanded(child: _MetricCard(label: 'Experience', value: user.experience)),
               const SizedBox(width: 10),
               Expanded(
                 child: _MetricCard(
@@ -103,11 +120,73 @@ class ProfileHeader extends StatelessWidget {
               ),
             ],
           ),
+          if (showCvSection) ...[
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: DzColors.softFill,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.receipt_long_outlined, color: DzColors.text),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'CV',
+                          style: TextStyle(
+                            color: DzColors.text,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          user.cvLabel ?? 'No CV uploaded yet',
+                          style: const TextStyle(
+                            color: DzColors.muted,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (canViewCv)
+                    TextButton(
+                      onPressed: onCvTap,
+                      child: const Text('View CV'),
+                    )
+                  else
+                    TextButton(
+                      onPressed: onCvTap,
+                      child: Text(user.cvLabel == null ? 'Upload CV' : 'Update CV'),
+                    ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 14),
-          FilledButton.icon(
-            onPressed: onMessageTap,
-            icon: const Icon(Icons.send_rounded),
-            label: const Text('Message'),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: onEditProfileTap,
+                  icon: const Icon(Icons.edit_outlined),
+                  label: const Text('Edit Profile'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: onMessageTap,
+                  icon: const Icon(Icons.send_rounded),
+                  label: const Text('Message'),
+                ),
+              ),
+            ],
           ),
         ],
       ),

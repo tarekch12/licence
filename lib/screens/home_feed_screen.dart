@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:licence/models/app_flow.dart';
 import 'package:licence/models/social_models.dart';
 import 'package:licence/theme/dz_theme.dart';
 import 'package:licence/widgets/post_card.dart';
@@ -7,6 +8,7 @@ class HomeFeedScreen extends StatefulWidget {
   const HomeFeedScreen({
     super.key,
     required this.posts,
+    required this.viewerType,
     required this.isLoading,
     required this.isLoadingMore,
     required this.onRefresh,
@@ -16,9 +18,13 @@ class HomeFeedScreen extends StatefulWidget {
     required this.onCommentTap,
     required this.onMessageTap,
     required this.onEmployerTap,
+    required this.onShare,
+    required this.onReport,
+    required this.onApply,
   });
 
   final List<JobPost> posts;
+  final AccountType viewerType;
   final bool isLoading;
   final bool isLoadingMore;
   final Future<void> Function() onRefresh;
@@ -28,6 +34,9 @@ class HomeFeedScreen extends StatefulWidget {
   final ValueChanged<JobPost> onCommentTap;
   final ValueChanged<JobPost> onMessageTap;
   final ValueChanged<JobPost> onEmployerTap;
+  final ValueChanged<JobPost> onShare;
+  final ValueChanged<JobPost> onReport;
+  final ValueChanged<JobPost> onApply;
 
   @override
   State<HomeFeedScreen> createState() => HomeFeedScreenState();
@@ -120,11 +129,15 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
           final post = widget.posts[index];
           return PostCard(
             post: post,
+            viewerType: widget.viewerType,
             onLike: () => widget.onLike(post),
             onSave: () => widget.onSave(post),
             onCommentTap: () => widget.onCommentTap(post),
             onMessageTap: () => widget.onMessageTap(post),
             onEmployerTap: () => widget.onEmployerTap(post),
+            onShare: () => widget.onShare(post),
+            onReport: () => widget.onReport(post),
+            onApply: () => widget.onApply(post),
           );
         },
       ),

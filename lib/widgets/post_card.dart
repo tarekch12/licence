@@ -1,25 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:licence/models/app_flow.dart';
 import 'package:licence/models/social_models.dart';
 import 'package:licence/theme/dz_theme.dart';
+import 'package:licence/widgets/apply_button.dart';
 import 'package:licence/widgets/image_carousel.dart';
+import 'package:licence/widgets/post_actions.dart';
 
 class PostCard extends StatefulWidget {
   const PostCard({
     super.key,
     required this.post,
+    required this.viewerType,
     required this.onLike,
     required this.onSave,
     required this.onCommentTap,
     required this.onMessageTap,
     required this.onEmployerTap,
+    required this.onShare,
+    required this.onReport,
+    required this.onApply,
   });
 
   final JobPost post;
+  final AccountType viewerType;
   final VoidCallback onLike;
   final VoidCallback onSave;
   final VoidCallback onCommentTap;
   final VoidCallback onMessageTap;
   final VoidCallback onEmployerTap;
+  final VoidCallback onShare;
+  final VoidCallback onReport;
+  final VoidCallback onApply;
 
   @override
   State<PostCard> createState() => _PostCardState();
@@ -54,7 +65,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
     super.dispose();
   }
 
-  void _showMenu() async {
+  Future<void> _showMenu() async {
     final action = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: Colors.transparent,
@@ -71,7 +82,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
             children: [
               ListTile(
                 leading: const Icon(Icons.send_rounded),
-                title: const Text('Send message'),
+                title: const Text('Send Message'),
                 onTap: () => Navigator.pop(context, 'message'),
               ),
               ListTile(
@@ -80,8 +91,13 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
                       ? Icons.bookmark_rounded
                       : Icons.bookmark_border_rounded,
                 ),
-                title: Text(widget.post.isSaved ? 'Saved' : 'Save post'),
+                title: const Text('Save Post'),
                 onTap: () => Navigator.pop(context, 'save'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.flag_outlined),
+                title: const Text('Report Post'),
+                onTap: () => Navigator.pop(context, 'report'),
               ),
             ],
           ),
@@ -97,6 +113,8 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
       widget.onMessageTap();
     } else if (action == 'save') {
       widget.onSave();
+    } else if (action == 'report') {
+      widget.onReport();
     }
   }
 
@@ -147,7 +165,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
                         ),
                       ),
                       Text(
-                        '${post.location} · ${post.postedAtLabel}',
+                        '${post.location} / ${post.postedAtLabel}',
                         style: const TextStyle(
                           color: DzColors.muted,
                           fontSize: 12,
@@ -203,50 +221,24 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
             ImageCarousel(imageUrls: post.imageUrls),
           ],
           const SizedBox(height: 12),
-          Row(
-            children: [
-              ScaleTransition(
-                scale: _likeController,
-                child: IconButton(
-                  onPressed: widget.onLike,
-                  icon: Icon(
-                    post.isLiked
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
-                    color: post.isLiked ? DzColors.danger : DzColors.text,
-                  ),
-                ),
-              ),
-              Text(
-                '${post.likeCount}',
-                style: const TextStyle(
-                  color: DzColors.text,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(width: 8),
-              IconButton(
-                onPressed: widget.onCommentTap,
-                icon: const Icon(Icons.mode_comment_outlined),
-              ),
-              Text(
-                '${post.commentCount}',
-                style: const TextStyle(
-                  color: DzColors.text,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const Spacer(),
-              IconButton(
-                onPressed: widget.onSave,
-                icon: Icon(
-                  post.isSaved
-                      ? Icons.bookmark_rounded
-                      : Icons.bookmark_border_rounded,
-                ),
-              ),
-            ],
+          PostActions(
+            isLiked: post.isLiked,
+            isSaved: post.isSaved,
+            likeCount: post.likeCount,
+            commentCount: post.commentCount,
+            onLike: widget.onLike,
+            onComment: widget.onCommentTap,
+            onSave: widget.onSave,
+            onShare: widget.onShare,
+            likeAnimation: _likeController,
           ),
+          if (widget.viewerType == AccountType.candidate) ...[
+            const SizedBox(height: 8),
+            ApplyButton(
+              isApplied: post.isApplied,
+              onPressed: widget.onApply,
+            ),
+          ],
         ],
       ),
     );

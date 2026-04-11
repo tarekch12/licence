@@ -14,6 +14,7 @@ import 'package:licence/widgets/bottom_navbar.dart';
 import 'package:licence/widgets/chat_item.dart';
 import 'package:licence/widgets/notification_icon.dart';
 import 'package:licence/widgets/profile_header.dart';
+import 'package:licence/widgets/profile_tabs.dart';
 import 'package:licence/widgets/rating_stars.dart';
 
 class AppShellScreen extends StatefulWidget {
@@ -118,6 +119,10 @@ class _AppShellScreenState extends State<AppShellScreen> {
   int get _unreadNotifications =>
       _notifications.where((item) => !item.isRead).length;
 
+  void _showFeedback(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
   List<JobPost> get _savedPosts =>
       _posts.where((post) => post.isSaved).toList(growable: false);
 
@@ -162,16 +167,32 @@ class _AppShellScreenState extends State<AppShellScreen> {
   }
 
   Future<void> _openNotifications() async {
-    setState(() {
-      _notifications =
-          _notifications.map((item) => item.copyWith(isRead: true)).toList();
-    });
-
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => NotificationsScreen(notifications: _notifications),
+        builder: (_) => NotificationsScreen(
+          notifications: _notifications,
+          onMarkRead: _markNotificationRead,
+          onDelete: _deleteNotification,
+        ),
       ),
     );
+  }
+
+  void _markNotificationRead(AppNotificationItem item) {
+    setState(() {
+      _notifications = _notifications
+          .map((current) => current.id == item.id
+              ? current.copyWith(isRead: true)
+              : current)
+          .toList();
+    });
+  }
+
+  void _deleteNotification(AppNotificationItem item) {
+    setState(() {
+      _notifications.removeWhere((current) => current.id == item.id);
+      _notifications = List<AppNotificationItem>.from(_notifications);
+    });
   }
 
   void _toggleLike(JobPost post) {
@@ -198,6 +219,26 @@ class _AppShellScreenState extends State<AppShellScreen> {
         return item.copyWith(isSaved: !item.isSaved);
       }).toList();
     });
+  }
+
+  void _sharePost(JobPost post) {
+    _showFeedback('Post shared from ${post.employer.name}.');
+  }
+
+  void _reportPost(JobPost post) {
+    _showFeedback('Post reported. We will review it soon.');
+  }
+
+  void _applyToPost(JobPost post) {
+    setState(() {
+      _posts = _posts.map((item) {
+        if (item.id != post.id) {
+          return item;
+        }
+        return item.copyWith(isApplied: true);
+      }).toList();
+    });
+    _showFeedback('Application sent to ${post.employer.name}.');
   }
 
   void _showComments(JobPost post) {
@@ -255,6 +296,8 @@ class _AppShellScreenState extends State<AppShellScreen> {
         builder: (_) => ChatScreen(
           conversation: conversation,
           onSend: (text) => _sendMessage(conversation, text),
+          onBlock: () => _showFeedback('${conversation.peer.name} blocked.'),
+          onReport: () => _showFeedback('${conversation.peer.name} reported.'),
         ),
       ),
     );
@@ -297,6 +340,39 @@ class _AppShellScreenState extends State<AppShellScreen> {
       ),
     );
     _openConversation(conversation);
+  }
+
+  void _uploadCv() {
+    if (_currentUser.role != AccountType.candidate) {
+      return;
+    }
+    setState(() {
+      _currentUser = _currentUser.copyWith(
+        cvLabel: 'Updated_Worker_CV_2026.pdf',
+        cvUrl: 'updated-worker-cv.pdf',
+      );
+    });
+    _showFeedback('CV uploaded successfully.');
+  }
+
+  void _viewCv() {
+    _showFeedback('Viewing CV preview.');
+  }
+
+  void _editProfile() {
+    _showFeedback('Edit profile opened.');
+  }
+
+  void _shareProfile() {
+    _showFeedback('Profile shared.');
+  }
+
+  void _blockFromProfile() {
+    _showFeedback('User blocked.');
+  }
+
+  void _reportFromProfile() {
+    _showFeedback('User reported.');
   }
 
   void _createPost({
@@ -345,12 +421,11 @@ class _AppShellScreenState extends State<AppShellScreen> {
 
     final pages = <Widget>[
       AppScaffold(
-        title: 'DZ Service',
-        subtitle: 'Discover and manage service opportunities',
         actions: [notification],
         body: HomeFeedScreen(
           key: _homeKey,
           posts: _posts,
+          viewerType: widget.accountType,
           isLoading: _isLoadingPosts,
           isLoadingMore: _isLoadingMorePosts,
           onRefresh: _refreshPosts,
@@ -359,14 +434,15 @@ class _AppShellScreenState extends State<AppShellScreen> {
           onSave: _toggleSave,
           onCommentTap: _showComments,
           onMessageTap: _navigateToMessagesWith,
+          onShare: _sharePost,
+          onReport: _reportPost,
+          onApply: _applyToPost,
           onEmployerTap: (_) {
             setState(() => _currentIndex = _navItems.length - 1);
           },
         ),
       ),
       AppScaffold(
-        title: 'Messages',
-        subtitle: 'Real-time ready conversations',
         actions: [notification],
         body: _MessagesTab(
           conversations: _conversations,
@@ -378,8 +454,6 @@ class _AppShellScreenState extends State<AppShellScreen> {
     if (widget.accountType == AccountType.poster) {
       pages.add(
         AppScaffold(
-          title: 'Create Post',
-          subtitle: 'Publish new service opportunities',
           actions: [notification],
           body: _CreatePostTab(onCreate: _createPost),
         ),
@@ -388,21 +462,19 @@ class _AppShellScreenState extends State<AppShellScreen> {
 
     pages.addAll([
       AppScaffold(
-        title: 'Search',
-        subtitle: 'Find jobs and workers faster',
         actions: [notification],
         body: _SearchTab(
           accountType: widget.accountType,
           posts: _posts,
           workers: MockSocialData.workers,
+          onViewCv: _viewCv,
         ),
       ),
       AppScaffold(
-        title: 'Profile',
-        subtitle: 'Your activity, saved posts, and reviews',
         actions: [notification],
         body: _ProfileTab(
           user: _currentUser,
+          accountType: widget.accountType,
           isEmployer: widget.accountType == AccountType.poster,
           posts:
               _posts.where((post) => post.employer.id == _currentUser.id).toList(),
@@ -414,6 +486,11 @@ class _AppShellScreenState extends State<AppShellScreen> {
             }
           },
           onLogoutTap: _logoutToSignUp,
+          onEditProfileTap: _editProfile,
+          onShareProfileTap: _shareProfile,
+          onBlockTap: _blockFromProfile,
+          onReportTap: _reportFromProfile,
+          onCvTap: widget.accountType == AccountType.poster ? _viewCv : _uploadCv,
         ),
       ),
     ]);
@@ -622,11 +699,13 @@ class _SearchTab extends StatefulWidget {
     required this.accountType,
     required this.posts,
     required this.workers,
+    required this.onViewCv,
   });
 
   final AccountType accountType;
   final List<JobPost> posts;
   final List<AppUser> workers;
+  final VoidCallback onViewCv;
 
   @override
   State<_SearchTab> createState() => _SearchTabState();
@@ -678,13 +757,40 @@ class _SearchTabState extends State<_SearchTab>
 
     return Column(
       children: [
-        TextField(
-          controller: _queryController,
-          onChanged: (_) => setState(() {}),
-          decoration: const InputDecoration(
-            hintText: 'Search jobs or workers',
-            prefixIcon: Icon(Icons.search_rounded),
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _queryController,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  hintText: 'Search jobs or workers',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: _queryController.text.isEmpty
+                      ? null
+                      : IconButton(
+                          onPressed: () {
+                            _queryController.clear();
+                            setState(() {});
+                          },
+                          icon: const Icon(Icons.close_rounded),
+                        ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.92),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: DzColors.border),
+              ),
+              child: IconButton(
+                onPressed: () => setState(() {}),
+                icon: const Icon(Icons.tune_rounded),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 12),
         Row(
@@ -794,7 +900,7 @@ class _SearchTabState extends State<_SearchTab>
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
-                                        '${result.user!.location} · ${result.user!.experience}',
+                                        '${result.user!.location} / ${result.user!.experience}',
                                         style: const TextStyle(
                                           color: DzColors.muted,
                                           fontSize: 13,
@@ -808,6 +914,12 @@ class _SearchTabState extends State<_SearchTab>
                                             .map((skill) => Chip(label: Text(skill)))
                                             .toList(),
                                       ),
+                                      if (widget.accountType == AccountType.poster)
+                                        TextButton.icon(
+                                          onPressed: widget.onViewCv,
+                                          icon: const Icon(Icons.receipt_long_outlined),
+                                          label: const Text('View CV'),
+                                        ),
                                     ],
                                   ),
                                 ),
@@ -828,28 +940,49 @@ class _SearchTabState extends State<_SearchTab>
 class _ProfileTab extends StatelessWidget {
   const _ProfileTab({
     required this.user,
+    required this.accountType,
     required this.isEmployer,
     required this.posts,
     required this.savedPosts,
     required this.reviews,
     required this.onMessageTap,
     required this.onLogoutTap,
+    required this.onEditProfileTap,
+    required this.onShareProfileTap,
+    required this.onBlockTap,
+    required this.onReportTap,
+    required this.onCvTap,
   });
 
   final AppUser user;
+  final AccountType accountType;
   final bool isEmployer;
   final List<JobPost> posts;
   final List<JobPost> savedPosts;
   final List<RatingReview> reviews;
   final VoidCallback onMessageTap;
   final VoidCallback onLogoutTap;
+  final VoidCallback onEditProfileTap;
+  final VoidCallback onShareProfileTap;
+  final VoidCallback onBlockTap;
+  final VoidCallback onReportTap;
+  final VoidCallback onCvTap;
 
   @override
   Widget build(BuildContext context) {
     return ListView(
       key: const PageStorageKey<String>('profile-tab'),
       children: [
-        ProfileHeader(user: user, onMessageTap: onMessageTap),
+        ProfileHeader(
+          user: user,
+          onMessageTap: onMessageTap,
+          onEditProfileTap: onEditProfileTap,
+          onShareTap: onShareProfileTap,
+          onMenuTap: () => _showProfileMenu(context),
+          showCvSection: accountType == AccountType.candidate,
+          canViewCv: accountType == AccountType.poster,
+          onCvTap: onCvTap,
+        ),
         const SizedBox(height: 16),
         OutlinedButton.icon(
           onPressed: onLogoutTap,
@@ -860,119 +993,206 @@ class _ProfileTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        if (isEmployer) ...[
+        _ProfileTabSections(
+          isEmployer: isEmployer,
+          posts: posts,
+          savedPosts: savedPosts,
+          reviews: reviews,
+        ),
+      ],
+    );
+  }
+
+  void _showProfileMenu(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Container(
+          margin: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.block_outlined),
+                title: const Text('Block user'),
+                onTap: () {
+                  Navigator.pop(context);
+                  onBlockTap();
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.flag_outlined),
+                title: const Text('Report user'),
+                onTap: () {
+                  Navigator.pop(context);
+                  onReportTap();
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ProfileTabSections extends StatefulWidget {
+  const _ProfileTabSections({
+    required this.isEmployer,
+    required this.posts,
+    required this.savedPosts,
+    required this.reviews,
+  });
+
+  final bool isEmployer;
+  final List<JobPost> posts;
+  final List<JobPost> savedPosts;
+  final List<RatingReview> reviews;
+
+  @override
+  State<_ProfileTabSections> createState() => _ProfileTabSectionsState();
+}
+
+class _ProfileTabSectionsState extends State<_ProfileTabSections> {
+  late ProfileTabType _currentTab;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentTab = widget.isEmployer ? ProfileTabType.posts : ProfileTabType.saved;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        ProfileTabs(
+          currentTab: _currentTab,
+          onChanged: (value) => setState(() => _currentTab = value),
+          isEmployer: widget.isEmployer,
+        ),
+        const SizedBox(height: 16),
+        if (_currentTab == ProfileTabType.posts) ...[
           const _SectionTitle(title: 'Posts'),
           const SizedBox(height: 10),
-          if (posts.isEmpty)
+          if (widget.posts.isEmpty)
             const _EmptyCard(message: 'No posts published yet.')
           else
-            ...posts.take(3).map((post) => _MiniPostCard(post: post)),
-          const SizedBox(height: 16),
+            ...widget.posts.take(3).map((post) => _MiniPostCard(post: post)),
         ],
-        const _SectionTitle(title: 'Saved Posts'),
-        const SizedBox(height: 10),
-        if (savedPosts.isEmpty)
-          const _EmptyCard(message: 'No saved posts yet.')
-        else
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: savedPosts.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
-              childAspectRatio: 1.05,
-            ),
-            itemBuilder: (context, index) {
-              final post = savedPosts[index];
-              final imageUrl = post.imageUrls.isEmpty
-                  ? 'https://picsum.photos/seed/fallback$index/500/500'
-                  : post.imageUrls.first;
-              return ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Image.network(imageUrl, fit: BoxFit.cover),
-                    Container(
-                      decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Colors.transparent, Color(0xAA111827)],
+        if (_currentTab == ProfileTabType.saved) ...[
+          const _SectionTitle(title: 'Saved Posts'),
+          const SizedBox(height: 10),
+          if (widget.savedPosts.isEmpty)
+            const _EmptyCard(message: 'No saved posts yet.')
+          else
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: widget.savedPosts.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+                childAspectRatio: 1.05,
+              ),
+              itemBuilder: (context, index) {
+                final post = widget.savedPosts[index];
+                final imageUrl = post.imageUrls.isEmpty
+                    ? 'https://picsum.photos/seed/fallback$index/500/500'
+                    : post.imageUrls.first;
+                return ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.network(imageUrl, fit: BoxFit.cover),
+                      Container(
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Colors.transparent, Color(0xAA111827)],
+                          ),
                         ),
                       ),
-                    ),
-                    Positioned(
-                      left: 12,
-                      right: 12,
-                      bottom: 12,
-                      child: Text(
-                        post.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                      Positioned(
+                        left: 12,
+                        right: 12,
+                        bottom: 12,
+                        child: Text(
+                          post.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+        ],
+        if (_currentTab == ProfileTabType.reviews) ...[
+          const _SectionTitle(title: 'Reviews'),
+          const SizedBox(height: 10),
+          const _RatingComposer(),
+          const SizedBox(height: 12),
+          ...widget.reviews.map(
+            (review) => Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.94),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: DzColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        review.author,
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: DzColors.text,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        const SizedBox(height: 16),
-        const _SectionTitle(title: 'Reviews'),
-        const SizedBox(height: 10),
-        const _RatingComposer(),
-        const SizedBox(height: 12),
-        ...reviews.map(
-          (review) => Container(
-            margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.94),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: DzColors.border),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      review.author,
-                      style: const TextStyle(
-                        color: DzColors.text,
-                        fontWeight: FontWeight.w700,
+                      const Spacer(),
+                      Text(
+                        review.dateLabel,
+                        style: const TextStyle(
+                          color: DzColors.muted,
+                          fontSize: 12,
+                        ),
                       ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      review.dateLabel,
-                      style: const TextStyle(
-                        color: DzColors.muted,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                RatingStars(value: review.rating.toDouble()),
-                const SizedBox(height: 10),
-                Text(
-                  review.comment,
-                  style: const TextStyle(
-                    color: DzColors.muted,
-                    height: 1.4,
+                    ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  RatingStars(value: review.rating.toDouble()),
+                  const SizedBox(height: 10),
+                  Text(
+                    review.comment,
+                    style: const TextStyle(
+                      color: DzColors.muted,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
+        ],
       ],
     );
   }
@@ -1058,14 +1278,25 @@ class _RatingComposerState extends State<_RatingComposer> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const Row(
+            children: [
+              Text(
+                'Add Review',
+                style: TextStyle(
+                  color: DzColors.text,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
           const Text(
             'Rate recent work',
             style: TextStyle(
-              color: DzColors.text,
-              fontWeight: FontWeight.w700,
+              color: DzColors.muted,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           RatingStars(
             value: _rating.toDouble(),
             onChanged: (value) => setState(() => _rating = value),
