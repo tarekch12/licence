@@ -6,10 +6,10 @@ import 'package:licence/widgets/page_shell.dart';
 class AccountTypeScreen extends StatefulWidget {
   const AccountTypeScreen({
     super.key,
-    required this.mode,
+    required this.flowData,
   });
 
-  final AuthMode mode;
+  final OnboardingFlowData flowData;
 
   @override
   State<AccountTypeScreen> createState() => _AccountTypeScreenState();
@@ -18,7 +18,26 @@ class AccountTypeScreen extends StatefulWidget {
 class _AccountTypeScreenState extends State<AccountTypeScreen> {
   AccountType _selectedType = AccountType.candidate;
 
+  @override
+  void initState() {
+    super.initState();
+    _selectedType = widget.flowData.accountType ?? AccountType.candidate;
+  }
+
   void _continue(BuildContext context) {
+    final flowData = widget.flowData.copyWith(accountType: _selectedType);
+
+    if (flowData.mode == AuthMode.signUp) {
+      Navigator.pushNamed(
+        context,
+        _selectedType == AccountType.candidate
+            ? AppRoutes.candidateProfile
+            : AppRoutes.posterProfile,
+        arguments: flowData,
+      );
+      return;
+    }
+
     Navigator.pushNamed(
       context,
       AppRoutes.appShell,
@@ -36,7 +55,7 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${widget.mode.title} done',
+            '${widget.flowData.mode.title} done',
             style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
@@ -44,9 +63,11 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Select the account role.',
-            style: TextStyle(
+          Text(
+            widget.flowData.mode == AuthMode.signUp
+                ? 'After this step, complete the profile information.'
+                : 'Enter the app with the selected role.',
+            style: const TextStyle(
               fontSize: 14,
               height: 1.4,
               color: Color(0xFF6B7280),
@@ -76,7 +97,7 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
           Text(
             _selectedType == AccountType.candidate
                 ? 'Worker: profile, reviews, saved jobs.'
-                : 'Employer: create posts, manage hiring, messages.',
+                : 'Employer: company info, hiring details, posts.',
             style: const TextStyle(
               fontSize: 14,
               color: Color(0xFF6B7280),
@@ -89,7 +110,11 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
               minimumSize: const Size(double.infinity, 54),
               backgroundColor: const Color(0xFF111827),
             ),
-            child: const Text('Continue'),
+            child: Text(
+              widget.flowData.mode == AuthMode.signUp
+                  ? 'Continue to profile'
+                  : 'Continue',
+            ),
           ),
         ],
       ),

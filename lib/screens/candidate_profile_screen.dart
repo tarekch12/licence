@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:licence/models/app_flow.dart';
+import 'package:licence/routes/app_routes.dart';
 import 'package:licence/widgets/app_text_field.dart';
 import 'package:licence/widgets/page_shell.dart';
 
 class CandidateProfileScreen extends StatefulWidget {
   const CandidateProfileScreen({
     super.key,
-    required this.mode,
+    required this.flowData,
   });
 
-  final AuthMode mode;
+  final OnboardingFlowData flowData;
 
   @override
   State<CandidateProfileScreen> createState() => _CandidateProfileScreenState();
@@ -26,7 +27,7 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController();
+    _nameController = TextEditingController(text: widget.flowData.name);
     _cvController = TextEditingController();
     _specialtiesController = TextEditingController();
     _experienceController = TextEditingController();
@@ -45,6 +46,15 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
     super.dispose();
   }
 
+  void _saveProfile() {
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      AppRoutes.appShell,
+      (route) => false,
+      arguments: AccountType.candidate,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return PageShell(
@@ -55,7 +65,9 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            widget.mode == AuthMode.signUp ? 'Candidate profile' : 'Edit profile',
+            widget.flowData.mode == AuthMode.signUp
+                ? 'Candidate profile'
+                : 'Edit profile',
             style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
@@ -64,7 +76,7 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
           ),
           const SizedBox(height: 8),
           const Text(
-            'Use real fields for the candidate info.',
+            'Finish your worker information before entering the app.',
             style: TextStyle(
               fontSize: 14,
               height: 1.4,
@@ -115,7 +127,7 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
           ),
           const SizedBox(height: 20),
           FilledButton.icon(
-            onPressed: () {},
+            onPressed: _saveProfile,
             icon: const Icon(Icons.check_circle_outline),
             label: const Text('Save profile'),
             style: FilledButton.styleFrom(

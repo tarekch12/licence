@@ -32,21 +32,33 @@ class JobConnectApp extends StatelessWidget {
               settings: settings,
             );
           case AppRoutes.accountType:
-            final mode = settings.arguments as AuthMode? ?? AuthMode.signUp;
+            final flowData =
+                settings.arguments as OnboardingFlowData? ??
+                const OnboardingFlowData(mode: AuthMode.signUp);
             return MaterialPageRoute<void>(
-              builder: (_) => AccountTypeScreen(mode: mode),
+              builder: (_) => AccountTypeScreen(flowData: flowData),
               settings: settings,
             );
           case AppRoutes.candidateProfile:
-            final mode = settings.arguments as AuthMode? ?? AuthMode.signUp;
+            final flowData =
+                settings.arguments as OnboardingFlowData? ??
+                const OnboardingFlowData(
+                  mode: AuthMode.signUp,
+                  accountType: AccountType.candidate,
+                );
             return MaterialPageRoute<void>(
-              builder: (_) => CandidateProfileScreen(mode: mode),
+              builder: (_) => CandidateProfileScreen(flowData: flowData),
               settings: settings,
             );
           case AppRoutes.posterProfile:
-            final mode = settings.arguments as AuthMode? ?? AuthMode.signUp;
+            final flowData =
+                settings.arguments as OnboardingFlowData? ??
+                const OnboardingFlowData(
+                  mode: AuthMode.signUp,
+                  accountType: AccountType.poster,
+                );
             return MaterialPageRoute<void>(
-              builder: (_) => PosterProfileScreen(mode: mode),
+              builder: (_) => PosterProfileScreen(flowData: flowData),
               settings: settings,
             );
           case AppRoutes.appShell:

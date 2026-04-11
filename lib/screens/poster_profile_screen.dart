@@ -1,21 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:licence/models/app_flow.dart';
+import 'package:licence/routes/app_routes.dart';
 import 'package:licence/widgets/app_text_field.dart';
 import 'package:licence/widgets/page_shell.dart';
 
 class PosterProfileScreen extends StatefulWidget {
   const PosterProfileScreen({
     super.key,
-    required this.mode,
+    required this.flowData,
   });
 
-  final AuthMode mode;
+  final OnboardingFlowData flowData;
 
   @override
   State<PosterProfileScreen> createState() => _PosterProfileScreenState();
 }
 
 class _PosterProfileScreenState extends State<PosterProfileScreen> {
+  late final TextEditingController _employerNameController;
+  late final TextEditingController _emailController;
   late final TextEditingController _companyController;
   late final TextEditingController _placeController;
   late final TextEditingController _domainController;
@@ -26,6 +29,8 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
   @override
   void initState() {
     super.initState();
+    _employerNameController = TextEditingController(text: widget.flowData.name);
+    _emailController = TextEditingController(text: widget.flowData.email);
     _companyController = TextEditingController();
     _placeController = TextEditingController();
     _domainController = TextEditingController();
@@ -36,6 +41,8 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
 
   @override
   void dispose() {
+    _employerNameController.dispose();
+    _emailController.dispose();
     _companyController.dispose();
     _placeController.dispose();
     _domainController.dispose();
@@ -45,17 +52,28 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
     super.dispose();
   }
 
+  void _saveProfile() {
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      AppRoutes.appShell,
+      (route) => false,
+      arguments: AccountType.poster,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return PageShell(
-      title: 'Poster Profile',
-      headline: 'Create your offer profile.',
-      description: 'Add company and job details.',
+      title: 'Employer Profile',
+      headline: 'Add employer information.',
+      description: 'Complete the employer setup after sign up.',
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            widget.mode == AuthMode.signUp ? 'Poster profile' : 'Edit poster profile',
+            widget.flowData.mode == AuthMode.signUp
+                ? 'Employer profile'
+                : 'Edit employer profile',
             style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
@@ -64,7 +82,7 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
           ),
           const SizedBox(height: 8),
           const Text(
-            'Use real fields for company and offer data.',
+            'Add the employer information before entering the app.',
             style: TextStyle(
               fontSize: 14,
               height: 1.4,
@@ -72,6 +90,20 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
             ),
           ),
           const SizedBox(height: 20),
+          AppTextField(
+            controller: _employerNameController,
+            label: 'Employer name',
+            hint: 'Your full name',
+            icon: Icons.person_outline,
+          ),
+          const SizedBox(height: 12),
+          AppTextField(
+            controller: _emailController,
+            label: 'Contact email',
+            hint: 'hr@company.com',
+            icon: Icons.alternate_email,
+          ),
+          const SizedBox(height: 12),
           AppTextField(
             controller: _companyController,
             label: 'Company name',
@@ -116,9 +148,9 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
           ),
           const SizedBox(height: 20),
           FilledButton.icon(
-            onPressed: () {},
-            icon: const Icon(Icons.campaign_outlined),
-            label: const Text('Publish profile'),
+            onPressed: _saveProfile,
+            icon: const Icon(Icons.check_circle_outline),
+            label: const Text('Save employer profile'),
             style: FilledButton.styleFrom(
               minimumSize: const Size(double.infinity, 54),
               backgroundColor: const Color(0xFF111827),

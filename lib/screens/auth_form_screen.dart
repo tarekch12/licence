@@ -68,7 +68,12 @@ class _AuthFormScreenState extends State<AuthFormScreen> {
               Navigator.pushNamed(
                 context,
                 AppRoutes.accountType,
-                arguments: AuthMode.signUp,
+                arguments: OnboardingFlowData(
+                  mode: AuthMode.signUp,
+                  name: _nameController.text.trim(),
+                  email: _emailController.text.trim(),
+                  password: _passwordController.text,
+                ),
               );
             },
             style: FilledButton.styleFrom(

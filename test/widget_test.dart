@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:licence/app/job_connect_app.dart';
 
 void main() {
-  testWidgets('job connect routes from auth choice to poster profile', (
+  testWidgets('sign up employer flow opens employer profile before app shell', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const JobConnectApp());
@@ -17,15 +17,15 @@ void main() {
     await tester.tap(find.text('Sign up').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Select the account role.'), findsOneWidget);
+    expect(find.text('After this step, complete the profile information.'), findsOneWidget);
 
-    await tester.tap(find.text('Poster'));
+    await tester.tap(find.text('Employer'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.text('Continue to profile'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Poster profile'), findsOneWidget);
-    expect(find.text('Publish profile'), findsOneWidget);
+    expect(find.text('Employer profile'), findsOneWidget);
+    expect(find.text('Save employer profile'), findsOneWidget);
   });
 }

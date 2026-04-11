@@ -58,7 +58,7 @@ class _AuthChoiceScreenState extends State<AuthChoiceScreen> {
               Navigator.pushNamed(
                 context,
                 AppRoutes.accountType,
-                arguments: AuthMode.signIn,
+                arguments: const OnboardingFlowData(mode: AuthMode.signIn),
               );
             },
             style: FilledButton.styleFrom(
