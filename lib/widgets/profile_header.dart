@@ -8,10 +8,16 @@ class ProfileHeader extends StatelessWidget {
     super.key,
     required this.user,
     required this.onMessageTap,
+    this.isOwnProfile = false,
+    this.onEditTap,
+    this.onShareTap,
   });
 
   final AppUser user;
   final VoidCallback onMessageTap;
+  final bool isOwnProfile;
+  final VoidCallback? onEditTap;
+  final VoidCallback? onShareTap;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +76,13 @@ class ProfileHeader extends StatelessWidget {
                   ],
                 ),
               ),
+              if (onShareTap != null) ...[
+                const SizedBox(width: 10),
+                IconButton(
+                  onPressed: onShareTap,
+                  icon: const Icon(Icons.share_outlined),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 18),
@@ -89,26 +102,53 @@ class ProfileHeader extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: _MetricCard(
-                  label: 'Experience',
-                  value: user.experience,
+                child: FilledButton.icon(
+                  onPressed: onMessageTap,
+                  icon: const Icon(Icons.send_rounded),
+                  label: const Text('Send Message'),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: _MetricCard(
-                  label: 'Completed jobs',
-                  value: '${user.completedJobs}',
-                ),
+                child: isOwnProfile
+                    ? OutlinedButton.icon(
+                        onPressed: onEditTap,
+                        icon: const Icon(Icons.edit_outlined),
+                        label: const Text('Edit Profile'),
+                      )
+                    : _MetricCard(
+                        label: 'Completed jobs',
+                        value: '${user.completedJobs}',
+                      ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          FilledButton.icon(
-            onPressed: onMessageTap,
-            icon: const Icon(Icons.send_rounded),
-            label: const Text('Message'),
-          ),
+          if (isOwnProfile) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: _MetricCard(
+                    label: 'Experience',
+                    value: user.experience,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _MetricCard(
+                    label: 'Completed jobs',
+                    value: '${user.completedJobs}',
+                  ),
+                ),
+              ],
+            ),
+          ] else ...[
+            const SizedBox(height: 10),
+            _MetricCard(
+              label: 'Experience',
+              value: user.experience,
+            ),
+          ],
         ],
       ),
     );

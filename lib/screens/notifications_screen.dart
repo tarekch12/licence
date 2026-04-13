@@ -1,14 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:licence/models/social_models.dart';
 import 'package:licence/theme/dz_theme.dart';
+import 'package:licence/widgets/notification_item.dart';
 
-class NotificationsScreen extends StatelessWidget {
+class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({
     super.key,
     required this.notifications,
+    required this.onMarkAsRead,
+    required this.onDelete,
   });
 
   final List<AppNotificationItem> notifications;
+  final ValueChanged<String> onMarkAsRead;
+  final ValueChanged<String> onDelete;
+
+  @override
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends State<NotificationsScreen> {
+  late List<AppNotificationItem> _items;
+
+  @override
+  void initState() {
+    super.initState();
+    _items = List<AppNotificationItem>.from(widget.notifications);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +35,7 @@ class NotificationsScreen extends StatelessWidget {
       body: Stack(
         children: [
           const DzBackground(),
-          notifications.isEmpty
+          _items.isEmpty
               ? const Center(
                   child: Text(
                     'No notifications yet.',
@@ -29,65 +47,28 @@ class NotificationsScreen extends StatelessWidget {
                 )
               : ListView.separated(
                   padding: const EdgeInsets.all(16),
-                  itemCount: notifications.length,
+                  itemCount: _items.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
-                    final item = notifications[index];
-                    return Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: item.isRead
-                            ? Colors.white.withOpacity(0.88)
-                            : const Color(0x142563EB),
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(color: DzColors.border),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            width: 42,
-                            height: 42,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Icon(MockSocialData.notificationIcon(item.type)),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  item.title,
-                                  style: const TextStyle(
-                                    color: DzColors.text,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  item.subtitle,
-                                  style: const TextStyle(
-                                    color: DzColors.muted,
-                                    fontSize: 13,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Text(
-                            item.timeLabel,
-                            style: const TextStyle(
-                              color: DzColors.muted,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
+                    final item = _items[index];
+                    return NotificationItem(
+                      item: item,
+                      onMarkAsRead: () {
+                        setState(() {
+                          _items = _items.map((entry) {
+                            return entry.id == item.id
+                                ? entry.copyWith(isRead: true)
+                                : entry;
+                          }).toList();
+                        });
+                        widget.onMarkAsRead(item.id);
+                      },
+                      onDelete: () {
+                        setState(() {
+                          _items = _items.where((entry) => entry.id != item.id).toList();
+                        });
+                        widget.onDelete(item.id);
+                      },
                     );
                   },
                 ),

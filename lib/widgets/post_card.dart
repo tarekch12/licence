@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:licence/models/social_models.dart';
 import 'package:licence/theme/dz_theme.dart';
+import 'package:licence/widgets/apply_button.dart';
 import 'package:licence/widgets/image_carousel.dart';
+import 'package:licence/widgets/post_actions.dart';
 
 class PostCard extends StatefulWidget {
   const PostCard({
@@ -11,7 +13,11 @@ class PostCard extends StatefulWidget {
     required this.onSave,
     required this.onCommentTap,
     required this.onMessageTap,
+    required this.onShareTap,
+    required this.onApplyTap,
+    required this.onReportTap,
     required this.onEmployerTap,
+    required this.isWorkerView,
   });
 
   final JobPost post;
@@ -19,7 +25,11 @@ class PostCard extends StatefulWidget {
   final VoidCallback onSave;
   final VoidCallback onCommentTap;
   final VoidCallback onMessageTap;
+  final VoidCallback onShareTap;
+  final VoidCallback onApplyTap;
+  final VoidCallback onReportTap;
   final VoidCallback onEmployerTap;
+  final bool isWorkerView;
 
   @override
   State<PostCard> createState() => _PostCardState();
@@ -71,7 +81,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
             children: [
               ListTile(
                 leading: const Icon(Icons.send_rounded),
-                title: const Text('Send message'),
+                title: const Text('Send Message'),
                 onTap: () => Navigator.pop(context, 'message'),
               ),
               ListTile(
@@ -80,8 +90,13 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
                       ? Icons.bookmark_rounded
                       : Icons.bookmark_border_rounded,
                 ),
-                title: Text(widget.post.isSaved ? 'Saved' : 'Save post'),
+                title: Text(widget.post.isSaved ? 'Saved' : 'Save Post'),
                 onTap: () => Navigator.pop(context, 'save'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.flag_outlined),
+                title: const Text('Report Post'),
+                onTap: () => Navigator.pop(context, 'report'),
               ),
             ],
           ),
@@ -97,6 +112,8 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
       widget.onMessageTap();
     } else if (action == 'save') {
       widget.onSave();
+    } else if (action == 'report') {
+      widget.onReportTap();
     }
   }
 
@@ -202,51 +219,27 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
             const SizedBox(height: 14),
             ImageCarousel(imageUrls: post.imageUrls),
           ],
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              ScaleTransition(
-                scale: _likeController,
-                child: IconButton(
-                  onPressed: widget.onLike,
-                  icon: Icon(
-                    post.isLiked
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
-                    color: post.isLiked ? DzColors.danger : DzColors.text,
-                  ),
-                ),
-              ),
-              Text(
-                '${post.likeCount}',
-                style: const TextStyle(
-                  color: DzColors.text,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(width: 8),
-              IconButton(
-                onPressed: widget.onCommentTap,
-                icon: const Icon(Icons.mode_comment_outlined),
-              ),
-              Text(
-                '${post.commentCount}',
-                style: const TextStyle(
-                  color: DzColors.text,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const Spacer(),
-              IconButton(
-                onPressed: widget.onSave,
-                icon: Icon(
-                  post.isSaved
-                      ? Icons.bookmark_rounded
-                      : Icons.bookmark_border_rounded,
-                ),
-              ),
-            ],
+          const SizedBox(height: 10),
+          ScaleTransition(
+            scale: _likeController,
+            child: PostActions(
+              isLiked: post.isLiked,
+              isSaved: post.isSaved,
+              likeCount: post.likeCount,
+              commentCount: post.commentCount,
+              onLike: widget.onLike,
+              onComment: widget.onCommentTap,
+              onShare: widget.onShareTap,
+              onSave: widget.onSave,
+            ),
           ),
+          if (widget.isWorkerView) ...[
+            const SizedBox(height: 10),
+            ApplyButton(
+              isApplied: post.isApplied,
+              onTap: widget.onApplyTap,
+            ),
+          ],
         ],
       ),
     );

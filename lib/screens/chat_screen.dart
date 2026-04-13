@@ -1,16 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:licence/models/social_models.dart';
 import 'package:licence/theme/dz_theme.dart';
+import 'package:licence/widgets/chat_input.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({
     super.key,
     required this.conversation,
+    required this.onBack,
+    required this.onUserTap,
     required this.onSend,
+    required this.onAttach,
   });
 
   final ConversationItem conversation;
+  final VoidCallback onBack;
+  final VoidCallback onUserTap;
   final ValueChanged<String> onSend;
+  final ValueChanged<ChatAttachmentType> onAttach;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -31,6 +38,11 @@ class _ChatScreenState extends State<ChatScreen> {
     super.dispose();
   }
 
+  String _formatTime(DateTime value) {
+    final minute = value.minute.toString().padLeft(2, '0');
+    return '${value.hour}:$minute';
+  }
+
   void _submit() {
     final text = _controller.text.trim();
     if (text.isEmpty) {
@@ -41,43 +53,66 @@ class _ChatScreenState extends State<ChatScreen> {
     _controller.clear();
   }
 
-  String _formatTime(DateTime value) {
-    final minute = value.minute.toString().padLeft(2, '0');
-    return '${value.hour}:$minute';
-  }
-
   @override
   Widget build(BuildContext context) {
     final messages = widget.conversation.messages;
 
-    return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 0,
-        title: Row(
-          children: [
-            CircleAvatar(backgroundImage: NetworkImage(widget.conversation.peer.avatarUrl)),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                widget.conversation.peer.name,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: DzColors.text,
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.92),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: DzColors.border),
+          ),
+          child: Row(
+            children: [
+              TextButton.icon(
+                onPressed: widget.onBack,
+                icon: const Icon(Icons.arrow_back_rounded),
+                label: const Text('Back'),
+              ),
+              const SizedBox(width: 8),
+              InkWell(
+                onTap: widget.onUserTap,
+                borderRadius: BorderRadius.circular(999),
+                child: CircleAvatar(
+                  backgroundImage: NetworkImage(widget.conversation.peer.avatarUrl),
                 ),
               ),
-            ),
-          ],
-        ),
-      ),
-      body: Stack(
-        children: [
-          const DzBackground(),
-          Column(
-            children: [
+              const SizedBox(width: 10),
               Expanded(
-                child: ListView.builder(
+                child: InkWell(
+                  onTap: widget.onUserTap,
+                  borderRadius: BorderRadius.circular(14),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text(
+                      widget.conversation.peer.name,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: DzColors.text,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Expanded(
+          child: messages.isEmpty
+              ? const Center(
+                  child: Text(
+                    'No messages yet.',
+                    style: TextStyle(color: DzColors.muted),
+                  ),
+                )
+              : ListView.builder(
                   reverse: true,
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  padding: const EdgeInsets.fromLTRB(0, 4, 0, 8),
                   itemCount: messages.length,
                   itemBuilder: (context, index) {
                     final message = messages[messages.length - 1 - index];
@@ -115,13 +150,53 @@ class _ChatScreenState extends State<ChatScreen> {
                           child: Column(
                             crossAxisAlignment: align,
                             children: [
-                              Text(
-                                message.text,
-                                style: TextStyle(
-                                  color: message.isMine ? Colors.white : DzColors.text,
-                                  height: 1.4,
+                              if (message.attachmentLabel != null)
+                                Container(
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 8,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: message.isMine
+                                        ? Colors.white12
+                                        : DzColors.softFill,
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        message.attachmentType == ChatAttachmentType.image
+                                            ? Icons.image_outlined
+                                            : Icons.attach_file_rounded,
+                                        size: 18,
+                                        color: message.isMine
+                                            ? Colors.white
+                                            : DzColors.text,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Flexible(
+                                        child: Text(
+                                          message.attachmentLabel!,
+                                          style: TextStyle(
+                                            color: message.isMine
+                                                ? Colors.white
+                                                : DzColors.text,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
+                              if (message.text.isNotEmpty)
+                                Text(
+                                  message.text,
+                                  style: TextStyle(
+                                    color: message.isMine ? Colors.white : DzColors.text,
+                                    height: 1.4,
+                                  ),
+                                ),
                               const SizedBox(height: 6),
                               Text(
                                 _formatTime(message.sentAt),
@@ -139,36 +214,16 @@ class _ChatScreenState extends State<ChatScreen> {
                     );
                   },
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _controller,
-                        decoration: const InputDecoration(
-                          hintText: 'Message...',
-                          prefixIcon: Icon(Icons.chat_bubble_outline_rounded),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    FilledButton(
-                      onPressed: _submit,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(54, 54),
-                        padding: EdgeInsets.zero,
-                      ),
-                      child: const Icon(Icons.send_rounded),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(0, 8, 0, 16),
+          child: ChatInput(
+            controller: _controller,
+            onSend: _submit,
+            onAttach: widget.onAttach,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

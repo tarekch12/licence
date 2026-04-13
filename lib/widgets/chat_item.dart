@@ -7,10 +7,12 @@ class ChatItem extends StatelessWidget {
     super.key,
     required this.conversation,
     required this.onTap,
+    required this.onProfileTap,
   });
 
   final ConversationItem conversation;
   final VoidCallback onTap;
+  final VoidCallback onProfileTap;
 
   @override
   Widget build(BuildContext context) {
@@ -26,33 +28,41 @@ class ChatItem extends StatelessWidget {
         ),
         child: Row(
           children: [
-            CircleAvatar(
-              radius: 25,
-              backgroundImage: NetworkImage(conversation.peer.avatarUrl),
+            InkWell(
+              onTap: onProfileTap,
+              borderRadius: BorderRadius.circular(999),
+              child: CircleAvatar(
+                radius: 25,
+                backgroundImage: NetworkImage(conversation.peer.avatarUrl),
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    conversation.peer.name,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: DzColors.text,
+              child: InkWell(
+                onTap: onProfileTap,
+                borderRadius: BorderRadius.circular(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      conversation.peer.name,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: DzColors.text,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    conversation.lastMessage,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: DzColors.muted,
-                      fontSize: 13,
+                    const SizedBox(height: 4),
+                    Text(
+                      conversation.lastMessage,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: DzColors.muted,
+                        fontSize: 13,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             const SizedBox(width: 12),

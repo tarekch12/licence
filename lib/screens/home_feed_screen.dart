@@ -15,7 +15,11 @@ class HomeFeedScreen extends StatefulWidget {
     required this.onSave,
     required this.onCommentTap,
     required this.onMessageTap,
+    required this.onShareTap,
+    required this.onApplyTap,
+    required this.onReportTap,
     required this.onEmployerTap,
+    required this.isWorkerView,
   });
 
   final List<JobPost> posts;
@@ -27,7 +31,11 @@ class HomeFeedScreen extends StatefulWidget {
   final ValueChanged<JobPost> onSave;
   final ValueChanged<JobPost> onCommentTap;
   final ValueChanged<JobPost> onMessageTap;
+  final ValueChanged<JobPost> onShareTap;
+  final ValueChanged<JobPost> onApplyTap;
+  final ValueChanged<JobPost> onReportTap;
   final ValueChanged<JobPost> onEmployerTap;
+  final bool isWorkerView;
 
   @override
   State<HomeFeedScreen> createState() => HomeFeedScreenState();
@@ -124,7 +132,11 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
             onSave: () => widget.onSave(post),
             onCommentTap: () => widget.onCommentTap(post),
             onMessageTap: () => widget.onMessageTap(post),
+            onShareTap: () => widget.onShareTap(post),
+            onApplyTap: () => widget.onApplyTap(post),
+            onReportTap: () => widget.onReportTap(post),
             onEmployerTap: () => widget.onEmployerTap(post),
+            isWorkerView: widget.isWorkerView,
           );
         },
       ),

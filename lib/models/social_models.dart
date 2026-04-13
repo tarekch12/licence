@@ -14,6 +14,7 @@ class AppUser {
     required this.averageRating,
     required this.ratingCount,
     required this.completedJobs,
+    this.cvFileName,
   });
 
   final String id;
@@ -27,6 +28,35 @@ class AppUser {
   final double averageRating;
   final int ratingCount;
   final int completedJobs;
+  final String? cvFileName;
+
+  AppUser copyWith({
+    String? name,
+    String? avatarUrl,
+    String? location,
+    List<String>? skills,
+    String? experience,
+    int? age,
+    double? averageRating,
+    int? ratingCount,
+    int? completedJobs,
+    String? cvFileName,
+  }) {
+    return AppUser(
+      id: id,
+      name: name ?? this.name,
+      role: role,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
+      location: location ?? this.location,
+      skills: skills ?? this.skills,
+      experience: experience ?? this.experience,
+      age: age ?? this.age,
+      averageRating: averageRating ?? this.averageRating,
+      ratingCount: ratingCount ?? this.ratingCount,
+      completedJobs: completedJobs ?? this.completedJobs,
+      cvFileName: cvFileName ?? this.cvFileName,
+    );
+  }
 }
 
 class JobPost {
@@ -44,6 +74,7 @@ class JobPost {
     this.imageUrls = const [],
     this.isLiked = false,
     this.isSaved = false,
+    this.isApplied = false,
   });
 
   final String id;
@@ -59,16 +90,19 @@ class JobPost {
   final List<String> imageUrls;
   final bool isLiked;
   final bool isSaved;
+  final bool isApplied;
 
   JobPost copyWith({
+    AppUser? employer,
     int? likeCount,
     int? commentCount,
     bool? isLiked,
     bool? isSaved,
+    bool? isApplied,
   }) {
     return JobPost(
       id: id,
-      employer: employer,
+      employer: employer ?? this.employer,
       title: title,
       description: description,
       skills: skills,
@@ -80,6 +114,7 @@ class JobPost {
       imageUrls: imageUrls,
       isLiked: isLiked ?? this.isLiked,
       isSaved: isSaved ?? this.isSaved,
+      isApplied: isApplied ?? this.isApplied,
     );
   }
 }
@@ -115,18 +150,24 @@ class AppNotificationItem {
   }
 }
 
+enum ChatAttachmentType { image, file }
+
 class ChatMessage {
   const ChatMessage({
     required this.id,
     required this.text,
     required this.sentAt,
     required this.isMine,
+    this.attachmentType,
+    this.attachmentLabel,
   });
 
   final String id;
   final String text;
   final DateTime sentAt;
   final bool isMine;
+  final ChatAttachmentType? attachmentType;
+  final String? attachmentLabel;
 }
 
 class ConversationItem {
@@ -147,6 +188,7 @@ class ConversationItem {
   final int unreadCount;
 
   ConversationItem copyWith({
+    AppUser? peer,
     String? lastMessage,
     String? lastMessageTime,
     List<ChatMessage>? messages,
@@ -154,7 +196,7 @@ class ConversationItem {
   }) {
     return ConversationItem(
       id: id,
-      peer: peer,
+      peer: peer ?? this.peer,
       lastMessage: lastMessage ?? this.lastMessage,
       lastMessageTime: lastMessageTime ?? this.lastMessageTime,
       messages: messages ?? this.messages,
@@ -166,6 +208,7 @@ class ConversationItem {
 class RatingReview {
   const RatingReview({
     required this.id,
+    required this.userId,
     required this.author,
     required this.rating,
     required this.comment,
@@ -173,6 +216,7 @@ class RatingReview {
   });
 
   final String id;
+  final String userId;
   final String author;
   final int rating;
   final String comment;
@@ -222,6 +266,7 @@ class MockSocialData {
     averageRating: 4.9,
     ratingCount: 48,
     completedJobs: 86,
+    cvFileName: 'Yasmine_Belaid_CV.pdf',
   );
 
   static final List<AppUser> employers = [
@@ -268,6 +313,7 @@ class MockSocialData {
       averageRating: 4.7,
       ratingCount: 27,
       completedJobs: 71,
+      cvFileName: 'Sofiane_Kaci_CV.pdf',
     ),
     const AppUser(
       id: 'worker-2',
@@ -281,8 +327,20 @@ class MockSocialData {
       averageRating: 4.5,
       ratingCount: 14,
       completedJobs: 39,
+      cvFileName: 'Nour_Hadjeres_CV.pdf',
     ),
   ];
+
+  static List<AppUser> get allUsers => [...employers, ...workers];
+
+  static AppUser? findUserById(String id) {
+    for (final user in allUsers) {
+      if (user.id == id) {
+        return user;
+      }
+    }
+    return null;
+  }
 
   static List<JobPost> buildPosts() {
     final seeds = [
@@ -419,6 +477,7 @@ class MockSocialData {
     return const [
       RatingReview(
         id: 'r1',
+        userId: 'me-worker',
         author: 'Atlas Build',
         rating: 5,
         comment: 'Arrived on time, finished cleanly, and communicated well.',
@@ -426,6 +485,7 @@ class MockSocialData {
       ),
       RatingReview(
         id: 'r2',
+        userId: 'worker-1',
         author: 'Sahara Events',
         rating: 4,
         comment: 'Strong work ethic and very professional with guests.',
@@ -433,12 +493,33 @@ class MockSocialData {
       ),
       RatingReview(
         id: 'r3',
+        userId: 'me-worker',
         author: 'DZ Service Studio',
         rating: 5,
         comment: 'Fast turnaround and great attention to detail.',
         dateLabel: 'Mar 15',
       ),
+      RatingReview(
+        id: 'r4',
+        userId: 'emp-1',
+        author: 'Yasmine Belaid',
+        rating: 5,
+        comment: 'Very clear instructions and smooth coordination.',
+        dateLabel: 'Apr 06',
+      ),
+      RatingReview(
+        id: 'r5',
+        userId: 'emp-2',
+        author: 'Nour Hadjeres',
+        rating: 4,
+        comment: 'Professional team and fast payment after the event.',
+        dateLabel: 'Mar 30',
+      ),
     ];
+  }
+
+  static List<RatingReview> buildReviewsFor(String userId) {
+    return buildReviews().where((review) => review.userId == userId).toList();
   }
 
   static IconData notificationIcon(NotificationType type) {
