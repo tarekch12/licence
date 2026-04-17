@@ -14,6 +14,8 @@ class AppUser {
     required this.averageRating,
     required this.ratingCount,
     required this.completedJobs,
+    this.categories = const [],
+    this.cvFile,
   });
 
   final String id;
@@ -27,6 +29,38 @@ class AppUser {
   final double averageRating;
   final int ratingCount;
   final int completedJobs;
+  final List<String> categories;
+  final String? cvFile;
+
+  AppUser copyWith({
+    String? name,
+    String? avatarUrl,
+    String? location,
+    List<String>? skills,
+    String? experience,
+    int? age,
+    double? averageRating,
+    int? ratingCount,
+    int? completedJobs,
+    List<String>? categories,
+    String? cvFile,
+  }) {
+    return AppUser(
+      id: id,
+      name: name ?? this.name,
+      role: role,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
+      location: location ?? this.location,
+      skills: skills ?? this.skills,
+      experience: experience ?? this.experience,
+      age: age ?? this.age,
+      averageRating: averageRating ?? this.averageRating,
+      ratingCount: ratingCount ?? this.ratingCount,
+      completedJobs: completedJobs ?? this.completedJobs,
+      categories: categories ?? this.categories,
+      cvFile: cvFile ?? this.cvFile,
+    );
+  }
 }
 
 class JobPost {
@@ -208,9 +242,10 @@ class MockSocialData {
     averageRating: 4.8,
     ratingCount: 34,
     completedJobs: 112,
+    categories: const ['Commerce'],
   );
 
-  static final AppUser currentWorker = AppUser(
+  static AppUser currentWorker = AppUser(
     id: 'me-worker',
     name: 'Yasmine Belaid',
     role: AccountType.candidate,
@@ -222,6 +257,7 @@ class MockSocialData {
     averageRating: 4.9,
     ratingCount: 48,
     completedJobs: 86,
+    categories: const ['Maintenance', 'Livraison', 'Transport'],
   );
 
   static final List<AppUser> employers = [
@@ -238,6 +274,7 @@ class MockSocialData {
       averageRating: 4.6,
       ratingCount: 19,
       completedJobs: 57,
+      categories: ['Construction'],
     ),
     const AppUser(
       id: 'emp-2',
@@ -251,6 +288,7 @@ class MockSocialData {
       averageRating: 4.7,
       ratingCount: 22,
       completedJobs: 64,
+      categories: ['Restauration', 'Service client'],
     ),
   ];
 
@@ -268,6 +306,7 @@ class MockSocialData {
       averageRating: 4.7,
       ratingCount: 27,
       completedJobs: 71,
+      categories: ['Artisanat', 'Maintenance', 'Construction'],
     ),
     const AppUser(
       id: 'worker-2',
@@ -281,8 +320,20 @@ class MockSocialData {
       averageRating: 4.5,
       ratingCount: 14,
       completedJobs: 39,
+      categories: ['Nettoyage', 'Service client'],
     ),
   ];
+
+  static void saveWorkerOnboardingProfile({
+    required List<String> categories,
+    String? cvFile,
+  }) {
+    currentWorker = currentWorker.copyWith(
+      categories: List<String>.unmodifiable(categories),
+      cvFile: cvFile,
+    );
+    workers[0] = currentWorker;
+  }
 
   static List<JobPost> buildPosts() {
     final seeds = [

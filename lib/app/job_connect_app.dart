@@ -7,6 +7,8 @@ import 'package:licence/screens/auth_choice_screen.dart';
 import 'package:licence/screens/auth_form_screen.dart';
 import 'package:licence/screens/candidate_profile_screen.dart';
 import 'package:licence/screens/poster_profile_screen.dart';
+import 'package:licence/screens/worker_category_selection_screen.dart';
+import 'package:licence/screens/worker_cv_screen.dart';
 import 'package:licence/theme/dz_theme.dart';
 
 class JobConnectApp extends StatelessWidget {
@@ -48,6 +50,28 @@ class JobConnectApp extends StatelessWidget {
                 );
             return MaterialPageRoute<void>(
               builder: (_) => CandidateProfileScreen(flowData: flowData),
+              settings: settings,
+            );
+          case AppRoutes.workerCategories:
+            final flowData =
+                settings.arguments as OnboardingFlowData? ??
+                const OnboardingFlowData(
+                  mode: AuthMode.signUp,
+                  accountType: AccountType.candidate,
+                );
+            return MaterialPageRoute<void>(
+              builder: (_) => WorkerCategorySelectionScreen(flowData: flowData),
+              settings: settings,
+            );
+          case AppRoutes.workerCv:
+            final flowData =
+                settings.arguments as OnboardingFlowData? ??
+                const OnboardingFlowData(
+                  mode: AuthMode.signUp,
+                  accountType: AccountType.candidate,
+                );
+            return MaterialPageRoute<void>(
+              builder: (_) => WorkerCvScreen(flowData: flowData),
               settings: settings,
             );
           case AppRoutes.posterProfile:

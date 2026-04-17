@@ -9,6 +9,8 @@ class OnboardingFlowData {
     this.name = '',
     this.email = '',
     this.password = '',
+    this.selectedCategories = const [],
+    this.cvFile = '',
   });
 
   final AuthMode mode;
@@ -16,6 +18,8 @@ class OnboardingFlowData {
   final String name;
   final String email;
   final String password;
+  final List<String> selectedCategories;
+  final String cvFile;
 
   OnboardingFlowData copyWith({
     AuthMode? mode,
@@ -23,6 +27,8 @@ class OnboardingFlowData {
     String? name,
     String? email,
     String? password,
+    List<String>? selectedCategories,
+    String? cvFile,
   }) {
     return OnboardingFlowData(
       mode: mode ?? this.mode,
@@ -30,6 +36,8 @@ class OnboardingFlowData {
       name: name ?? this.name,
       email: email ?? this.email,
       password: password ?? this.password,
+      selectedCategories: selectedCategories ?? this.selectedCategories,
+      cvFile: cvFile ?? this.cvFile,
     );
   }
 }

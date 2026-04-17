@@ -31,7 +31,7 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
       Navigator.pushNamed(
         context,
         _selectedType == AccountType.candidate
-            ? AppRoutes.candidateProfile
+            ? AppRoutes.workerCategories
             : AppRoutes.posterProfile,
         arguments: flowData,
       );
