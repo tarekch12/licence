@@ -5,8 +5,10 @@ import 'package:licence/models/app_flow.dart';
 import 'package:licence/models/social_models.dart';
 import 'package:licence/routes/app_routes.dart';
 import 'package:licence/screens/chat_screen.dart';
+import 'package:licence/screens/current_user_profile_screen.dart';
 import 'package:licence/screens/home_feed_screen.dart';
 import 'package:licence/screens/notifications_screen.dart';
+import 'package:licence/screens/public_profile_screen.dart';
 import 'package:licence/theme/dz_theme.dart';
 import 'package:licence/widgets/app_scaffold.dart';
 import 'package:licence/widgets/app_text_field.dart';
@@ -200,6 +202,33 @@ class _AppShellScreenState extends State<AppShellScreen> {
     });
   }
 
+  void _updateCurrentUser(AppUser user) {
+    setState(() {
+      _currentUser = user;
+      _posts = _posts
+          .map(
+            (post) => post.employer.id == user.id
+                ? post.copyWith(employer: user)
+                : post,
+          )
+          .toList();
+    });
+  }
+
+  void _openPublicProfile(AppUser user) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PublicProfileScreen(
+          user: user,
+          posts:
+              _posts.where((post) => post.employer.id == user.id).toList(),
+          reviews: _reviews,
+          onMessageTap: () => _openConversationWithUser(user),
+        ),
+      ),
+    );
+  }
+
   void _showComments(JobPost post) {
     showModalBottomSheet<void>(
       context: context,
@@ -258,6 +287,20 @@ class _AppShellScreenState extends State<AppShellScreen> {
         ),
       ),
     );
+  }
+
+  void _openConversationWithUser(AppUser user) {
+    final conversation = _conversations.firstWhere(
+      (item) => item.peer.id == user.id,
+      orElse: () => ConversationItem(
+        id: 'new-${user.id}',
+        peer: user,
+        lastMessage: 'Start a conversation',
+        lastMessageTime: 'Now',
+        messages: const [],
+      ),
+    );
+    _openConversation(conversation);
   }
 
   void _sendMessage(ConversationItem conversation, String text) {
@@ -359,9 +402,7 @@ class _AppShellScreenState extends State<AppShellScreen> {
           onSave: _toggleSave,
           onCommentTap: _showComments,
           onMessageTap: _navigateToMessagesWith,
-          onEmployerTap: (_) {
-            setState(() => _currentIndex = _navItems.length - 1);
-          },
+          onEmployerTap: (post) => _openPublicProfile(post.employer),
         ),
       ),
       AppScaffold(
@@ -401,18 +442,14 @@ class _AppShellScreenState extends State<AppShellScreen> {
         title: 'Profile',
         subtitle: 'Your activity, saved posts, and reviews',
         actions: [notification],
-        body: _ProfileTab(
+        body: CurrentUserProfileScreen(
           user: _currentUser,
           isEmployer: widget.accountType == AccountType.poster,
           posts:
               _posts.where((post) => post.employer.id == _currentUser.id).toList(),
           savedPosts: _savedPosts,
           reviews: _reviews,
-          onMessageTap: () {
-            if (_conversations.isNotEmpty) {
-              _openConversation(_conversations.first);
-            }
-          },
+          onUserChanged: _updateCurrentUser,
           onLogoutTap: _logoutToSignUp,
         ),
       ),

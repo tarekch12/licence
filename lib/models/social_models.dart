@@ -95,6 +95,7 @@ class JobPost {
   final bool isSaved;
 
   JobPost copyWith({
+    AppUser? employer,
     int? likeCount,
     int? commentCount,
     bool? isLiked,
@@ -102,7 +103,7 @@ class JobPost {
   }) {
     return JobPost(
       id: id,
-      employer: employer,
+      employer: employer ?? this.employer,
       title: title,
       description: description,
       skills: skills,

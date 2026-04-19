@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:licence/models/app_flow.dart';
 import 'package:licence/routes/app_routes.dart';
 import 'package:licence/widgets/app_text_field.dart';
+import 'package:licence/widgets/google_icon.dart';
 import 'package:licence/widgets/page_shell.dart';
 
 class AuthChoiceScreen extends StatefulWidget {
@@ -87,16 +88,7 @@ class _AuthChoiceScreenState extends State<AuthChoiceScreen> {
                   shape: BoxShape.circle,
                   border: Border.all(color: const Color(0xFFE5E7EB)),
                 ),
-                child: const Center(
-                  child: Text(
-                    'G',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF2563EB),
-                    ),
-                  ),
-                ),
+                child: const Center(child: GoogleIcon(size: 15)),
               ),
             ),
           ),

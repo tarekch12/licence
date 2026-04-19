@@ -9,6 +9,7 @@ class AppTextField extends StatelessWidget {
     required this.icon,
     this.obscureText = false,
     this.maxLines = 1,
+    this.keyboardType,
   });
 
   final TextEditingController controller;
@@ -17,6 +18,7 @@ class AppTextField extends StatelessWidget {
   final IconData icon;
   final bool obscureText;
   final int maxLines;
+  final TextInputType? keyboardType;
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +26,7 @@ class AppTextField extends StatelessWidget {
       controller: controller,
       obscureText: obscureText,
       maxLines: maxLines,
+      keyboardType: keyboardType,
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
