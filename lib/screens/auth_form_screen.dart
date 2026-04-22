@@ -35,13 +35,30 @@ class _AuthFormScreenState extends State<AuthFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return PageShell(
       title: 'DZ Service',
-      headline: 'Sign up',
-      description: 'Create your account.',
+      headline: 'Create your account.',
+      description: 'Join DZ Service to discover work, hire faster, and stay connected.',
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0x143B82F6), Color(0x148B5CF6)],
+              ),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              'Use one profile to access jobs, hiring tools, messages, and reviews.',
+              style: theme.textTheme.bodyLarge,
+            ),
+          ),
+          const SizedBox(height: 18),
           AppTextField(
             controller: _nameController,
             label: 'Full name',
@@ -77,10 +94,6 @@ class _AuthFormScreenState extends State<AuthFormScreen> {
                 ),
               );
             },
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(double.infinity, 54),
-              backgroundColor: const Color(0xFF111827),
-            ),
             child: const Text('Sign up'),
           ),
           const SizedBox(height: 12),
@@ -90,18 +103,39 @@ class _AuthFormScreenState extends State<AuthFormScreen> {
               child: const Text('Already have an account? Sign in'),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              const Expanded(child: Divider()),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(
+                  'or continue with',
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
+              const Expanded(child: Divider()),
+            ],
+          ),
+          const SizedBox(height: 16),
           Center(
             child: InkWell(
               onTap: () {},
               borderRadius: BorderRadius.circular(30),
               child: Container(
-                width: 56,
-                height: 56,
+                width: 60,
+                height: 60,
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  shape: BoxShape.circle,
+                  borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: const Color(0xFFE5E7EB)),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x080C1B33),
+                      blurRadius: 16,
+                      offset: Offset(0, 8),
+                    ),
+                  ],
                 ),
                 child: const Center(
                   child: GoogleIcon(size: 28),

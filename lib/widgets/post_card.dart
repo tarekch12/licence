@@ -65,6 +65,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(24),
+            boxShadow: DzShadows.floating,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -103,21 +104,16 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
   @override
   Widget build(BuildContext context) {
     final post = widget.post;
+    final theme = Theme.of(context);
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.94),
-        borderRadius: BorderRadius.circular(24),
+        color: Colors.white.withOpacity(0.97),
+        borderRadius: BorderRadius.circular(26),
         border: Border.all(color: DzColors.border),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x140F172A),
-            blurRadius: 24,
-            offset: Offset(0, 10),
-          ),
-        ],
+        boxShadow: DzShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -126,12 +122,19 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
             children: [
               GestureDetector(
                 onTap: widget.onEmployerTap,
-                child: CircleAvatar(
-                  radius: 22,
-                  backgroundImage: NetworkImage(post.employer.avatarUrl),
+                child: Container(
+                  padding: const EdgeInsets.all(2.5),
+                  decoration: BoxDecoration(
+                    gradient: DzGradients.primary,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: CircleAvatar(
+                    radius: 22,
+                    backgroundImage: NetworkImage(post.employer.avatarUrl),
+                  ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
                 child: InkWell(
                   onTap: widget.onEmployerTap,
@@ -141,17 +144,16 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
                     children: [
                       Text(
                         post.employer.name,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: DzColors.text,
-                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium,
                       ),
+                      const SizedBox(height: 2),
                       Text(
-                        '${post.location} · ${post.postedAtLabel}',
-                        style: const TextStyle(
-                          color: DzColors.muted,
-                          fontSize: 12,
-                        ),
+                        '${post.location} / ${post.postedAtLabel}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium,
                       ),
                     ],
                   ),
@@ -159,34 +161,51 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
               ),
               IconButton(
                 onPressed: _showMenu,
+                style: IconButton.styleFrom(
+                  backgroundColor: DzColors.softFill,
+                ),
                 icon: const Icon(Icons.more_horiz_rounded),
               ),
             ],
           ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              gradient: DzGradients.soft,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: const Text(
+              'Featured opportunity',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: DzColors.primaryDark,
+              ),
+            ),
+          ),
           const SizedBox(height: 14),
           Text(
             post.title,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: DzColors.text,
-            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.headlineSmall?.copyWith(fontSize: 22),
           ),
           const SizedBox(height: 8),
           Text(
             post.description,
-            style: const TextStyle(
-              fontSize: 14,
-              height: 1.45,
-              color: DzColors.text,
-            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodyLarge,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
-              ...post.skills.map((skill) => Chip(label: Text(skill))),
+              ...post.skills
+                  .take(3)
+                  .map((skill) => Chip(label: Text(skill))),
               Chip(
                 avatar: const Icon(Icons.location_on_outlined, size: 16),
                 label: Text(post.location),
@@ -199,53 +218,74 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
             ],
           ),
           if (post.imageUrls.isNotEmpty) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             ImageCarousel(imageUrls: post.imageUrls),
           ],
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              ScaleTransition(
-                scale: _likeController,
-                child: IconButton(
-                  onPressed: widget.onLike,
-                  icon: Icon(
-                    post.isLiked
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
-                    color: post.isLiked ? DzColors.danger : DzColors.text,
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            decoration: BoxDecoration(
+              color: DzColors.softFill,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Row(
+              children: [
+                ScaleTransition(
+                  scale: _likeController,
+                  child: IconButton(
+                    onPressed: widget.onLike,
+                    icon: Icon(
+                      post.isLiked
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      color: post.isLiked ? DzColors.danger : DzColors.text,
+                    ),
                   ),
                 ),
-              ),
-              Text(
-                '${post.likeCount}',
-                style: const TextStyle(
-                  color: DzColors.text,
-                  fontWeight: FontWeight.w600,
+                Text(
+                  '${post.likeCount}',
+                  style: const TextStyle(
+                    color: DzColors.text,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              IconButton(
-                onPressed: widget.onCommentTap,
-                icon: const Icon(Icons.mode_comment_outlined),
-              ),
-              Text(
-                '${post.commentCount}',
-                style: const TextStyle(
-                  color: DzColors.text,
-                  fontWeight: FontWeight.w600,
+                const SizedBox(width: 8),
+                IconButton(
+                  onPressed: widget.onCommentTap,
+                  icon: const Icon(Icons.mode_comment_outlined),
                 ),
-              ),
-              const Spacer(),
-              IconButton(
-                onPressed: widget.onSave,
-                icon: Icon(
-                  post.isSaved
-                      ? Icons.bookmark_rounded
-                      : Icons.bookmark_border_rounded,
+                Text(
+                  '${post.commentCount}',
+                  style: const TextStyle(
+                    color: DzColors.text,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-            ],
+                const Spacer(),
+                FilledButton.tonalIcon(
+                  onPressed: widget.onMessageTap,
+                  icon: const Icon(Icons.send_rounded, size: 18),
+                  label: const Text('Message'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0x153B82F6),
+                    foregroundColor: DzColors.primaryDark,
+                    minimumSize: const Size(0, 42),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: widget.onSave,
+                  icon: Icon(
+                    post.isSaved
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_border_rounded,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

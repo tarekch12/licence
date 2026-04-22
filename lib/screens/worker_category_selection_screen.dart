@@ -90,36 +90,41 @@ class _WorkerCategorySelectionScreenState
   @override
   Widget build(BuildContext context) {
     final selectedCount = _selectedCategories.length;
+    final theme = Theme.of(context);
 
     return PageShell(
       title: 'Worker Categories',
       headline: 'Choose your categories.',
-      description: 'Select up to 5 categories that match your work profile.',
+      description: 'Select up to 5 categories that match the type of work you want.',
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Pick the services you want to be matched with.',
-                  style: TextStyle(
-                    fontSize: 14,
-                    height: 1.4,
-                    color: Color(0xFF6B7280),
-                  ),
+                  style: theme.textTheme.bodyMedium,
                 ),
               ),
               const SizedBox(width: 12),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 220),
-                child: Text(
-                  '$selectedCount / $_maxSelection selected',
-                  key: ValueKey<int>(selectedCount),
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: DzColors.text,
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  gradient: DzGradients.soft,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  child: Text(
+                    '$selectedCount / $_maxSelection selected',
+                    key: ValueKey<int>(selectedCount),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: DzColors.primaryDark,
+                    ),
                   ),
                 ),
               ),
@@ -139,23 +144,16 @@ class _WorkerCategorySelectionScreenState
                   duration: const Duration(milliseconds: 220),
                   curve: Curves.easeOut,
                   decoration: BoxDecoration(
-                    color: isSelected
-                        ? const Color(0x142563EB)
-                        : Colors.white.withOpacity(0.94),
-                    borderRadius: BorderRadius.circular(20),
+                    gradient: isSelected ? DzGradients.soft : null,
+                    color: isSelected ? null : Colors.white.withOpacity(0.98),
+                    borderRadius: BorderRadius.circular(22),
                     border: Border.all(
                       color: isSelected ? DzColors.primary : DzColors.border,
                     ),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x120F172A),
-                        blurRadius: 24,
-                        offset: Offset(0, 10),
-                      ),
-                    ],
+                    boxShadow: DzShadows.card,
                   ),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(22),
                     onTap: () => _toggleCategory(category),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
@@ -199,10 +197,6 @@ class _WorkerCategorySelectionScreenState
           const SizedBox(height: 22),
           FilledButton(
             onPressed: selectedCount == 0 ? null : _continue,
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(double.infinity, 54),
-              backgroundColor: const Color(0xFF111827),
-            ),
             child: const Text('Continue'),
           ),
         ],

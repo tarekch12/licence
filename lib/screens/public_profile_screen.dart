@@ -24,9 +24,16 @@ class PublicProfileScreen extends StatelessWidget {
       title: user.name,
       subtitle: user.role.name == 'poster' ? 'Employer profile' : 'Worker profile',
       actions: [
-        IconButton(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.close_rounded),
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.96),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: DzColors.border),
+          ),
+          child: IconButton(
+            onPressed: () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.close_rounded),
+          ),
         ),
       ],
       body: ListView(

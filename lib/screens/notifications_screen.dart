@@ -28,31 +28,36 @@ class NotificationsScreen extends StatelessWidget {
                   ),
                 )
               : ListView.separated(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(18),
                   itemCount: notifications.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     final item = notifications[index];
                     return Container(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
+                        gradient: item.isRead ? null : DzGradients.soft,
                         color: item.isRead
-                            ? Colors.white.withOpacity(0.88)
-                            : const Color(0x142563EB),
-                        borderRadius: BorderRadius.circular(22),
+                            ? Colors.white.withOpacity(0.95)
+                            : null,
+                        borderRadius: BorderRadius.circular(24),
                         border: Border.all(color: DzColors.border),
+                        boxShadow: DzShadows.card,
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
-                            width: 42,
-                            height: 42,
+                            width: 48,
+                            height: 48,
                             decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(14),
+                              gradient: DzGradients.primary,
+                              borderRadius: BorderRadius.circular(16),
                             ),
-                            child: Icon(MockSocialData.notificationIcon(item.type)),
+                            child: Icon(
+                              MockSocialData.notificationIcon(item.type),
+                              color: Colors.white,
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(

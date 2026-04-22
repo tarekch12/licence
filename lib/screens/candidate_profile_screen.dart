@@ -64,6 +64,24 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0x143B82F6), Color(0x148B5CF6)],
+              ),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Text(
+              'Build a strong worker profile so employers can understand your experience faster.',
+              style: TextStyle(
+                color: Color(0xFF1A1A1A),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
           Text(
             widget.flowData.mode == AuthMode.signUp
                 ? 'Candidate profile'
@@ -130,10 +148,6 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
             onPressed: _saveProfile,
             icon: const Icon(Icons.check_circle_outline),
             label: const Text('Save profile'),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(double.infinity, 54),
-              backgroundColor: const Color(0xFF111827),
-            ),
           ),
         ],
       ),

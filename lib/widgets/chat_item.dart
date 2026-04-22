@@ -14,43 +14,49 @@ class ChatItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(22),
       child: Ink(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.92),
-          borderRadius: BorderRadius.circular(20),
+          color: Colors.white.withOpacity(0.96),
+          borderRadius: BorderRadius.circular(22),
           border: Border.all(color: DzColors.border),
+          boxShadow: DzShadows.card,
         ),
         child: Row(
           children: [
-            CircleAvatar(
-              radius: 25,
-              backgroundImage: NetworkImage(conversation.peer.avatarUrl),
+            Container(
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                gradient: DzGradients.primary,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: CircleAvatar(
+                radius: 25,
+                backgroundImage: NetworkImage(conversation.peer.avatarUrl),
+              ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     conversation.peer.name,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: DzColors.text,
-                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium,
                   ),
                   const SizedBox(height: 4),
                   Text(
                     conversation.lastMessage,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: DzColors.muted,
-                      fontSize: 13,
-                    ),
+                    style: theme.textTheme.bodyMedium,
                   ),
                 ],
               ),

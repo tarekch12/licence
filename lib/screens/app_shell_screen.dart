@@ -241,6 +241,7 @@ class _AppShellScreenState extends State<AppShellScreen> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(28),
+            boxShadow: DzShadows.floating,
           ),
           child: SafeArea(
             top: false,
@@ -266,9 +267,19 @@ class _AppShellScreenState extends State<AppShellScreen> {
                   icon: Icons.mode_comment_outlined,
                 ),
                 const SizedBox(height: 12),
-                FilledButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Post comment'),
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: DzGradients.primary,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: FilledButton(
+                    onPressed: () => Navigator.pop(context),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.transparent,
+                      shadowColor: Colors.transparent,
+                    ),
+                    child: const Text('Post comment'),
+                  ),
                 ),
               ],
             ),
@@ -506,9 +517,11 @@ class _MessagesTab extends StatelessWidget {
   Widget build(BuildContext context) {
     if (conversations.isEmpty) {
       return const Center(
-        child: Text(
-          'No messages yet.',
-          style: TextStyle(color: DzColors.muted),
+        child: DzSurfaceCard(
+          child: Text(
+            'No messages yet.',
+            style: TextStyle(color: DzColors.muted),
+          ),
         ),
       );
     }
@@ -600,6 +613,22 @@ class _CreatePostTabState extends State<_CreatePostTab> {
     return ListView(
       key: const PageStorageKey<String>('create-post-tab'),
       children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: DzGradients.soft,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: const Text(
+            'Publish the same post flow with a more polished visual layout.',
+            style: TextStyle(
+              color: DzColors.text,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
         AppTextField(
           controller: _titleController,
           label: 'Job title',
@@ -712,61 +741,83 @@ class _SearchTabState extends State<_SearchTab>
   Widget build(BuildContext context) {
     super.build(context);
     final results = _results;
+    final theme = Theme.of(context);
 
     return Column(
       children: [
-        TextField(
-          controller: _queryController,
-          onChanged: (_) => setState(() {}),
-          decoration: const InputDecoration(
-            hintText: 'Search jobs or workers',
-            prefixIcon: Icon(Icons.search_rounded),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.96),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: DzColors.border),
+            boxShadow: DzShadows.card,
           ),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _FilterDropdown(
-                label: 'Skills',
-                value: _skill,
-                options: const [
-                  'All',
-                  'Electrical',
-                  'Repair',
-                  'Events',
-                  'Cleaning'
+          child: Column(
+            children: [
+              TextField(
+                controller: _queryController,
+                onChanged: (_) => setState(() {}),
+                decoration: const InputDecoration(
+                  hintText: 'Search jobs or workers',
+                  prefixIcon: Icon(Icons.search_rounded),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: _FilterDropdown(
+                      label: 'Skills',
+                      value: _skill,
+                      options: const [
+                        'All',
+                        'Electrical',
+                        'Repair',
+                        'Events',
+                        'Cleaning'
+                      ],
+                      onChanged: (value) => setState(() => _skill = value),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _FilterDropdown(
+                      label: 'Experience',
+                      value: _experience,
+                      options: const ['All', '3 years', '4 years', '6 years'],
+                      onChanged: (value) => setState(() => _experience = value),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _FilterDropdown(
+                      label: 'Location',
+                      value: _location,
+                      options: const [
+                        'All',
+                        'Algiers',
+                        'Oran',
+                        'Constantine',
+                        'Setif'
+                      ],
+                      onChanged: (value) => setState(() => _location = value),
+                    ),
+                  ),
                 ],
-                onChanged: (value) => setState(() => _skill = value),
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _FilterDropdown(
-                label: 'Experience',
-                value: _experience,
-                options: const ['All', '3 years', '4 years', '6 years'],
-                onChanged: (value) => setState(() => _experience = value),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _FilterDropdown(
-                label: 'Location',
-                value: _location,
-                options: const ['All', 'Algiers', 'Oran', 'Constantine', 'Setif'],
-                onChanged: (value) => setState(() => _location = value),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: 14),
         Expanded(
           child: results.isEmpty
               ? const Center(
-                  child: Text(
-                    'No search results.',
-                    style: TextStyle(color: DzColors.muted),
+                  child: DzSurfaceCard(
+                    child: Text(
+                      'No search results.',
+                      style: TextStyle(color: DzColors.muted),
+                    ),
                   ),
                 )
               : ListView.separated(
@@ -776,11 +827,12 @@ class _SearchTabState extends State<_SearchTab>
                   itemBuilder: (context, index) {
                     final result = results[index];
                     return Container(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.94),
-                        borderRadius: BorderRadius.circular(22),
+                        color: Colors.white.withOpacity(0.96),
+                        borderRadius: BorderRadius.circular(24),
                         border: Border.all(color: DzColors.border),
+                        boxShadow: DzShadows.card,
                       ),
                       child: result.type == SearchResultType.job
                           ? Column(
@@ -788,16 +840,14 @@ class _SearchTabState extends State<_SearchTab>
                               children: [
                                 Text(
                                   result.post!.title,
-                                  style: const TextStyle(
-                                    color: DzColors.text,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleMedium,
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
                                   result.post!.location,
-                                  style: const TextStyle(color: DzColors.muted),
+                                  style: theme.textTheme.bodyMedium,
                                 ),
                                 const SizedBox(height: 10),
                                 Wrap(
@@ -824,18 +874,12 @@ class _SearchTabState extends State<_SearchTab>
                                     children: [
                                       Text(
                                         result.user!.name,
-                                        style: const TextStyle(
-                                          color: DzColors.text,
-                                          fontWeight: FontWeight.w700,
-                                        ),
+                                        style: theme.textTheme.titleMedium,
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
                                         '${result.user!.location} · ${result.user!.experience}',
-                                        style: const TextStyle(
-                                          color: DzColors.muted,
-                                          fontSize: 13,
-                                        ),
+                                        style: theme.textTheme.bodyMedium,
                                       ),
                                       const SizedBox(height: 8),
                                       Wrap(
@@ -1085,13 +1129,7 @@ class _RatingComposerState extends State<_RatingComposer> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.94),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: DzColors.border),
-      ),
+    return DzSurfaceCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1142,6 +1180,7 @@ class _FilterDropdown extends StatelessWidget {
     return DropdownButtonFormField<String>(
       value: value,
       decoration: InputDecoration(labelText: label),
+      dropdownColor: Colors.white,
       items: options
           .map(
             (item) => DropdownMenuItem<String>(

@@ -70,6 +70,24 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0x143B82F6), Color(0x148B5CF6)],
+              ),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Text(
+              'Create a polished employer profile before publishing opportunities.',
+              style: TextStyle(
+                color: Color(0xFF1A1A1A),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
           Text(
             widget.flowData.mode == AuthMode.signUp
                 ? 'Employer profile'
@@ -151,10 +169,6 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
             onPressed: _saveProfile,
             icon: const Icon(Icons.check_circle_outline),
             label: const Text('Save employer profile'),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(double.infinity, 54),
-              backgroundColor: const Color(0xFF111827),
-            ),
           ),
         ],
       ),

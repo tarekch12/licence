@@ -36,7 +36,7 @@ class _ImageCarouselState extends State<ImageCarousel> {
         SizedBox(
           height: widget.height,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(22),
             child: Stack(
               children: [
                 PageView.builder(
@@ -87,7 +87,9 @@ class _ImageCarouselState extends State<ImageCarousel> {
                         vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.55),
+                        gradient: const LinearGradient(
+                          colors: [Color(0xCC111827), Color(0xAA312E81)],
+                        ),
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
@@ -115,7 +117,8 @@ class _ImageCarouselState extends State<ImageCarousel> {
                 height: 6,
                 margin: const EdgeInsets.symmetric(horizontal: 3),
                 decoration: BoxDecoration(
-                  color: index == _pageIndex ? DzColors.primary : DzColors.border,
+                  gradient: index == _pageIndex ? DzGradients.primary : null,
+                  color: index == _pageIndex ? null : DzColors.border,
                   borderRadius: BorderRadius.circular(999),
                 ),
               );

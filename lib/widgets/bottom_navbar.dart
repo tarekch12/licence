@@ -56,19 +56,13 @@ class _BottomNavbarState extends State<BottomNavbar> {
     return SafeArea(
       top: false,
       child: Container(
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+        margin: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.96),
-          borderRadius: BorderRadius.circular(24),
+          color: Colors.white.withOpacity(0.98),
+          borderRadius: BorderRadius.circular(26),
           border: Border.all(color: DzColors.border),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x120F172A),
-              blurRadius: 20,
-              offset: Offset(0, 10),
-            ),
-          ],
+          boxShadow: DzShadows.floating,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -82,28 +76,45 @@ class _BottomNavbarState extends State<BottomNavbar> {
                 borderRadius: BorderRadius.circular(18),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 220),
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  padding: const EdgeInsets.symmetric(vertical: 10),
                   decoration: BoxDecoration(
-                    color: isSelected
-                        ? const Color(0x122563EB)
-                        : Colors.transparent,
+                    gradient: isSelected ? DzGradients.soft : null,
+                    color: isSelected ? null : Colors.transparent,
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        isSelected ? item.activeIcon : item.icon,
-                        color: isSelected ? DzColors.primary : DzColors.muted,
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          gradient: isSelected ? DzGradients.primary : null,
+                          color: isSelected ? null : DzColors.softFill,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          isSelected ? item.activeIcon : item.icon,
+                          color: isSelected ? Colors.white : DzColors.muted,
+                          size: 19,
+                        ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        item.label,
-                        overflow: TextOverflow.ellipsis,
+                      const SizedBox(height: 6),
+                      Icon(
+                        Icons.circle,
+                        size: isSelected ? 6 : 0,
+                        color: isSelected ? DzColors.primaryDark : Colors.transparent,
+                      ),
+                      AnimatedDefaultTextStyle(
+                        duration: const Duration(milliseconds: 220),
                         style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: isSelected ? DzColors.primary : DzColors.muted,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: isSelected ? DzColors.primaryDark : DzColors.muted,
+                        ),
+                        child: Text(
+                          item.label,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],

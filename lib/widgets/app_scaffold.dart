@@ -19,6 +19,8 @@ class AppScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
       floatingActionButton: floatingActionButton,
       backgroundColor: Colors.transparent,
@@ -27,50 +29,51 @@ class AppScaffold extends StatelessWidget {
           const DzBackground(),
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
               child: Column(
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          gradient: const LinearGradient(
-                            colors: [DzColors.primary, DzColors.accent],
+                  DzSurfaceCard(
+                    padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            gradient: DzGradients.primary,
+                            boxShadow: DzShadows.floating,
+                          ),
+                          child: const Icon(
+                            Icons.workspaces_rounded,
+                            color: Colors.white,
                           ),
                         ),
-                        child: const Icon(
-                          Icons.workspaces_outline,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                                color: DzColors.text,
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleLarge,
                               ),
-                            ),
-                            Text(
-                              subtitle,
-                              style: const TextStyle(
-                                color: DzColors.muted,
-                                fontSize: 12,
+                              const SizedBox(height: 4),
+                              Text(
+                                subtitle,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodyMedium,
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                      ...actions,
-                    ],
+                        const SizedBox(width: 10),
+                        ...actions,
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 18),
                   Expanded(child: body),

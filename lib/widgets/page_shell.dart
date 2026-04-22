@@ -17,13 +17,15 @@ class PageShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
       body: Stack(
         children: [
           const DzBackground(),
           SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 520),
@@ -32,32 +34,114 @@ class PageShell extends StatelessWidget {
                     children: [
                       _TopBar(title: title),
                       const SizedBox(height: 18),
-                      Text(
-                        headline,
-                        style: const TextStyle(
-                          color: Color(0xFF111827),
-                          fontSize: 28,
-                          height: 1.15,
-                          fontWeight: FontWeight.w700,
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(22),
+                        decoration: BoxDecoration(
+                          gradient: DzGradients.hero,
+                          borderRadius: BorderRadius.circular(28),
+                          boxShadow: DzShadows.floating,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 7,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.16),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: const Text(
+                                'DZ Service',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            Text(
+                              headline,
+                              style: theme.textTheme.headlineMedium?.copyWith(
+                                color: Colors.white,
+                              ),
+                            ),
+                            if (description.isNotEmpty) ...[
+                              const SizedBox(height: 10),
+                              Text(
+                                description,
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  color: Colors.white.withOpacity(0.86),
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 18),
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 10,
+                              children: const [
+                                _HeroTag(
+                                  icon: Icons.flash_on_rounded,
+                                  label: 'Fast onboarding',
+                                ),
+                                _HeroTag(
+                                  icon: Icons.verified_user_outlined,
+                                  label: 'Trusted services',
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
-                      if (description.isNotEmpty) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          description,
-                          style: const TextStyle(
-                            color: Color(0xFF6B7280),
-                            fontSize: 14,
-                            height: 1.4,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 20),
-                      body,
+                      const SizedBox(height: 18),
+                      DzSurfaceCard(
+                        padding: const EdgeInsets.all(20),
+                        child: body,
+                      ),
                     ],
                   ),
                 ),
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroTag extends StatelessWidget {
+  const _HeroTag({
+    required this.icon,
+    required this.label,
+  });
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: Colors.white),
+          const SizedBox(width: 8),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -74,59 +158,114 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final canPop = Navigator.of(context).canPop();
+    final theme = Theme.of(context);
 
     return Row(
       children: [
         if (canPop)
-          IconButton.filledTonal(
-            onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+          _GlassIconButton(
+            icon: Icons.arrow_back_ios_new_rounded,
+            onTap: () => Navigator.of(context).pop(),
           )
         else
           Container(
-            width: 44,
-            height: 44,
+            width: 48,
+            height: 48,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              gradient: const LinearGradient(
-                colors: [Color(0xFF2563EB), Color(0xFF0EA5E9)],
-              ),
+              borderRadius: BorderRadius.circular(16),
+              gradient: DzGradients.primary,
+              boxShadow: DzShadows.floating,
             ),
-            child: const Icon(Icons.workspaces_outline, color: Colors.white),
+            child: const Icon(Icons.workspaces_rounded, color: Colors.white),
           ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 14),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 title,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF111827),
-                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleLarge,
               ),
-              const Text(
-                'Job onboarding',
-                style: TextStyle(
-                  color: Color(0xFF6B7280),
-                  fontSize: 12,
-                ),
+              const SizedBox(height: 3),
+              Text(
+                'Premium service marketplace',
+                style: theme.textTheme.bodyMedium,
               ),
             ],
           ),
         ),
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.9),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: const Icon(Icons.notifications_none_rounded),
-        ),
+        const _TopStatusPill(),
       ],
+    );
+  }
+}
+
+class _GlassIconButton extends StatelessWidget {
+  const _GlassIconButton({
+    required this.icon,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: Ink(
+        width: 48,
+        height: 48,
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.92),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: DzColors.border),
+          boxShadow: DzShadows.card,
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Icon(icon, size: 18, color: DzColors.text),
+        ),
+      ),
+    );
+  }
+}
+
+class _TopStatusPill extends StatelessWidget {
+  const _TopStatusPill();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.92),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: DzColors.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: const [
+          Icon(
+            Icons.shield_outlined,
+            size: 16,
+            color: DzColors.primaryDark,
+          ),
+          SizedBox(width: 8),
+          Text(
+            'Secure',
+            style: TextStyle(
+              color: DzColors.text,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -15,21 +15,31 @@ class ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.94),
-        borderRadius: BorderRadius.circular(24),
+        color: Colors.white.withOpacity(0.96),
+        borderRadius: BorderRadius.circular(26),
         border: Border.all(color: DzColors.border),
+        boxShadow: DzShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              CircleAvatar(
-                radius: 34,
-                backgroundImage: NetworkImage(user.avatarUrl),
+              Container(
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  gradient: DzGradients.primary,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: CircleAvatar(
+                  radius: 34,
+                  backgroundImage: NetworkImage(user.avatarUrl),
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -38,19 +48,14 @@ class ProfileHeader extends StatelessWidget {
                   children: [
                     Text(
                       user.name,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: DzColors.text,
-                      ),
+                      style: theme.textTheme.titleLarge,
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${user.age} yrs · ${user.location}',
-                      style: const TextStyle(
-                        color: DzColors.muted,
-                        fontSize: 13,
-                      ),
+                      '${user.age} yrs / ${user.location}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium,
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -62,7 +67,7 @@ class ProfileHeader extends StatelessWidget {
                           style: const TextStyle(
                             color: DzColors.text,
                             fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],
@@ -80,7 +85,8 @@ class ProfileHeader extends StatelessWidget {
                 .map(
                   (skill) => Chip(
                     label: Text(skill),
-                    avatar: const Icon(Icons.workspace_premium_outlined, size: 16),
+                    avatar:
+                        const Icon(Icons.workspace_premium_outlined, size: 16),
                   ),
                 )
                 .toList(),
@@ -129,7 +135,7 @@ class _MetricCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: DzColors.softFill,
+        gradient: DzGradients.soft,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(

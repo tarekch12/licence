@@ -49,21 +49,37 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     final messages = widget.conversation.messages;
+    final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 0,
         title: Row(
           children: [
-            CircleAvatar(backgroundImage: NetworkImage(widget.conversation.peer.avatarUrl)),
-            const SizedBox(width: 10),
+            Container(
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                gradient: DzGradients.primary,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: CircleAvatar(
+                backgroundImage: NetworkImage(widget.conversation.peer.avatarUrl),
+              ),
+            ),
+            const SizedBox(width: 12),
             Expanded(
-              child: Text(
-                widget.conversation.peer.name,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: DzColors.text,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.conversation.peer.name,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  Text(
+                    'Conversation',
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ],
               ),
             ),
           ],
@@ -77,41 +93,41 @@ class _ChatScreenState extends State<ChatScreen> {
               Expanded(
                 child: ListView.builder(
                   reverse: true,
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
                   itemCount: messages.length,
                   itemBuilder: (context, index) {
                     final message = messages[messages.length - 1 - index];
                     final align = message.isMine
                         ? CrossAxisAlignment.end
                         : CrossAxisAlignment.start;
-                    final bubbleColor = message.isMine
-                        ? DzColors.primaryDark
-                        : Colors.white.withOpacity(0.95);
+                    final bubbleDecoration = BoxDecoration(
+                      gradient: message.isMine ? DzGradients.primary : null,
+                      color: message.isMine ? null : Colors.white.withOpacity(0.96),
+                      borderRadius: BorderRadius.only(
+                        topLeft: const Radius.circular(22),
+                        topRight: const Radius.circular(22),
+                        bottomLeft: Radius.circular(message.isMine ? 22 : 8),
+                        bottomRight: Radius.circular(message.isMine ? 8 : 22),
+                      ),
+                      border: message.isMine
+                          ? null
+                          : Border.all(color: DzColors.border),
+                      boxShadow: DzShadows.card,
+                    );
 
                     return Column(
                       crossAxisAlignment: align,
                       children: [
                         Container(
                           constraints: BoxConstraints(
-                            maxWidth: MediaQuery.of(context).size.width * 0.72,
+                            maxWidth: MediaQuery.of(context).size.width * 0.75,
                           ),
-                          margin: const EdgeInsets.only(bottom: 10),
+                          margin: const EdgeInsets.only(bottom: 12),
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 10,
+                            horizontal: 16,
+                            vertical: 12,
                           ),
-                          decoration: BoxDecoration(
-                            color: bubbleColor,
-                            borderRadius: BorderRadius.only(
-                              topLeft: const Radius.circular(18),
-                              topRight: const Radius.circular(18),
-                              bottomLeft: Radius.circular(message.isMine ? 18 : 6),
-                              bottomRight: Radius.circular(message.isMine ? 6 : 18),
-                            ),
-                            border: message.isMine
-                                ? null
-                                : Border.all(color: DzColors.border),
-                          ),
+                          decoration: bubbleDecoration,
                           child: Column(
                             crossAxisAlignment: align,
                             children: [
@@ -119,10 +135,11 @@ class _ChatScreenState extends State<ChatScreen> {
                                 message.text,
                                 style: TextStyle(
                                   color: message.isMine ? Colors.white : DzColors.text,
-                                  height: 1.4,
+                                  height: 1.45,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
-                              const SizedBox(height: 6),
+                              const SizedBox(height: 8),
                               Text(
                                 _formatTime(message.sentAt),
                                 style: TextStyle(
@@ -141,28 +158,50 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _controller,
-                        decoration: const InputDecoration(
-                          hintText: 'Message...',
-                          prefixIcon: Icon(Icons.chat_bubble_outline_rounded),
+                padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.98),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: DzColors.border),
+                    boxShadow: DzShadows.floating,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _controller,
+                          decoration: const InputDecoration(
+                            hintText: 'Write a message',
+                            prefixIcon:
+                                Icon(Icons.chat_bubble_outline_rounded),
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            filled: false,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    FilledButton(
-                      onPressed: _submit,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(54, 54),
-                        padding: EdgeInsets.zero,
+                      const SizedBox(width: 8),
+                      Container(
+                        decoration: BoxDecoration(
+                          gradient: DzGradients.primary,
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: FilledButton(
+                          onPressed: _submit,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
+                            minimumSize: const Size(52, 52),
+                            padding: EdgeInsets.zero,
+                          ),
+                          child: const Icon(Icons.send_rounded),
+                        ),
                       ),
-                      child: const Icon(Icons.send_rounded),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],

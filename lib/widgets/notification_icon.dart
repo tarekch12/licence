@@ -17,17 +17,21 @@ class NotificationIcon extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         Container(
-          width: 44,
-          height: 44,
+          width: 48,
+          height: 48,
           margin: const EdgeInsets.only(left: 8),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.92),
-            borderRadius: BorderRadius.circular(14),
+            gradient: DzGradients.soft,
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(color: DzColors.border),
+            boxShadow: DzShadows.card,
           ),
           child: IconButton(
             onPressed: onTap,
-            icon: const Icon(Icons.notifications_none_rounded),
+            icon: const Icon(
+              Icons.notifications_none_rounded,
+              color: DzColors.primaryDark,
+            ),
           ),
         ),
         if (unreadCount > 0)

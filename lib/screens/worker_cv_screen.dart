@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:licence/models/app_flow.dart';
 import 'package:licence/models/social_models.dart';
 import 'package:licence/routes/app_routes.dart';
+import 'package:licence/theme/dz_theme.dart';
 import 'package:licence/widgets/page_shell.dart';
 
 class WorkerCvScreen extends StatefulWidget {
@@ -95,6 +96,22 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: DzGradients.soft,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Text(
+              'Your selected categories stay attached to your worker profile.',
+              style: TextStyle(
+                color: DzColors.text,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
           if (widget.flowData.selectedCategories.isNotEmpty) ...[
             Wrap(
               spacing: 8,
@@ -111,9 +128,6 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
             label: Text(
               _selectedCvFile == null ? 'Upload PDF' : 'Change PDF',
             ),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(double.infinity, 54),
-            ),
           ),
           if (_selectedCvFile != null) ...[
             const SizedBox(height: 12),
@@ -121,9 +135,10 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.94),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFE5E7EB)),
+                color: Colors.white.withOpacity(0.96),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: DzColors.border),
+                boxShadow: DzShadows.card,
               ),
               child: Row(
                 children: [

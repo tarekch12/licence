@@ -70,12 +70,15 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
       return ListView.builder(
         key: const PageStorageKey<String>('home-feed-skeleton'),
         itemCount: 4,
-        itemBuilder: (context, index) => Container(
-          height: 320,
-          margin: const EdgeInsets.only(bottom: 14),
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.9),
-            borderRadius: BorderRadius.circular(24),
+        itemBuilder: (context, index) => DzSurfaceCard(
+          margin: const EdgeInsets.only(bottom: 16),
+          borderRadius: 26,
+          child: Container(
+            height: 320,
+            decoration: BoxDecoration(
+              color: DzColors.softFill,
+              borderRadius: BorderRadius.circular(22),
+            ),
           ),
         ),
       );
@@ -87,11 +90,29 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           children: const [
-            SizedBox(height: 180),
-            Center(
-              child: Text(
-                'No posts yet.',
-                style: TextStyle(color: DzColors.muted),
+            SizedBox(height: 120),
+            DzSurfaceCard(
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.work_outline_rounded,
+                    size: 36,
+                    color: DzColors.primary,
+                  ),
+                  SizedBox(height: 12),
+                  Text(
+                    'No posts yet.',
+                    style: TextStyle(
+                      color: DzColors.text,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  SizedBox(height: 6),
+                  Text(
+                    'Pull to refresh and check again soon.',
+                    style: TextStyle(color: DzColors.muted),
+                  ),
+                ],
               ),
             ),
           ],
