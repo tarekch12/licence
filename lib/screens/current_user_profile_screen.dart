@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:licence/models/social_models.dart';
+import 'package:licence/providers/language_providers.dart';
+import 'package:licence/screens/profile_settings_screen.dart';
 import 'package:licence/theme/dz_theme.dart';
 import 'package:licence/widgets/app_text_field.dart';
-import 'package:licence/widgets/rating_stars.dart';
 
-class CurrentUserProfileScreen extends StatefulWidget {
+class CurrentUserProfileScreen extends ConsumerStatefulWidget {
   const CurrentUserProfileScreen({
     super.key,
     required this.user,
@@ -25,621 +27,369 @@ class CurrentUserProfileScreen extends StatefulWidget {
   final VoidCallback onLogoutTap;
 
   @override
-  State<CurrentUserProfileScreen> createState() =>
+  ConsumerState<CurrentUserProfileScreen> createState() =>
       _CurrentUserProfileScreenState();
 }
 
-class _CurrentUserProfileScreenState extends State<CurrentUserProfileScreen> {
-  late final TextEditingController _nameController;
-  late final TextEditingController _locationController;
-  late final TextEditingController _ageController;
-  late final TextEditingController _experienceController;
-  late final TextEditingController _skillsController;
-
-  bool _isEditing = false;
+class _CurrentUserProfileScreenState
+    extends ConsumerState<CurrentUserProfileScreen> {
   bool _notificationsEnabled = true;
-  bool _profileVisible = true;
+  bool _profileVisible = false;
   bool _availableNow = true;
-  bool _darkMode = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _nameController = TextEditingController(text: widget.user.name);
-    _locationController = TextEditingController(text: widget.user.location);
-    _ageController = TextEditingController(text: '${widget.user.age}');
-    _experienceController =
-        TextEditingController(text: widget.user.experience);
-    _skillsController =
-        TextEditingController(text: widget.user.skills.join(', '));
-  }
-
-  @override
-  void didUpdateWidget(covariant CurrentUserProfileScreen oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.user.id != widget.user.id || oldWidget.user != widget.user) {
-      _syncControllers();
+  String get _subtitle {
+    final strings = ref.read(appStringsProvider);
+    if (widget.isEmployer) {
+      return strings.employerAccount(widget.user.age);
     }
+    final label = widget.user.skills.isNotEmpty
+        ? widget.user.skills.first
+        : widget.user.categories.isNotEmpty
+            ? widget.user.categories.first
+            : strings.professional;
+    return strings.profileSubtitle(label: label, age: widget.user.age);
   }
 
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _locationController.dispose();
-    _ageController.dispose();
-    _experienceController.dispose();
-    _skillsController.dispose();
-    super.dispose();
+  String get _experienceYears {
+    final match = RegExp(r'\d+').firstMatch(widget.user.experience);
+    return match == null ? '--' : '${match.group(0)}+';
   }
 
-  void _syncControllers() {
-    _nameController.text = widget.user.name;
-    _locationController.text = widget.user.location;
-    _ageController.text = '${widget.user.age}';
-    _experienceController.text = widget.user.experience;
-    _skillsController.text = widget.user.skills.join(', ');
-  }
-
-  void _saveProfile() {
-    final skills = _skillsController.text
-        .split(',')
-        .map((item) => item.trim())
-        .where((item) => item.isNotEmpty)
-        .toList();
-
-    widget.onUserChanged(
-      widget.user.copyWith(
-        name: _nameController.text.trim().isEmpty
-            ? widget.user.name
-            : _nameController.text.trim(),
-        location: _locationController.text.trim().isEmpty
-            ? widget.user.location
-            : _locationController.text.trim(),
-        age: int.tryParse(_ageController.text.trim()) ?? widget.user.age,
-        experience: _experienceController.text.trim().isEmpty
-            ? widget.user.experience
-            : _experienceController.text.trim(),
-        skills: skills.isEmpty ? widget.user.skills : skills,
+  Future<void> _confirmLogout() async {
+    final strings = ref.read(appStringsProvider);
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(strings.signOut),
+        content: Text(strings.confirmSignOut),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(strings.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(strings.signOut),
+          ),
+        ],
       ),
     );
-
-    setState(() => _isEditing = false);
+    if (result == true) widget.onLogoutTap();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      key: const PageStorageKey<String>('current-user-profile'),
-      children: [
-        _ProfileHero(
-          user: widget.user,
-          isEditing: _isEditing,
-          onEditTap: _isEditing
-              ? _saveProfile
-              : () => setState(() => _isEditing = true),
-          onCancelTap: _isEditing
-              ? () {
-                  _syncControllers();
-                  setState(() => _isEditing = false);
-                }
-              : null,
-        ),
-        const SizedBox(height: 16),
-        if (_isEditing)
-          _EditProfileCard(
-            nameController: _nameController,
-            locationController: _locationController,
-            ageController: _ageController,
-            experienceController: _experienceController,
-            skillsController: _skillsController,
-          )
-        else
-          _ProfileStatsCard(user: widget.user),
-        const SizedBox(height: 16),
-        const _SectionTitle(title: 'App Settings'),
-        const SizedBox(height: 10),
-        _SettingsCard(
-          children: [
-            _SettingSwitch(
-              icon: Icons.notifications_active_outlined,
-              title: 'Notifications',
-              subtitle: 'Messages, ratings, and job alerts',
-              value: _notificationsEnabled,
-              onChanged: (value) => setState(() => _notificationsEnabled = value),
-            ),
-            _SettingSwitch(
-              icon: Icons.visibility_outlined,
-              title: 'Public profile',
-              subtitle: 'Let people see your work profile',
-              value: _profileVisible,
-              onChanged: (value) => setState(() => _profileVisible = value),
-            ),
-            _SettingSwitch(
-              icon: Icons.event_available_outlined,
-              title: 'Available now',
-              subtitle: 'Show that you can accept new jobs',
-              value: _availableNow,
-              onChanged: (value) => setState(() => _availableNow = value),
-            ),
-            _SettingSwitch(
-              icon: Icons.dark_mode_outlined,
-              title: 'Dark mode',
-              subtitle: 'Keep the app appearance comfortable',
-              value: _darkMode,
-              onChanged: (value) => setState(() => _darkMode = value),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        const _SectionTitle(title: 'Account'),
-        const SizedBox(height: 10),
-        _SettingsCard(
-          children: [
-            _SettingsTile(
-              icon: Icons.lock_outline_rounded,
-              title: 'Privacy and security',
-              subtitle: 'Password, visibility, and trusted devices',
-              onTap: () {},
-            ),
-            _SettingsTile(
-              icon: Icons.payments_outlined,
-              title: 'Payments',
-              subtitle: 'Payout methods and billing history',
-              onTap: () {},
-            ),
-            _SettingsTile(
-              icon: Icons.language_rounded,
-              title: 'Language',
-              subtitle: 'App language and region',
-              onTap: () {},
-            ),
-            _SettingsTile(
-              icon: Icons.help_outline_rounded,
-              title: 'Help center',
-              subtitle: 'Support, reports, and feedback',
-              onTap: () {},
-            ),
-            _SettingsTile(
-              icon: Icons.logout_rounded,
-              title: 'Logout',
-              subtitle: 'Return to the sign-up screen',
-              onTap: widget.onLogoutTap,
-              isDestructive: true,
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        if (widget.isEmployer) ...[
-          const _SectionTitle(title: 'Your Posts'),
-          const SizedBox(height: 10),
-          if (widget.posts.isEmpty)
-            const _EmptyCard(message: 'No posts published yet.')
-          else
-            ...widget.posts.take(3).map((post) => _MiniPostCard(post: post)),
-          const SizedBox(height: 16),
-        ],
-        const _SectionTitle(title: 'Saved Posts'),
-        const SizedBox(height: 10),
-        if (widget.savedPosts.isEmpty)
-          const _EmptyCard(message: 'No saved posts yet.')
-        else
-          ...widget.savedPosts.take(3).map((post) => _MiniPostCard(post: post)),
-        const SizedBox(height: 16),
-        const _SectionTitle(title: 'Reviews'),
-        const SizedBox(height: 10),
-        ...widget.reviews.map((review) => _ReviewCard(review: review)),
-        const SizedBox(height: 24),
-      ],
-    );
-  }
-}
+  Future<void> _editProfile() async {
+    final strings = ref.read(appStringsProvider);
+    final name = TextEditingController(text: widget.user.name);
+    final location = TextEditingController(text: widget.user.location);
+    final age = TextEditingController(text: '${widget.user.age}');
+    final experience = TextEditingController(text: widget.user.experience);
+    final skills = TextEditingController(text: widget.user.skills.join(', '));
 
-class _ProfileHero extends StatelessWidget {
-  const _ProfileHero({
-    required this.user,
-    required this.isEditing,
-    required this.onEditTap,
-    required this.onCancelTap,
-  });
-
-  final AppUser user;
-  final bool isEditing;
-  final VoidCallback onEditTap;
-  final VoidCallback? onCancelTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return DzSurfaceCard(
-      padding: const EdgeInsets.all(18),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 36,
-            backgroundImage: NetworkImage(user.avatarUrl),
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          24,
+          16,
+          MediaQuery.of(context).viewInsets.bottom + 16,
+        ),
+        child: Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(28),
           ),
-          const SizedBox(width: 14),
-          Expanded(
+          child: SingleChildScrollView(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  user.name,
-                  style: const TextStyle(
-                    color: DzColors.text,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    strings.editProfile,
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  '${user.age} yrs - ${user.location}',
-                  style: const TextStyle(color: DzColors.muted, fontSize: 13),
+                const SizedBox(height: 16),
+                AppTextField(
+                  controller: name,
+                  label: strings.fullName,
+                  hint: strings.yourName,
+                  icon: Icons.badge_outlined,
                 ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    RatingStars(value: user.averageRating, size: 18),
-                    const SizedBox(width: 8),
-                    Text(
-                      '${user.averageRating.toStringAsFixed(1)} (${user.ratingCount})',
-                      style: const TextStyle(
-                        color: DzColors.text,
-                        fontWeight: FontWeight.w700,
+                const SizedBox(height: 12),
+                AppTextField(
+                  controller: location,
+                  label: strings.location,
+                  hint: strings.cityCountry,
+                  icon: Icons.location_on_outlined,
+                ),
+                const SizedBox(height: 12),
+                AppTextField(
+                  controller: age,
+                  label: strings.age,
+                  hint: '30',
+                  icon: Icons.cake_outlined,
+                  keyboardType: TextInputType.number,
+                ),
+                const SizedBox(height: 12),
+                AppTextField(
+                  controller: experience,
+                  label: strings.experience,
+                  hint: strings.experienceHint,
+                  icon: Icons.work_history_outlined,
+                ),
+                const SizedBox(height: 12),
+                AppTextField(
+                  controller: skills,
+                  label: strings.skills,
+                  hint: strings.skillsHint,
+                  icon: Icons.category_outlined,
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () {
+                    final parsedSkills = skills.text
+                        .split(',')
+                        .map((item) => item.trim())
+                        .where((item) => item.isNotEmpty)
+                        .toList();
+                    widget.onUserChanged(
+                      widget.user.copyWith(
+                        name: name.text.trim().isEmpty ? widget.user.name : name.text.trim(),
+                        location: location.text.trim().isEmpty ? widget.user.location : location.text.trim(),
+                        age: int.tryParse(age.text.trim()) ?? widget.user.age,
+                        experience: experience.text.trim().isEmpty ? widget.user.experience : experience.text.trim(),
+                        skills: parsedSkills.isEmpty ? widget.user.skills : parsedSkills,
                       ),
-                    ),
-                  ],
+                    );
+                    Navigator.of(context).pop();
+                  },
+                  style: FilledButton.styleFrom(backgroundColor: DzColors.primary),
+                  child: Text(strings.saveChanges),
                 ),
               ],
             ),
           ),
-          IconButton.filledTonal(
-            onPressed: onEditTap,
-            icon: Icon(isEditing ? Icons.check_rounded : Icons.edit_rounded),
-          ),
-          if (onCancelTap != null)
-            IconButton(
-              onPressed: onCancelTap,
-              icon: const Icon(Icons.close_rounded),
+        ),
+      ),
+    );
+
+    name.dispose();
+    location.dispose();
+    age.dispose();
+    experience.dispose();
+    skills.dispose();
+  }
+
+  void _openSettings() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ProfileSettingsScreen(
+          user: widget.user,
+          notificationsEnabled: _notificationsEnabled,
+          profileVisible: _profileVisible,
+          availableNow: _availableNow,
+          onNotificationsChanged: (value) => setState(() => _notificationsEnabled = value),
+          onProfileVisibleChanged: (value) => setState(() => _profileVisible = value),
+          onAvailableNowChanged: (value) => setState(() => _availableNow = value),
+          onLogoutTap: widget.onLogoutTap,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = ref.watch(appStringsProvider);
+    final bottom = MediaQuery.of(context).padding.bottom + 108;
+    final tags = [
+      ...widget.user.skills,
+      ...widget.user.categories.where((e) => !widget.user.skills.contains(e)),
+    ];
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF4F7FC),
+      body: SingleChildScrollView(
+        key: const PageStorageKey<String>('current-user-profile'),
+        padding: EdgeInsets.only(bottom: bottom),
+        child: Stack(
+          children: [
+            Container(height: 380, decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF155DE9), Color(0xFF1263E7)]))),
+            SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+                child: Column(children: [
+                  Row(children: [
+                    const Expanded(child: Text('Khadamati', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800))),
+                    Container(
+                      width: 54,
+                      height: 54,
+                      decoration: BoxDecoration(color: const Color(0x1FFFFFFF), borderRadius: BorderRadius.circular(18)),
+                      child: IconButton(onPressed: _openSettings, icon: const Icon(Icons.settings_rounded, color: Colors.white, size: 28)),
+                    ),
+                  ]),
+                  const SizedBox(height: 34),
+                  _Avatar(imageUrl: widget.user.avatarUrl),
+                  const SizedBox(height: 18),
+                  Text(widget.user.name, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 4),
+                  Text(_subtitle, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFD8E5FF), fontSize: 14)),
+                ]),
+              ),
             ),
-        ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 300, 20, 0),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(36), boxShadow: const [BoxShadow(color: Color(0x140F172A), blurRadius: 28, offset: Offset(0, 14))]),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Expanded(
+                      child: _Metric(
+                        value: _experienceYears,
+                        label: strings.yearsExperienceMetric,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: _Metric(
+                        value: '${widget.user.completedJobs}',
+                        label: strings.jobsDoneMetric,
+                      ),
+                    ),
+                  ]),
+                  const SizedBox(height: 22),
+                  Text(
+                    strings.location,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                  ),
+                  const SizedBox(height: 10),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                    decoration: BoxDecoration(color: const Color(0xFFF3F6FB), borderRadius: BorderRadius.circular(18)),
+                    child: Row(children: [
+                      const Icon(Icons.location_on_rounded, color: DzColors.primary),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(widget.user.location, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500))),
+                    ]),
+                  ),
+                  const SizedBox(height: 24),
+                  Row(children: [
+                    Expanded(
+                      child: Text(
+                        strings.skillExpertise,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: _editProfile,
+                      child: Text(strings.editSkills),
+                    ),
+                  ]),
+                  Wrap(spacing: 10, runSpacing: 12, children: tags.map((tag) => _Skill(label: tag)).toList()),
+                  const SizedBox(height: 34),
+                  FilledButton.icon(
+                    onPressed: _editProfile,
+                    style: FilledButton.styleFrom(backgroundColor: DzColors.primary, minimumSize: const Size(double.infinity, 56), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
+                    icon: const Icon(Icons.edit_rounded, color: Colors.white),
+                    label: Text(
+                      strings.editProfile,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  OutlinedButton.icon(
+                    onPressed: _confirmLogout,
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(double.infinity, 56), side: const BorderSide(color: Color(0xFFEDC6C6)), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
+                    icon: const Icon(Icons.logout_rounded, color: Color(0xFFD21B1B)),
+                    label: Text(
+                      strings.signOut,
+                      style: const TextStyle(
+                        color: Color(0xFFD21B1B),
+                        fontSize: 18,
+                      ),
+                    ),
+                  ),
+                ]),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _ProfileStatsCard extends StatelessWidget {
-  const _ProfileStatsCard({required this.user});
-
-  final AppUser user;
+class _Avatar extends StatelessWidget {
+  const _Avatar({required this.imageUrl});
+  final String imageUrl;
 
   @override
   Widget build(BuildContext context) {
-    return DzSurfaceCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: _MetricCard(
-                  label: 'Experience',
-                  value: user.experience,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _MetricCard(
-                  label: 'Completed jobs',
-                  value: '${user.completedJobs}',
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              ...user.skills.map(
-                (skill) => Chip(
-                  avatar:
-                      const Icon(Icons.workspace_premium_outlined, size: 16),
-                  label: Text(skill),
-                ),
-              ),
-              ...user.categories.map(
-                (category) => Chip(
-                  avatar: const Icon(Icons.category_outlined, size: 16),
-                  label: Text(category),
-                ),
-              ),
-            ],
-          ),
-        ],
+    return Stack(children: [
+      Container(
+        width: 116,
+        height: 116,
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0x448DB7FF), width: 4)),
+        child: ClipOval(child: Image.network(imageUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: const Color(0xFFE7EDFA), child: const Icon(Icons.person_rounded, size: 52, color: Color(0xFF7B879A))))),
       ),
-    );
-  }
-}
-
-class _EditProfileCard extends StatelessWidget {
-  const _EditProfileCard({
-    required this.nameController,
-    required this.locationController,
-    required this.ageController,
-    required this.experienceController,
-    required this.skillsController,
-  });
-
-  final TextEditingController nameController;
-  final TextEditingController locationController;
-  final TextEditingController ageController;
-  final TextEditingController experienceController;
-  final TextEditingController skillsController;
-
-  @override
-  Widget build(BuildContext context) {
-    return DzSurfaceCard(
-      child: Column(
-        children: [
-          AppTextField(
-            controller: nameController,
-            label: 'Full name',
-            hint: 'Your name',
-            icon: Icons.badge_outlined,
-          ),
-          const SizedBox(height: 12),
-          AppTextField(
-            controller: locationController,
-            label: 'Place',
-            hint: 'City, country',
-            icon: Icons.location_on_outlined,
-          ),
-          const SizedBox(height: 12),
-          AppTextField(
-            controller: ageController,
-            label: 'Age',
-            hint: '25',
-            icon: Icons.cake_outlined,
-            keyboardType: TextInputType.number,
-          ),
-          const SizedBox(height: 12),
-          AppTextField(
-            controller: experienceController,
-            label: 'Experience',
-            hint: '4 years experience',
-            icon: Icons.work_history_outlined,
-          ),
-          const SizedBox(height: 12),
-          AppTextField(
-            controller: skillsController,
-            label: 'Skills',
-            hint: 'Electrical, Maintenance',
-            icon: Icons.category_outlined,
-          ),
-        ],
+      Positioned(
+        right: 4,
+        bottom: 4,
+        child: Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(color: const Color(0xFF1BC2F0), shape: BoxShape.circle, border: Border.all(color: const Color(0xFF155DE9), width: 4)),
+          child: const Icon(Icons.verified_rounded, color: Color(0xFF0B4D69), size: 18),
+        ),
       ),
-    );
+    ]);
   }
 }
 
-class _SettingSwitch extends StatelessWidget {
-  const _SettingSwitch({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return SwitchListTile.adaptive(
-      secondary: Icon(icon),
-      title: Text(title),
-      subtitle: Text(subtitle),
-      value: value,
-      onChanged: onChanged,
-    );
-  }
-}
-
-class _SettingsTile extends StatelessWidget {
-  const _SettingsTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-    this.isDestructive = false,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  final bool isDestructive;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isDestructive ? DzColors.danger : DzColors.text;
-
-    return ListTile(
-      leading: Icon(icon, color: color),
-      title: Text(title, style: TextStyle(color: color)),
-      subtitle: Text(subtitle),
-      trailing: const Icon(Icons.chevron_right_rounded),
-      onTap: onTap,
-    );
-  }
-}
-
-class _SettingsCard extends StatelessWidget {
-  const _SettingsCard({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return DzSurfaceCard(
-      padding: EdgeInsets.zero,
-      child: Column(children: children),
-    );
-  }
-}
-
-class _MetricCard extends StatelessWidget {
-  const _MetricCard({
-    required this.label,
-    required this.value,
-  });
-
-  final String label;
+class _Metric extends StatelessWidget {
+  const _Metric({required this.value, required this.label});
   final String value;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: DzColors.softFill,
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: const TextStyle(color: DzColors.muted, fontSize: 12)),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            style: const TextStyle(
-              color: DzColors.text,
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 14),
+      decoration: BoxDecoration(color: const Color(0xFFF2F5FA), borderRadius: BorderRadius.circular(22)),
+      child: Column(children: [
+        Text(value, style: const TextStyle(color: DzColors.primary, fontSize: 18, fontWeight: FontWeight.w500)),
+        const SizedBox(height: 8),
+        Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF232936), fontSize: 15, fontWeight: FontWeight.w500)),
+      ]),
     );
   }
 }
 
-class _MiniPostCard extends StatelessWidget {
-  const _MiniPostCard({required this.post});
-
-  final JobPost post;
-
-  @override
-  Widget build(BuildContext context) {
-    return DzSurfaceCard(
-      margin: const EdgeInsets.only(bottom: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            post.title,
-            style: const TextStyle(
-              color: DzColors.text,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              Chip(
-                avatar: const Icon(Icons.location_on_outlined, size: 16),
-                label: Text(post.location),
-              ),
-              if (post.salary != null)
-                Chip(
-                  avatar: const Icon(Icons.payments_outlined, size: 16),
-                  label: Text(post.salary!),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ReviewCard extends StatelessWidget {
-  const _ReviewCard({required this.review});
-
-  final RatingReview review;
+class _Skill extends StatelessWidget {
+  const _Skill({required this.label});
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    return DzSurfaceCard(
-      margin: const EdgeInsets.only(bottom: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text(
-                review.author,
-                style: const TextStyle(
-                  color: DzColors.text,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const Spacer(),
-              Text(
-                review.dateLabel,
-                style: const TextStyle(color: DzColors.muted, fontSize: 12),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          RatingStars(value: review.rating.toDouble()),
-          const SizedBox(height: 8),
-          Text(
-            review.comment,
-            style: const TextStyle(color: DzColors.muted, height: 1.4),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      title,
-      style: const TextStyle(
-        color: DzColors.text,
-        fontSize: 18,
-        fontWeight: FontWeight.w800,
-      ),
-    );
-  }
-}
-
-class _EmptyCard extends StatelessWidget {
-  const _EmptyCard({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return DzSurfaceCard(
-      child: Text(
-        message,
-        style: const TextStyle(color: DzColors.muted),
-      ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+      decoration: BoxDecoration(color: const Color(0xFFF2F7FF), borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFD2E2FF))),
+      child: Text(label, style: const TextStyle(color: DzColors.primary, fontSize: 15, fontWeight: FontWeight.w500)),
     );
   }
 }

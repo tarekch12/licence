@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:licence/models/app_flow.dart';
 import 'package:licence/routes/app_routes.dart';
-import 'package:licence/widgets/page_shell.dart';
 
 class AccountTypeScreen extends StatefulWidget {
   const AccountTypeScreen({
@@ -45,79 +44,471 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
     );
   }
 
+  _AccountTypeViewData get _content {
+    switch (_selectedType) {
+      case AccountType.candidate:
+        return const _AccountTypeViewData(
+          features: [
+            _AccountFeature(
+              icon: Icons.badge_outlined,
+              title: 'Worker profile',
+              description: 'Showcase your skills and certificates.',
+            ),
+            _AccountFeature(
+              icon: Icons.star_rounded,
+              title: 'Client reviews',
+              description: 'Build trust through verified ratings.',
+            ),
+            _AccountFeature(
+              icon: Icons.bookmark_rounded,
+              title: 'Saved jobs',
+              description: 'Track opportunities you are interested in.',
+            ),
+          ],
+        );
+      case AccountType.poster:
+        return const _AccountTypeViewData(
+          features: [
+            _AccountFeature(
+              icon: Icons.apartment_rounded,
+              title: 'Company profile',
+              description: 'Present your brand and hiring identity.',
+            ),
+            _AccountFeature(
+              icon: Icons.groups_rounded,
+              title: 'Candidate pipeline',
+              description: 'Review workers and manage conversations.',
+            ),
+            _AccountFeature(
+              icon: Icons.post_add_rounded,
+              title: 'Active posts',
+              description: 'Publish roles and track hiring activity.',
+            ),
+          ],
+        );
+    }
+  }
+
+  String get _title {
+    return widget.flowData.mode == AuthMode.signUp
+        ? 'Create Account'
+        : 'Choose Type';
+  }
+
+  String get _stepLabel {
+    if (widget.flowData.mode == AuthMode.signUp) {
+      return _selectedType == AccountType.candidate
+          ? 'Step 1 of 3'
+          : 'Step 1 of 2';
+    }
+    return 'Select your role';
+  }
+
+  String get _buttonLabel {
+    return widget.flowData.mode == AuthMode.signUp
+        ? 'Continue to profile'
+        : 'Continue';
+  }
+
   @override
   Widget build(BuildContext context) {
-    return PageShell(
-      title: 'Type',
-      headline: 'Pick account type.',
-      description: 'Choose worker or employer.',
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '${widget.flowData.mode.title} done',
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF111827),
-            ),
+    final content = _content;
+    final canPop = Navigator.of(context).canPop();
+
+    return Scaffold(
+      body: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF1258D4), Color(0xFF1A66F2)],
           ),
-          const SizedBox(height: 8),
-          Text(
-            widget.flowData.mode == AuthMode.signUp
-                ? 'After this step, complete the profile information.'
-                : 'Enter the app with the selected role.',
-            style: const TextStyle(
-              fontSize: 14,
-              height: 1.4,
-              color: Color(0xFF6B7280),
-            ),
-          ),
-          const SizedBox(height: 20),
-          SegmentedButton<AccountType>(
-            segments: const [
-              ButtonSegment<AccountType>(
-                value: AccountType.candidate,
-                icon: Icon(Icons.person_search_outlined),
-                label: Text('Worker'),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 8, 18, 10),
+                child: Column(
+                  children: [
+                    _TopBar(title: _title, canPop: canPop),
+                    const SizedBox(height: 18),
+                    Container(
+                      width: 74,
+                      height: 74,
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x220B3A8F),
+                            blurRadius: 16,
+                            offset: Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.asset(
+                          'assets/logo/image.png',
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    const Text(
+                      'Khadamati',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _stepLabel,
+                      style: const TextStyle(
+                        color: Color(0xD9E8F0FF),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              ButtonSegment<AccountType>(
-                value: AccountType.poster,
-                icon: Icon(Icons.apartment_outlined),
-                label: Text('Employer'),
+              Expanded(
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(22, 20, 22, 16),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFDFEFF),
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(34),
+                    ),
+                  ),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      return SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Pick account type.',
+                                style: TextStyle(
+                                  color: Color(0xFF161C25),
+                                  fontSize: 21,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              const Text(
+                                'Choose worker or employer.',
+                                style: TextStyle(
+                                  color: Color(0xFF4C5468),
+                                  fontSize: 16,
+                                ),
+                              ),
+                              const SizedBox(height: 18),
+                              Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF1F4FA),
+                                  borderRadius: BorderRadius.circular(22),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: _AccountTypeOption(
+                                        label: 'Worker',
+                                        icon: Icons.person_rounded,
+                                        selected:
+                                            _selectedType ==
+                                            AccountType.candidate,
+                                        onTap: () {
+                                          setState(() {
+                                            _selectedType =
+                                                AccountType.candidate;
+                                          });
+                                        },
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: _AccountTypeOption(
+                                        label: 'Employer',
+                                        icon: Icons.business_rounded,
+                                        selected:
+                                            _selectedType == AccountType.poster,
+                                        onTap: () {
+                                          setState(() {
+                                            _selectedType = AccountType.poster;
+                                          });
+                                        },
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 18),
+                              ...content.features.map(
+                                (feature) => Padding(
+                                  padding: const EdgeInsets.only(bottom: 16),
+                                  child: _FeatureTile(feature: feature),
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              SizedBox(
+                                width: double.infinity,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF1258D4),
+                                    borderRadius: BorderRadius.circular(18),
+                                    boxShadow: const [
+                                      BoxShadow(
+                                        color: Color(0x291258D4),
+                                        blurRadius: 18,
+                                        offset: Offset(0, 8),
+                                      ),
+                                    ],
+                                  ),
+                                  child: FilledButton(
+                                    onPressed: () => _continue(context),
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: Colors.transparent,
+                                      shadowColor: Colors.transparent,
+                                      minimumSize: const Size(
+                                        double.infinity,
+                                        60,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(18),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      _buttonLabel,
+                                      style: const TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ),
             ],
-            selected: {_selectedType},
-            showSelectedIcon: false,
-            onSelectionChanged: (selection) {
-              setState(() => _selectedType = selection.first);
-            },
           ),
-          const SizedBox(height: 16),
-          Text(
-            _selectedType == AccountType.candidate
-                ? 'Worker: profile, reviews, saved jobs.'
-                : 'Employer: company info, hiring details, posts.',
-            style: const TextStyle(
-              fontSize: 14,
-              color: Color(0xFF6B7280),
-            ),
-          ),
-          const SizedBox(height: 20),
-          FilledButton(
-            onPressed: () => _continue(context),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(double.infinity, 54),
-              backgroundColor: const Color(0xFF111827),
-            ),
-            child: Text(
-              widget.flowData.mode == AuthMode.signUp
-                  ? 'Continue to profile'
-                  : 'Continue',
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
+}
+
+class _TopBar extends StatelessWidget {
+  const _TopBar({
+    required this.title,
+    required this.canPop,
+  });
+
+  final String title;
+  final bool canPop;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 36,
+          height: 36,
+          child: canPop
+              ? IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(
+                    Icons.arrow_back_rounded,
+                    color: Colors.white,
+                    size: 28,
+                  ),
+                  padding: EdgeInsets.zero,
+                )
+              : const SizedBox.shrink(),
+        ),
+        Expanded(
+          child: Text(
+            title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(
+          width: 36,
+          height: 36,
+          child: Icon(
+            Icons.notifications_rounded,
+            color: Colors.white,
+            size: 24,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AccountTypeOption extends StatelessWidget {
+  const _AccountTypeOption({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 10),
+        decoration: BoxDecoration(
+          color: selected ? Colors.white : const Color(0xFFF1F4FA),
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: selected
+              ? const [
+                  BoxShadow(
+                    color: Color(0x14000000),
+                    blurRadius: 12,
+                    offset: Offset(0, 4),
+                  ),
+                ]
+              : null,
+        ),
+        child: Column(
+          children: [
+            Container(
+              width: 58,
+              height: 58,
+              decoration: BoxDecoration(
+                color: selected
+                    ? const Color(0xFFE4EDFF)
+                    : const Color(0xFFF0F1F5),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                icon,
+                size: 28,
+                color: selected
+                    ? const Color(0xFF1258D4)
+                    : const Color(0xFF3D4560),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              label,
+              style: TextStyle(
+                color: selected
+                    ? const Color(0xFF1258D4)
+                    : const Color(0xFF3D4560),
+                fontSize: 17,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FeatureTile extends StatelessWidget {
+  const _FeatureTile({required this.feature});
+
+  final _AccountFeature feature;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 46,
+          height: 46,
+          decoration: const BoxDecoration(
+            color: Color(0xFFDCE4FF),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            feature.icon,
+            color: const Color(0xFF124FB9),
+            size: 22,
+          ),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                feature.title,
+                style: const TextStyle(
+                  color: Color(0xFF161C25),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                feature.description,
+                style: const TextStyle(
+                  color: Color(0xFF4C5468),
+                  fontSize: 13,
+                  height: 1.3,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AccountTypeViewData {
+  const _AccountTypeViewData({
+    required this.features,
+  });
+
+  final List<_AccountFeature> features;
+}
+
+class _AccountFeature {
+  const _AccountFeature({
+    required this.icon,
+    required this.title,
+    required this.description,
+  });
+
+  final IconData icon;
+  final String title;
+  final String description;
 }

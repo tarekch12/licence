@@ -1,5 +1,9 @@
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:licence/app/session_gate.dart';
 import 'package:licence/models/app_flow.dart';
+import 'package:licence/providers/language_providers.dart';
 import 'package:licence/routes/app_routes.dart';
 import 'package:licence/screens/app_shell_screen.dart';
 import 'package:licence/screens/account_type_screen.dart';
@@ -7,22 +11,38 @@ import 'package:licence/screens/auth_choice_screen.dart';
 import 'package:licence/screens/auth_form_screen.dart';
 import 'package:licence/screens/candidate_profile_screen.dart';
 import 'package:licence/screens/poster_profile_screen.dart';
+import 'package:licence/screens/verify_email_screen.dart';
 import 'package:licence/screens/worker_category_selection_screen.dart';
 import 'package:licence/screens/worker_cv_screen.dart';
 import 'package:licence/theme/dz_theme.dart';
 
-class JobConnectApp extends StatelessWidget {
+class JobConnectApp extends ConsumerWidget {
   const JobConnectApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final locale = ref.watch(appLocaleProvider);
+    final strings = ref.watch(appStringsProvider);
+
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'DZ Service',
-      theme: buildDzTheme(),
-      initialRoute: AppRoutes.authChoice,
+      title: strings.appName,
+      locale: locale,
+      supportedLocales: const [Locale('en'), Locale('ar')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      theme: buildDzTheme(locale: locale),
+      initialRoute: AppRoutes.sessionGate,
       onGenerateRoute: (settings) {
         switch (settings.name) {
+          case AppRoutes.sessionGate:
+            return MaterialPageRoute<void>(
+              builder: (_) => const SessionGate(),
+              settings: settings,
+            );
           case AppRoutes.authChoice:
             return MaterialPageRoute<void>(
               builder: (_) => const AuthChoiceScreen(),
@@ -31,6 +51,11 @@ class JobConnectApp extends StatelessWidget {
           case AppRoutes.authForm:
             return MaterialPageRoute<void>(
               builder: (_) => const AuthFormScreen(),
+              settings: settings,
+            );
+          case AppRoutes.verifyEmail:
+            return MaterialPageRoute<void>(
+              builder: (_) => const VerifyEmailScreen(),
               settings: settings,
             );
           case AppRoutes.accountType:
@@ -95,7 +120,7 @@ class JobConnectApp extends StatelessWidget {
         }
 
         return MaterialPageRoute<void>(
-          builder: (_) => const AuthChoiceScreen(),
+          builder: (_) => const SessionGate(),
           settings: settings,
         );
       },

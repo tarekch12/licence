@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:licence/models/app_flow.dart';
+import 'package:licence/models/social_models.dart';
 import 'package:licence/routes/app_routes.dart';
-import 'package:licence/widgets/app_text_field.dart';
-import 'package:licence/widgets/page_shell.dart';
+import 'package:licence/services/auth_service.dart';
+import 'package:licence/services/storage_service.dart';
+import 'package:licence/services/user_profile_service.dart';
 
 class PosterProfileScreen extends StatefulWidget {
   const PosterProfileScreen({
@@ -17,14 +19,35 @@ class PosterProfileScreen extends StatefulWidget {
 }
 
 class _PosterProfileScreenState extends State<PosterProfileScreen> {
+  static const List<String> _domains = [
+    'Technology',
+    'Construction',
+    'Services',
+    'Retail',
+    'Hospitality',
+    'Healthcare',
+    'Education',
+    'Logistics',
+    'Other',
+  ];
+
   late final TextEditingController _employerNameController;
   late final TextEditingController _emailController;
   late final TextEditingController _companyController;
   late final TextEditingController _placeController;
-  late final TextEditingController _domainController;
-  late final TextEditingController _jobTitleController;
-  late final TextEditingController _contractController;
-  late final TextEditingController _summaryController;
+  late final TextEditingController _avatarUrlController;
+  String? _selectedDomain;
+  bool _isSaving = false;
+  bool _isUploadingAvatar = false;
+
+  bool get _isSignUp => widget.flowData.mode == AuthMode.signUp;
+
+  String get _headerTitle => _isSignUp ? 'Setup Profile' : 'Employer Profile';
+
+  String get _cardTitle =>
+      _isSignUp ? 'Add employer information' : 'Update employer information';
+
+  String get _buttonLabel => _isSignUp ? 'Continue' : 'Save changes';
 
   @override
   void initState() {
@@ -33,10 +56,9 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
     _emailController = TextEditingController(text: widget.flowData.email);
     _companyController = TextEditingController();
     _placeController = TextEditingController();
-    _domainController = TextEditingController();
-    _jobTitleController = TextEditingController();
-    _contractController = TextEditingController();
-    _summaryController = TextEditingController();
+    _avatarUrlController = TextEditingController(
+      text: _isSignUp ? '' : MockSocialData.currentEmployer.avatarUrl,
+    );
   }
 
   @override
@@ -45,119 +67,627 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
     _emailController.dispose();
     _companyController.dispose();
     _placeController.dispose();
-    _domainController.dispose();
-    _jobTitleController.dispose();
-    _contractController.dispose();
-    _summaryController.dispose();
+    _avatarUrlController.dispose();
     super.dispose();
   }
 
-  void _saveProfile() {
-    Navigator.pushNamedAndRemoveUntil(
-      context,
-      AppRoutes.appShell,
-      (route) => false,
-      arguments: AccountType.poster,
-    );
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _pickAndUploadAvatar() async {
+    if (_isUploadingAvatar) {
+      return;
+    }
+
+    final user = AuthService.instance.currentUser;
+    if (user == null) {
+      _showMessage('Your session has expired. Please sign in again.');
+      return;
+    }
+
+    setState(() => _isUploadingAvatar = true);
+
+    try {
+      final uploadedUrls = await StorageService.instance.pickAndUploadImages(
+        userId: user.uid,
+        folder: 'employer_avatars',
+      );
+
+      if (!mounted || uploadedUrls.isEmpty) {
+        return;
+      }
+
+      setState(() {
+        _avatarUrlController.text = uploadedUrls.first;
+      });
+    } on StorageUploadException catch (error) {
+      _showMessage(error.message);
+    } catch (_) {
+      _showMessage('Unable to upload the profile picture right now.');
+    } finally {
+      if (mounted) {
+        setState(() => _isUploadingAvatar = false);
+      }
+    }
+  }
+
+  Future<void> _saveProfile() async {
+    if (_isSaving || _isUploadingAvatar) {
+      return;
+    }
+
+    try {
+      UserProfileService.instance.validateEmployerDraft(
+        employerName: _employerNameController.text,
+        companyName: _companyController.text,
+        email: _emailController.text,
+        place: _placeController.text,
+        domain: _selectedDomain ?? '',
+        avatarUrl: _avatarUrlController.text,
+      );
+    } on ProfileValidationException catch (error) {
+      _showMessage(error.message);
+      return;
+    }
+
+    final user = AuthService.instance.currentUser;
+    if (user == null) {
+      _showMessage('Your session has expired. Please sign in again.');
+      return;
+    }
+
+    setState(() => _isSaving = true);
+
+    try {
+      await UserProfileService.instance.saveEmployerProfile(
+        user: user,
+        employerName: _employerNameController.text,
+        companyName: _companyController.text,
+        email: _emailController.text,
+        place: _placeController.text,
+        domain: _selectedDomain ?? '',
+        avatarUrl: _avatarUrlController.text,
+      );
+
+      MockSocialData.saveEmployerOnboardingProfile(
+        name: _companyController.text.trim().isEmpty
+            ? _employerNameController.text
+            : _companyController.text,
+        location: _placeController.text,
+        domain: _selectedDomain ?? '',
+        avatarUrl: _avatarUrlController.text,
+      );
+
+      if (!mounted) {
+        return;
+      }
+
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        AppRoutes.sessionGate,
+        (route) => false,
+      );
+    } on ProfileValidationException catch (error) {
+      _showMessage(error.message);
+    } catch (_) {
+      _showMessage('Unable to save employer information right now.');
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return PageShell(
-      title: 'Employer Profile',
-      headline: 'Add employer information.',
-      description: 'Complete the employer setup after sign up.',
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            widget.flowData.mode == AuthMode.signUp
-                ? 'Employer profile'
-                : 'Edit employer profile',
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF111827),
-            ),
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF2F6FC),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.only(bottom: bottomInset + 20),
+          child: Stack(
+            children: [
+              Container(
+                height: 164,
+                width: double.infinity,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFF1560E8), Color(0xFF24B7EB)],
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          GestureDetector(
+                            onTap: () => Navigator.maybePop(context),
+                            child: Container(
+                              width: 42,
+                              height: 42,
+                              decoration: BoxDecoration(
+                                color: const Color(0x26FFFFFF),
+                                borderRadius: BorderRadius.circular(21),
+                              ),
+                              child: const Icon(
+                                Icons.arrow_back_ios_new_rounded,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              _headerTitle,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 22,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 108, 20, 0),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(32),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x120B1F44),
+                        blurRadius: 24,
+                        offset: Offset(0, 12),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _cardTitle,
+                        style: const TextStyle(
+                          color: Color(0xFF171C23),
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Tell us a bit about your company to get started.',
+                        style: TextStyle(
+                          color: Color(0xFF5B6475),
+                          fontSize: 15,
+                          height: 1.35,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      _EmployerAvatarField(
+                        controller: _avatarUrlController,
+                        onPickTap: _pickAndUploadAvatar,
+                        isUploading: _isUploadingAvatar,
+                      ),
+                      const SizedBox(height: 14),
+                      _EmployerTextField(
+                        controller: _employerNameController,
+                        label: 'Employer name',
+                        hint: 'Enter your full name',
+                        icon: Icons.person_rounded,
+                      ),
+                      const SizedBox(height: 14),
+                      _EmployerTextField(
+                        controller: _emailController,
+                        label: 'Contact email',
+                        hint: 'work@company.com',
+                        icon: Icons.mail_rounded,
+                        keyboardType: TextInputType.emailAddress,
+                      ),
+                      const SizedBox(height: 14),
+                      _EmployerTextField(
+                        controller: _companyController,
+                        label: 'Company name',
+                        hint: 'Legal entity name',
+                        icon: Icons.business_rounded,
+                      ),
+                      const SizedBox(height: 14),
+                      _EmployerDropdownField(
+                        label: 'Domain',
+                        icon: Icons.category_rounded,
+                        hint: 'Select industry',
+                        value: _selectedDomain,
+                        items: _domains,
+                        onChanged: (value) {
+                          setState(() {
+                            _selectedDomain = value;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 14),
+                      _EmployerTextField(
+                        controller: _placeController,
+                        label: 'Place',
+                        hint: 'City, Country',
+                        icon: Icons.location_on_rounded,
+                      ),
+                      const SizedBox(height: 22),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF175BEA),
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x26175BEA),
+                              blurRadius: 18,
+                              offset: Offset(0, 8),
+                            ),
+                          ],
+                        ),
+                        child: FilledButton(
+                          onPressed: _isSaving ? null : _saveProfile,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
+                            minimumSize: const Size(double.infinity, 56),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                          ),
+                          child: _isSaving
+                              ? const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Colors.white,
+                                    ),
+                                  ),
+                                )
+                              : Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      _buttonLabel,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    const Icon(
+                                      Icons.arrow_forward_rounded,
+                                      color: Colors.white,
+                                      size: 22,
+                                    ),
+                                  ],
+                                ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const Center(
+                        child: Text(
+                          'You can update these details later.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Color(0xFF7A8395),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
-          const Text(
-            'Add the employer information before entering the app.',
-            style: TextStyle(
-              fontSize: 14,
-              height: 1.4,
-              color: Color(0xFF6B7280),
-            ),
-          ),
-          const SizedBox(height: 20),
-          AppTextField(
-            controller: _employerNameController,
-            label: 'Employer name',
-            hint: 'Your full name',
-            icon: Icons.person_outline,
-          ),
-          const SizedBox(height: 12),
-          AppTextField(
-            controller: _emailController,
-            label: 'Contact email',
-            hint: 'hr@company.com',
-            icon: Icons.alternate_email,
-          ),
-          const SizedBox(height: 12),
-          AppTextField(
-            controller: _companyController,
-            label: 'Company name',
-            hint: 'North Gate Studio',
-            icon: Icons.business_outlined,
-          ),
-          const SizedBox(height: 12),
-          AppTextField(
-            controller: _placeController,
-            label: 'Place',
-            hint: 'Algiers, Algeria',
-            icon: Icons.location_on_outlined,
-          ),
-          const SizedBox(height: 12),
-          AppTextField(
-            controller: _domainController,
-            label: 'Domain',
-            hint: 'Technology',
-            icon: Icons.domain_verification_outlined,
-          ),
-          const SizedBox(height: 12),
-          AppTextField(
-            controller: _jobTitleController,
-            label: 'Job title',
-            hint: 'Flutter Developer',
-            icon: Icons.work_outline,
-          ),
-          const SizedBox(height: 12),
-          AppTextField(
-            controller: _contractController,
-            label: 'Contract type',
-            hint: 'Full time / Remote',
-            icon: Icons.schedule_outlined,
-          ),
-          const SizedBox(height: 12),
-          AppTextField(
-            controller: _summaryController,
-            label: 'Offer summary',
-            hint: 'Describe the role',
-            icon: Icons.edit_note,
-            maxLines: 3,
-          ),
-          const SizedBox(height: 20),
-          FilledButton.icon(
-            onPressed: _saveProfile,
-            icon: const Icon(Icons.check_circle_outline),
-            label: const Text('Save employer profile'),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(double.infinity, 54),
-              backgroundColor: const Color(0xFF111827),
-            ),
-          ),
-        ],
+        ),
       ),
+    );
+  }
+}
+
+class _EmployerAvatarField extends StatelessWidget {
+  const _EmployerAvatarField({
+    required this.controller,
+    required this.onPickTap,
+    required this.isUploading,
+  });
+
+  final TextEditingController controller;
+  final VoidCallback onPickTap;
+  final bool isUploading;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Profile picture',
+          style: TextStyle(
+            color: Color(0xFF212734),
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: controller,
+              builder: (context, value, _) {
+                final imageUrl = value.text.trim();
+                final hasPreview = _isSupportedImageUrl(imageUrl);
+
+                return Container(
+                  width: 58,
+                  height: 58,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF3F6FB),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: hasPreview
+                        ? Image.network(
+                            imageUrl,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return const Icon(
+                                Icons.add_a_photo_outlined,
+                                color: Color(0xFF7C8395),
+                                size: 24,
+                              );
+                            },
+                          )
+                        : const Icon(
+                            Icons.add_a_photo_outlined,
+                            color: Color(0xFF7C8395),
+                            size: 24,
+                          ),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  FilledButton.icon(
+                    onPressed: isUploading ? null : onPickTap,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF175BEA),
+                      minimumSize: const Size(double.infinity, 50),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                    ),
+                    icon: isUploading
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Colors.white,
+                              ),
+                            ),
+                          )
+                        : const Icon(Icons.upload_rounded),
+                    label: Text(
+                      isUploading ? 'Uploading...' : 'Choose image',
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    controller.text.trim().isEmpty
+                        ? 'Open your files and upload a profile photo.'
+                        : 'Image uploaded to Firebase Storage.',
+                    style: const TextStyle(
+                      color: Color(0xFF7A8395),
+                      fontSize: 13,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _EmployerTextField extends StatelessWidget {
+  const _EmployerTextField({
+    required this.controller,
+    required this.label,
+    required this.hint,
+    required this.icon,
+    this.keyboardType,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final String hint;
+  final IconData icon;
+  final TextInputType? keyboardType;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            color: Color(0xFF212734),
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: controller,
+          keyboardType: keyboardType,
+          decoration: InputDecoration(
+            hintText: hint,
+            prefixIcon: Icon(
+              icon,
+              color: const Color(0xFF7C8395),
+              size: 22,
+            ),
+            filled: true,
+            fillColor: const Color(0xFFF3F6FB),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 16,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: const BorderSide(
+                color: Color(0xFF175BEA),
+                width: 1.4,
+              ),
+            ),
+            hintStyle: const TextStyle(
+              color: Color(0xFF9AA3B2),
+              fontSize: 15,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+bool _isSupportedImageUrl(String value) {
+  final uri = Uri.tryParse(value);
+  if (uri == null || !uri.hasAbsolutePath) {
+    return false;
+  }
+  return uri.scheme == 'http' || uri.scheme == 'https';
+}
+
+class _EmployerDropdownField extends StatelessWidget {
+  const _EmployerDropdownField({
+    required this.label,
+    required this.icon,
+    required this.hint,
+    required this.value,
+    required this.items,
+    required this.onChanged,
+  });
+
+  final String label;
+  final IconData icon;
+  final String hint;
+  final String? value;
+  final List<String> items;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            color: Color(0xFF212734),
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String>(
+          value: value,
+          isExpanded: true,
+          hint: Text(
+            hint,
+            style: const TextStyle(
+              color: Color(0xFF9AA3B2),
+              fontSize: 15,
+            ),
+          ),
+          onChanged: onChanged,
+          icon: const Icon(
+            Icons.keyboard_arrow_down_rounded,
+            color: Color(0xFF6E778A),
+          ),
+          dropdownColor: Colors.white,
+          decoration: InputDecoration(
+            prefixIcon: Icon(
+              icon,
+              color: const Color(0xFF7C8395),
+              size: 22,
+            ),
+            filled: true,
+            fillColor: const Color(0xFFF3F6FB),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 16,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: const BorderSide(
+                color: Color(0xFF175BEA),
+                width: 1.4,
+              ),
+            ),
+            hintStyle: const TextStyle(
+              color: Color(0xFF9AA3B2),
+              fontSize: 15,
+            ),
+          ),
+          items: items
+              .map(
+                (item) => DropdownMenuItem<String>(
+                  value: item,
+                  child: Text(item),
+                ),
+              )
+              .toList(),
+        ),
+      ],
     );
   }
 }

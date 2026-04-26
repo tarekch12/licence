@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class DzColors {
   static const Color primary = Color(0xFF2563EB);
@@ -14,45 +15,48 @@ class DzColors {
   static const Color danger = Color(0xFFEF4444);
 }
 
-ThemeData buildDzTheme() {
+ThemeData buildDzTheme({required Locale locale}) {
+  final isArabic = locale.languageCode == 'ar';
   final scheme = ColorScheme.fromSeed(
     seedColor: DzColors.primary,
     brightness: Brightness.light,
+  );
+  final baseTextTheme = const TextTheme(
+    headlineMedium: TextStyle(
+      color: DzColors.text,
+      fontSize: 28,
+      fontWeight: FontWeight.w700,
+      height: 1.15,
+    ),
+    titleLarge: TextStyle(
+      color: DzColors.text,
+      fontSize: 20,
+      fontWeight: FontWeight.w700,
+    ),
+    titleMedium: TextStyle(
+      color: DzColors.text,
+      fontSize: 16,
+      fontWeight: FontWeight.w700,
+    ),
+    bodyLarge: TextStyle(
+      color: DzColors.text,
+      fontSize: 14,
+      height: 1.45,
+    ),
+    bodyMedium: TextStyle(
+      color: DzColors.muted,
+      fontSize: 13,
+      height: 1.4,
+    ),
   );
 
   return ThemeData(
     useMaterial3: true,
     scaffoldBackgroundColor: DzColors.background,
     colorScheme: scheme,
-    fontFamily: 'Roboto',
-    textTheme: const TextTheme(
-      headlineMedium: TextStyle(
-        color: DzColors.text,
-        fontSize: 28,
-        fontWeight: FontWeight.w700,
-        height: 1.15,
-      ),
-      titleLarge: TextStyle(
-        color: DzColors.text,
-        fontSize: 20,
-        fontWeight: FontWeight.w700,
-      ),
-      titleMedium: TextStyle(
-        color: DzColors.text,
-        fontSize: 16,
-        fontWeight: FontWeight.w700,
-      ),
-      bodyLarge: TextStyle(
-        color: DzColors.text,
-        fontSize: 14,
-        height: 1.45,
-      ),
-      bodyMedium: TextStyle(
-        color: DzColors.muted,
-        fontSize: 13,
-        height: 1.4,
-      ),
-    ),
+    textTheme: isArabic
+        ? GoogleFonts.cairoTextTheme(baseTextTheme)
+        : GoogleFonts.poppinsTextTheme(baseTextTheme),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: DzColors.primaryDark,

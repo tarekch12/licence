@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>341434092341-3ndoj72icbia5hfef07ieias9t27lhr0.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.341434092341-3ndoj72icbia5hfef07ieias9t27lhr0</string>
+	<key>API_KEY</key>
+	<string>AIzaSyAE7ibaiAvriKAX4h_9JIy8GmxO5B-ZAUY</string>
+	<key>GCM_SENDER_ID</key>
+	<string>341434092341</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.example.licence</string>
+	<key>PROJECT_ID</key>
+	<string>licence-7271e</string>
+	<key>STORAGE_BUCKET</key>
+	<string>licence-7271e.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:341434092341:ios:ac904351331642d6ce5a7c</string>
+	<key>DATABASE_URL</key>
+	<string>https://licence-7271e-default-rtdb.firebaseio.com</string>
+</dict>
+</plist>

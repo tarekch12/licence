@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:licence/models/app_flow.dart';
+import 'package:licence/models/firebase_user_profile.dart';
 
 class AppUser {
   const AppUser({
@@ -33,6 +34,7 @@ class AppUser {
   final String? cvFile;
 
   AppUser copyWith({
+    String? id,
     String? name,
     String? avatarUrl,
     String? location,
@@ -46,7 +48,7 @@ class AppUser {
     String? cvFile,
   }) {
     return AppUser(
-      id: id,
+      id: id ?? this.id,
       name: name ?? this.name,
       role: role,
       avatarUrl: avatarUrl ?? this.avatarUrl,
@@ -231,7 +233,7 @@ class SearchResultItem {
 enum SearchResultType { job, worker }
 
 class MockSocialData {
-  static final AppUser currentEmployer = AppUser(
+  static AppUser currentEmployer = AppUser(
     id: 'me-employer',
     name: 'DZ Service Studio',
     role: AccountType.poster,
@@ -328,10 +330,61 @@ class MockSocialData {
   static void saveWorkerOnboardingProfile({
     required List<String> categories,
     String? cvFile,
+    String? name,
+    String? location,
+    int? age,
   }) {
     currentWorker = currentWorker.copyWith(
+      name: name,
+      location: location,
+      age: age,
       categories: List<String>.unmodifiable(categories),
       cvFile: cvFile,
+    );
+    workers[0] = currentWorker;
+  }
+
+  static void saveEmployerOnboardingProfile({
+    required String name,
+    required String location,
+    required String domain,
+    String? avatarUrl,
+  }) {
+    currentEmployer = currentEmployer.copyWith(
+      name: name.trim().isEmpty ? currentEmployer.name : name.trim(),
+      avatarUrl: avatarUrl == null || avatarUrl.trim().isEmpty
+          ? currentEmployer.avatarUrl
+          : avatarUrl.trim(),
+      location: location.trim().isEmpty ? currentEmployer.location : location.trim(),
+      skills: domain.trim().isEmpty ? currentEmployer.skills : <String>[domain.trim()],
+    );
+    employers[0] = currentEmployer;
+  }
+
+  static void syncFromFirebaseProfile(FirebaseUserProfile profile) {
+    if (profile.accountType == AccountType.poster) {
+      currentEmployer = currentEmployer.copyWith(
+        id: profile.uid,
+        name: profile.displayName.isEmpty ? currentEmployer.name : profile.displayName,
+        avatarUrl: profile.avatarUrl.isEmpty ? currentEmployer.avatarUrl : profile.avatarUrl,
+        location: profile.location.isEmpty ? currentEmployer.location : profile.location,
+        skills: profile.domain.isEmpty
+            ? currentEmployer.skills
+            : <String>[profile.domain],
+      );
+      employers[0] = currentEmployer;
+      return;
+    }
+
+    currentWorker = currentWorker.copyWith(
+      id: profile.uid,
+      name: profile.displayName.isEmpty ? currentWorker.name : profile.displayName,
+      location: profile.location.isEmpty ? currentWorker.location : profile.location,
+      age: profile.age,
+      categories: profile.categories.isEmpty
+          ? currentWorker.categories
+          : List<String>.unmodifiable(profile.categories),
+      cvFile: profile.cvFile.isEmpty ? currentWorker.cvFile : profile.cvFile,
     );
     workers[0] = currentWorker;
   }

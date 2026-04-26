@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:licence/models/app_flow.dart';
 import 'package:licence/models/social_models.dart';
@@ -7,8 +5,13 @@ import 'package:licence/routes/app_routes.dart';
 import 'package:licence/screens/chat_screen.dart';
 import 'package:licence/screens/current_user_profile_screen.dart';
 import 'package:licence/screens/home_feed_screen.dart';
+import 'package:licence/screens/messages_screen.dart';
 import 'package:licence/screens/notifications_screen.dart';
 import 'package:licence/screens/public_profile_screen.dart';
+import 'package:licence/services/auth_service.dart';
+import 'package:licence/services/conversation_service.dart';
+import 'package:licence/services/job_offer_service.dart';
+import 'package:licence/services/storage_service.dart';
 import 'package:licence/theme/dz_theme.dart';
 import 'package:licence/widgets/app_scaffold.dart';
 import 'package:licence/widgets/app_text_field.dart';
@@ -37,7 +40,6 @@ class _AppShellScreenState extends State<AppShellScreen> {
   late AppUser _currentUser;
   late List<JobPost> _posts;
   late List<AppNotificationItem> _notifications;
-  late List<ConversationItem> _conversations;
   late List<RatingReview> _reviews;
 
   int _currentIndex = 0;
@@ -52,69 +54,100 @@ class _AppShellScreenState extends State<AppShellScreen> {
         : MockSocialData.currentWorker;
     _posts = [];
     _notifications = MockSocialData.buildNotifications();
-    _conversations = MockSocialData.buildConversations(widget.accountType);
     _reviews = MockSocialData.buildReviews();
-    _seedFeed();
+    _loadPosts();
   }
 
-  Future<void> _seedFeed() async {
-    await Future<void>.delayed(const Duration(milliseconds: 700));
+  void _showMessage(String message) {
     if (!mounted) {
       return;
     }
-    setState(() {
-      _posts = MockSocialData.buildPosts();
-      _isLoadingPosts = false;
-    });
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _refreshPosts() async {
-    await Future<void>.delayed(const Duration(milliseconds: 800));
-    if (!mounted) {
-      return;
-    }
-    setState(() {
-      final refreshed = MockSocialData.buildPosts();
-      _posts = [refreshed.last, ..._posts];
-    });
+  List<JobPost> _mergeCurrentUserIntoOwnPosts(List<JobPost> posts) {
+    return posts
+        .map(
+          (post) => post.employer.id == _currentUser.id
+              ? post.copyWith(employer: _currentUser)
+              : post,
+        )
+        .toList(growable: false);
   }
 
-  void _loadMorePosts() {
-    if (_isLoadingMorePosts || _isLoadingPosts) {
-      return;
-    }
-
-    setState(() => _isLoadingMorePosts = true);
-
-    Timer(const Duration(milliseconds: 850), () {
+  Future<void> _loadPosts() async {
+    try {
+      final posts = await JobOfferService.instance.fetchOffers();
       if (!mounted) {
         return;
       }
-      final morePosts = MockSocialData.buildPosts().take(4).toList();
-      final nextIndex = _posts.length;
       setState(() {
-        _posts = [
-          ..._posts,
-          ...List<JobPost>.generate(morePosts.length, (index) {
-            final source = morePosts[index];
-            return JobPost(
-              id: 'post-$nextIndex-$index',
-              employer: source.employer,
-              title: source.title,
-              description: source.description,
-              skills: source.skills,
-              location: source.location,
-              salary: source.salary,
-              imageUrls: source.imageUrls,
-              postedAtLabel: 'Now',
-              commentCount: source.commentCount + index,
-              likeCount: source.likeCount + index,
-            );
-          }),
-        ];
+        _posts = _mergeCurrentUserIntoOwnPosts(posts);
+        _isLoadingPosts = false;
         _isLoadingMorePosts = false;
       });
-    });
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _isLoadingPosts = false;
+        _isLoadingMorePosts = false;
+      });
+      _showMessage('Unable to load job offers right now.');
+    }
+  }
+
+  Future<void> _refreshPosts() async {
+    await _loadPosts();
+  }
+
+  void _loadMorePosts() {}
+
+  Future<bool> _createPost({
+    required String title,
+    required String description,
+    required String category,
+    required String skills,
+    required String location,
+    required String salary,
+    required String images,
+  }) async {
+    final user = AuthService.instance.currentUser;
+    if (user == null) {
+      _showMessage('Your session has expired. Please sign in again.');
+      return false;
+    }
+
+    try {
+      final createdPost = await JobOfferService.instance.createOffer(
+        user: user,
+        employer: _currentUser,
+        title: title,
+        description: description,
+        category: category,
+        skills: skills,
+        location: location,
+        salary: salary,
+        images: images,
+      );
+      if (!mounted) {
+        return false;
+      }
+      setState(() {
+        _posts = _mergeCurrentUserIntoOwnPosts([createdPost, ..._posts]);
+        _currentIndex = 0;
+      });
+      return true;
+    } on JobOfferValidationException catch (error) {
+      _showMessage(error.message);
+      return false;
+    } catch (_) {
+      _showMessage('Unable to publish the job post right now.');
+      return false;
+    }
   }
 
   int get _unreadNotifications =>
@@ -147,18 +180,13 @@ class _AppShellScreenState extends State<AppShellScreen> {
       );
     }
 
-    items.addAll(const [
-      BottomNavbarItem(
-        icon: Icons.search_rounded,
-        activeIcon: Icons.manage_search_rounded,
-        label: 'Search',
-      ),
-      BottomNavbarItem(
+    items.add(
+      const BottomNavbarItem(
         icon: Icons.person_outline_rounded,
         activeIcon: Icons.person_rounded,
         label: 'Profile',
       ),
-    ]);
+    );
 
     return items;
   }
@@ -223,7 +251,9 @@ class _AppShellScreenState extends State<AppShellScreen> {
           posts:
               _posts.where((post) => post.employer.id == user.id).toList(),
           reviews: _reviews,
-          onMessageTap: () => _openConversationWithUser(user),
+          onMessageTap: () {
+            _openConversationWithUser(user);
+          },
         ),
       ),
     );
@@ -278,106 +308,31 @@ class _AppShellScreenState extends State<AppShellScreen> {
     );
   }
 
-  void _openConversation(ConversationItem conversation) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ChatScreen(
-          conversation: conversation,
-          onSend: (text) => _sendMessage(conversation, text),
-        ),
-      ),
-    );
-  }
-
-  void _openConversationWithUser(AppUser user) {
-    final conversation = _conversations.firstWhere(
-      (item) => item.peer.id == user.id,
-      orElse: () => ConversationItem(
-        id: 'new-${user.id}',
+  Future<void> _openConversationWithUser(AppUser user) async {
+    try {
+      final conversationId = await ConversationService.instance.ensureConversation(
+        currentUser: _currentUser,
         peer: user,
-        lastMessage: 'Start a conversation',
-        lastMessageTime: 'Now',
-        messages: const [],
-      ),
-    );
-    _openConversation(conversation);
-  }
-
-  void _sendMessage(ConversationItem conversation, String text) {
-    setState(() {
-      _conversations = _conversations.map((item) {
-        if (item.id != conversation.id) {
-          return item;
-        }
-        final updatedMessages = [
-          ...item.messages,
-          ChatMessage(
-            id: 'local-${DateTime.now().millisecondsSinceEpoch}',
-            text: text,
-            sentAt: DateTime.now(),
-            isMine: true,
+      );
+      if (!mounted) {
+        return;
+      }
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ChatScreen(
+            conversationId: conversationId,
+            currentUser: _currentUser,
+            peer: user,
           ),
-        ];
-        return item.copyWith(
-          messages: updatedMessages,
-          lastMessage: text,
-          lastMessageTime: 'Now',
-          unreadCount: 0,
-        );
-      }).toList();
-    });
+        ),
+      );
+    } catch (_) {
+      _showMessage('Unable to open this conversation right now.');
+    }
   }
 
   void _navigateToMessagesWith(JobPost post) {
-    final conversation = _conversations.firstWhere(
-      (item) => item.peer.id == post.employer.id,
-      orElse: () => ConversationItem(
-        id: 'new-${post.employer.id}',
-        peer: post.employer,
-        lastMessage: 'Start a conversation',
-        lastMessageTime: 'Now',
-        messages: const [],
-      ),
-    );
-    _openConversation(conversation);
-  }
-
-  void _createPost({
-    required String title,
-    required String description,
-    required String skills,
-    required String location,
-    required String salary,
-    required String images,
-  }) {
-    final imageList = images
-        .split(',')
-        .map((item) => item.trim())
-        .where((item) => item.isNotEmpty)
-        .toList();
-    setState(() {
-      _posts = [
-        JobPost(
-          id: 'created-${DateTime.now().millisecondsSinceEpoch}',
-          employer: _currentUser,
-          title: title,
-          description: description,
-          skills: skills
-              .split(',')
-              .map((item) => item.trim())
-              .where((item) => item.isNotEmpty)
-              .toList(),
-          location: location,
-          salary: salary.trim().isEmpty ? null : salary,
-          imageUrls: imageList,
-          postedAtLabel: 'Now',
-          commentCount: 0,
-          likeCount: 0,
-        ),
-        ..._posts,
-      ];
-      _currentIndex = 0;
-    });
+    _openConversationWithUser(post.employer);
   }
 
   List<Widget> get _pages {
@@ -387,73 +342,48 @@ class _AppShellScreenState extends State<AppShellScreen> {
     );
 
     final pages = <Widget>[
-      AppScaffold(
-        title: 'DZ Service',
-        subtitle: 'Discover and manage service opportunities',
-        actions: [notification],
-        body: HomeFeedScreen(
-          key: _homeKey,
-          posts: _posts,
-          isLoading: _isLoadingPosts,
-          isLoadingMore: _isLoadingMorePosts,
-          onRefresh: _refreshPosts,
-          onLoadMore: _loadMorePosts,
-          onLike: _toggleLike,
-          onSave: _toggleSave,
-          onCommentTap: _showComments,
-          onMessageTap: _navigateToMessagesWith,
-          onEmployerTap: (post) => _openPublicProfile(post.employer),
-        ),
+      HomeFeedScreen(
+        key: _homeKey,
+        posts: _posts,
+        isLoading: _isLoadingPosts,
+        isLoadingMore: _isLoadingMorePosts,
+        unreadCount: _unreadNotifications,
+        onNotificationTap: _openNotifications,
+        onRefresh: _refreshPosts,
+        onLoadMore: _loadMorePosts,
+        onLike: _toggleLike,
+        onSave: _toggleSave,
+        onCommentTap: _showComments,
+        onMessageTap: _navigateToMessagesWith,
+        onEmployerTap: (post) => _openPublicProfile(post.employer),
       ),
-      AppScaffold(
-        title: 'Messages',
-        subtitle: 'Real-time ready conversations',
-        actions: [notification],
-        body: _MessagesTab(
-          conversations: _conversations,
-          onOpenChat: _openConversation,
-        ),
+      MessagesScreen(
+        currentUser: _currentUser,
       ),
     ];
 
     if (widget.accountType == AccountType.poster) {
       pages.add(
-        AppScaffold(
-          title: 'Create Post',
-          subtitle: 'Publish new service opportunities',
-          actions: [notification],
-          body: _CreatePostTab(onCreate: _createPost),
+        _CreatePostTab(
+          onCreate: _createPost,
+          onBack: () => setState(() => _currentIndex = 0),
         ),
       );
     }
 
-    pages.addAll([
-      AppScaffold(
-        title: 'Search',
-        subtitle: 'Find jobs and workers faster',
-        actions: [notification],
-        body: _SearchTab(
-          accountType: widget.accountType,
-          posts: _posts,
-          workers: MockSocialData.workers,
-        ),
+    pages.add(
+      CurrentUserProfileScreen(
+        user: _currentUser,
+        isEmployer: widget.accountType == AccountType.poster,
+        posts: _posts.where((post) => post.employer.id == _currentUser.id).toList(),
+        savedPosts: _savedPosts,
+        reviews: _reviews,
+        onUserChanged: _updateCurrentUser,
+        onLogoutTap: () {
+          _logoutToSignUp();
+        },
       ),
-      AppScaffold(
-        title: 'Profile',
-        subtitle: 'Your activity, saved posts, and reviews',
-        actions: [notification],
-        body: CurrentUserProfileScreen(
-          user: _currentUser,
-          isEmployer: widget.accountType == AccountType.poster,
-          posts:
-              _posts.where((post) => post.employer.id == _currentUser.id).toList(),
-          savedPosts: _savedPosts,
-          reviews: _reviews,
-          onUserChanged: _updateCurrentUser,
-          onLogoutTap: _logoutToSignUp,
-        ),
-      ),
-    ]);
+    );
 
     return pages;
   }
@@ -468,11 +398,26 @@ class _AppShellScreenState extends State<AppShellScreen> {
     }
   }
 
-  void _logoutToSignUp() {
-    Navigator.of(context).pushNamedAndRemoveUntil(
-      AppRoutes.authForm,
-      (route) => false,
-    );
+  Future<void> _logoutToSignUp() async {
+    try {
+      await AuthService.instance.signOut();
+      if (!mounted) {
+        return;
+      }
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        AppRoutes.sessionGate,
+        (route) => false,
+      );
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('Unable to log out right now.')),
+        );
+    }
   }
 
   @override
@@ -531,28 +476,45 @@ class _MessagesTab extends StatelessWidget {
 class _CreatePostTab extends StatefulWidget {
   const _CreatePostTab({
     required this.onCreate,
+    required this.onBack,
   });
 
-  final void Function({
+  final Future<bool> Function({
     required String title,
     required String description,
+    required String category,
     required String skills,
     required String location,
     required String salary,
     required String images,
   }) onCreate;
+  final VoidCallback onBack;
 
   @override
   State<_CreatePostTab> createState() => _CreatePostTabState();
 }
 
 class _CreatePostTabState extends State<_CreatePostTab> {
+  static const List<String> _categories = [
+    'Construction',
+    'Maintenance',
+    'Cleaning',
+    'Delivery',
+    'Security',
+    'Hospitality',
+    'Technology',
+    'Other',
+  ];
+
   late final TextEditingController _titleController;
   late final TextEditingController _descriptionController;
   late final TextEditingController _skillsController;
   late final TextEditingController _locationController;
   late final TextEditingController _salaryController;
   late final TextEditingController _imagesController;
+  String? _selectedCategory;
+  bool _isSubmitting = false;
+  bool _isUploadingImages = false;
 
   @override
   void initState() {
@@ -562,10 +524,7 @@ class _CreatePostTabState extends State<_CreatePostTab> {
     _skillsController = TextEditingController();
     _locationController = TextEditingController();
     _salaryController = TextEditingController();
-    _imagesController = TextEditingController(
-      text:
-          'https://picsum.photos/seed/newpost1/900/700, https://picsum.photos/seed/newpost2/900/700',
-    );
+    _imagesController = TextEditingController();
   }
 
   @override
@@ -579,79 +538,618 @@ class _CreatePostTabState extends State<_CreatePostTab> {
     super.dispose();
   }
 
-  void _submit() {
-    widget.onCreate(
+  Future<void> _submit() async {
+    if (_isSubmitting || _isUploadingImages) {
+      return;
+    }
+
+    final skills = <String>[
+      _skillsController.text.trim(),
+    ].where((value) => value.isNotEmpty).join(', ');
+
+    setState(() => _isSubmitting = true);
+
+    final isCreated = await widget.onCreate(
       title: _titleController.text.trim(),
       description: _descriptionController.text.trim(),
-      skills: _skillsController.text.trim(),
+      category: (_selectedCategory ?? '').trim(),
+      skills: skills,
       location: _locationController.text.trim(),
       salary: _salaryController.text.trim(),
       images: _imagesController.text.trim(),
     );
-    _titleController.clear();
-    _descriptionController.clear();
-    _skillsController.clear();
-    _locationController.clear();
-    _salaryController.clear();
+
+    if (!mounted) {
+      return;
+    }
+
+    if (isCreated) {
+      _titleController.clear();
+      _descriptionController.clear();
+      _skillsController.clear();
+      _locationController.clear();
+      _salaryController.clear();
+      _imagesController.clear();
+      setState(() {
+        _selectedCategory = null;
+        _isSubmitting = false;
+      });
+      return;
+    }
+
+    setState(() => _isSubmitting = false);
+  }
+
+  Future<void> _pickAndUploadImages() async {
+    if (_isUploadingImages) {
+      return;
+    }
+
+    final user = AuthService.instance.currentUser;
+    if (user == null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Your session has expired. Please sign in again.'),
+          ),
+        );
+      return;
+    }
+
+    setState(() => _isUploadingImages = true);
+
+    try {
+      final uploadedUrls = await StorageService.instance.pickAndUploadImages(
+        userId: user.uid,
+        folder: 'job_visuals',
+        allowMultiple: true,
+      );
+
+      if (!mounted || uploadedUrls.isEmpty) {
+        return;
+      }
+
+      final existingUrls = _imagesController.text
+          .split(',')
+          .map((value) => value.trim())
+          .where((value) => value.isNotEmpty)
+          .toList(growable: true);
+
+      existingUrls.addAll(uploadedUrls);
+
+      setState(() {
+        _imagesController.text = existingUrls.join(', ');
+      });
+    } on StorageUploadException catch (error) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(error.message)));
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Unable to upload images right now.'),
+          ),
+        );
+    } finally {
+      if (mounted) {
+        setState(() => _isUploadingImages = false);
+      }
+    }
+  }
+
+  int get _imageCount => _imagesController.text
+      .split(',')
+      .map((value) => value.trim())
+      .where((value) => value.isNotEmpty)
+      .length;
+
+  InputDecoration _fieldDecoration(String hintText) {
+    return InputDecoration(
+      hintText: hintText,
+      filled: true,
+      fillColor: const Color(0xFFF3F6FB),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 16,
+      ),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide.none,
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide.none,
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(
+          color: DzColors.primary,
+          width: 1.3,
+        ),
+      ),
+      hintStyle: const TextStyle(
+        color: Color(0xFFB3BAC7),
+        fontSize: 15,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      key: const PageStorageKey<String>('create-post-tab'),
+    final bottomPadding = MediaQuery.of(context).padding.bottom + 108;
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFF4F7FC),
+      body: Column(
+        children: [
+          SafeArea(
+            bottom: false,
+            child: Container(
+              color: Colors.white,
+              padding: const EdgeInsets.fromLTRB(8, 10, 20, 10),
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: widget.onBack,
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      color: DzColors.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  const Expanded(
+                    child: Text(
+                      'Post a Job',
+                      style: TextStyle(
+                        color: Color(0xFF161B24),
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              key: const PageStorageKey<String>('create-post-tab'),
+              padding: EdgeInsets.only(bottom: bottomPadding),
+              child: Stack(
+                children: [
+                  Container(
+                    height: 184,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF155EEA), Color(0xFF1BB7F0)],
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 26, 18, 0),
+                    child: Column(
+                      children: [
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.fromLTRB(18, 22, 18, 20),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(30),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x140F172A),
+                                blurRadius: 24,
+                                offset: Offset(0, 12),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _CreatePostSection(
+                                label: 'Job Title',
+                                icon: Icons.title_rounded,
+                                child: TextField(
+                                  controller: _titleController,
+                                  decoration: _fieldDecoration(
+                                    'e.g. Senior Mason or Electrician',
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              _CreatePostSection(
+                                label: 'Job Description',
+                                icon: Icons.description_outlined,
+                                child: TextField(
+                                  controller: _descriptionController,
+                                  minLines: 4,
+                                  maxLines: 5,
+                                  decoration: _fieldDecoration(
+                                    'Describe the responsibilities and requirements...',
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              _CreatePostSection(
+                                label: 'Category',
+                                icon: Icons.category_outlined,
+                                child: DropdownButtonFormField<String>(
+                                  value: _selectedCategory,
+                                  decoration: _fieldDecoration('Choose a category'),
+                                  icon: const Icon(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    color: Color(0xFF667085),
+                                  ),
+                                  dropdownColor: Colors.white,
+                                  hint: const Text(
+                                    'Choose a category',
+                                    style: TextStyle(
+                                      color: Color(0xFFB3BAC7),
+                                      fontSize: 15,
+                                    ),
+                                  ),
+                                  items: _categories
+                                      .map(
+                                        (item) => DropdownMenuItem<String>(
+                                          value: item,
+                                          child: Text(item),
+                                        ),
+                                      )
+                                      .toList(),
+                                  onChanged: (value) {
+                                    setState(() => _selectedCategory = value);
+                                  },
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              _CreatePostSection(
+                                label: 'Required Skills',
+                                icon: Icons.workspace_premium_outlined,
+                                child: TextField(
+                                  controller: _skillsController,
+                                  decoration: _fieldDecoration(
+                                    'e.g. Plumbing, Fast Typing',
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              _CreatePostSection(
+                                label: 'Location',
+                                icon: Icons.location_on_outlined,
+                                child: TextField(
+                                  controller: _locationController,
+                                  decoration: _fieldDecoration('Algiers, Algeria'),
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              _CreatePostSection(
+                                label: 'Salary Range (DA)',
+                                icon: Icons.payments_outlined,
+                                child: TextField(
+                                  controller: _salaryController,
+                                  keyboardType: TextInputType.number,
+                                  decoration: _fieldDecoration('e.g. 40,000 - 60,000'),
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              _CreatePostSection(
+                                label: 'Job Visuals (Optional)',
+                                icon: Icons.image_outlined,
+                                child: _UploadVisualsCard(
+                                  imageCount: _imageCount,
+                                  onTap: _pickAndUploadImages,
+                                  isUploading: _isUploadingImages,
+                                ),
+                              ),
+                              const SizedBox(height: 22),
+                              FilledButton(
+                                onPressed: _isSubmitting ? null : _submit,
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: DzColors.primary,
+                                  minimumSize: const Size(double.infinity, 56),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(18),
+                                  ),
+                                ),
+                                child: _isSubmitting
+                                    ? const SizedBox(
+                                        width: 22,
+                                        height: 22,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.2,
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                            Colors.white,
+                                          ),
+                                        ),
+                                      )
+                                    : const Text(
+                                        'Publish Job Post',
+                                        style: TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                              ),
+                              if (_isSubmitting) ...[
+                                const SizedBox(height: 10),
+                                const Text(
+                                  'Saving to Firebase...',
+                                  style: TextStyle(
+                                    color: Color(0xFF7E8798),
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 14),
+                              const Center(
+                                child: Text.rich(
+                                  TextSpan(
+                                    text: 'By posting, you agree to our ',
+                                    style: TextStyle(
+                                      color: Color(0xFF7E8798),
+                                      fontSize: 13,
+                                      height: 1.4,
+                                    ),
+                                    children: [
+                                      TextSpan(
+                                        text: 'Employer Terms of Service.',
+                                        style: TextStyle(
+                                          color: DzColors.primary,
+                                          fontWeight: FontWeight.w500,
+                                          decoration: TextDecoration.underline,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        const _EmployerTipCard(),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CreatePostSection extends StatelessWidget {
+  const _CreatePostSection({
+    required this.label,
+    required this.icon,
+    required this.child,
+  });
+
+  final String label;
+  final IconData icon;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AppTextField(
-          controller: _titleController,
-          label: 'Job title',
-          hint: 'Weekend electrician needed',
-          icon: Icons.work_outline_rounded,
+        Row(
+          children: [
+            Icon(
+              icon,
+              size: 18,
+              color: const Color(0xFF2D3442),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Color(0xFF202532),
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 12),
-        AppTextField(
-          controller: _descriptionController,
-          label: 'Description',
-          hint: 'Describe the mission and timing',
-          icon: Icons.description_outlined,
-          maxLines: 4,
-        ),
-        const SizedBox(height: 12),
-        AppTextField(
-          controller: _skillsController,
-          label: 'Skills',
-          hint: 'Electrical, Repair, Safety',
-          icon: Icons.workspace_premium_outlined,
-        ),
-        const SizedBox(height: 12),
-        AppTextField(
-          controller: _locationController,
-          label: 'Location',
-          hint: 'Algiers',
-          icon: Icons.location_on_outlined,
-        ),
-        const SizedBox(height: 12),
-        AppTextField(
-          controller: _salaryController,
-          label: 'Salary',
-          hint: '20k DZD',
-          icon: Icons.payments_outlined,
-        ),
-        const SizedBox(height: 12),
-        AppTextField(
-          controller: _imagesController,
-          label: 'Images',
-          hint: 'Comma-separated image URLs',
-          icon: Icons.image_outlined,
-          maxLines: 3,
-        ),
-        const SizedBox(height: 18),
-        FilledButton.icon(
-          onPressed: _submit,
-          icon: const Icon(Icons.publish_rounded),
-          label: const Text('Publish post'),
-        ),
+        const SizedBox(height: 10),
+        child,
       ],
     );
   }
+}
+
+class _UploadVisualsCard extends StatelessWidget {
+  const _UploadVisualsCard({
+    required this.imageCount,
+    required this.onTap,
+    required this.isUploading,
+  });
+
+  final int imageCount;
+  final VoidCallback onTap;
+  final bool isUploading;
+
+  @override
+  Widget build(BuildContext context) {
+    final subtitle = imageCount == 0
+        ? 'Open your files and upload images'
+        : '$imageCount image${imageCount == 1 ? '' : 's'} uploaded';
+
+    return InkWell(
+      onTap: isUploading ? null : onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: CustomPaint(
+        painter: _DashedBorderPainter(),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 28),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFBFDFF),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFE7EEFF),
+                  shape: BoxShape.circle,
+                ),
+                child: isUploading
+                    ? const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.2,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            DzColors.primary,
+                          ),
+                        ),
+                      )
+                    : const Icon(
+                        Icons.cloud_upload_rounded,
+                        color: DzColors.primary,
+                        size: 26,
+                      ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                isUploading
+                    ? 'Uploading images...'
+                    : imageCount == 0
+                        ? 'Click to upload images'
+                        : 'Add more images',
+                style: const TextStyle(
+                  color: Color(0xFF202532),
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Color(0xFF8B94A7),
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmployerTipCard extends StatelessWidget {
+  const _EmployerTipCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F6FF),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFD4E0FF)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Icon(
+              Icons.lightbulb_rounded,
+              color: DzColors.primary,
+              size: 26,
+            ),
+          ),
+          const SizedBox(width: 14),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Employer Tip',
+                  style: TextStyle(
+                    color: DzColors.primary,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  'Posts with detailed descriptions and images get more qualified applicants.',
+                  style: TextStyle(
+                    color: Color(0xFF495264),
+                    fontSize: 14,
+                    height: 1.45,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DashedBorderPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    const borderColor = Color(0xFFB9CAF7);
+    const strokeWidth = 1.4;
+    const dashWidth = 7.0;
+    const dashSpace = 5.0;
+    const radius = 20.0;
+
+    final paint = Paint()
+      ..color = borderColor
+      ..strokeWidth = strokeWidth
+      ..style = PaintingStyle.stroke;
+
+    final rect = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      const Radius.circular(radius),
+    );
+    final path = Path()..addRRect(rect);
+
+    for (final metric in path.computeMetrics()) {
+      double distance = 0;
+      while (distance < metric.length) {
+        final next = distance + dashWidth;
+        canvas.drawPath(metric.extractPath(distance, next), paint);
+        distance += dashWidth + dashSpace;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _SearchTab extends StatefulWidget {

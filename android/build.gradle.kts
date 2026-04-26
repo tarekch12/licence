@@ -1,3 +1,7 @@
+import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.dsl.LibraryExtension
+import org.gradle.api.Project
+
 allprojects {
     repositories {
         google()
@@ -17,6 +21,27 @@ subprojects {
 }
 subprojects {
     project.evaluationDependsOn(":app")
+}
+
+val enforcedNdkVersion = "27.0.12077973"
+
+fun Project.enforceNdkVersion() {
+    val applyNdkVersion = {
+        extensions.findByType(ApplicationExtension::class.java)?.ndkVersion = enforcedNdkVersion
+        extensions.findByType(LibraryExtension::class.java)?.ndkVersion = enforcedNdkVersion
+    }
+
+    if (state.executed) {
+        applyNdkVersion()
+    } else {
+        afterEvaluate {
+            applyNdkVersion()
+        }
+    }
+}
+
+subprojects {
+    enforceNdkVersion()
 }
 
 tasks.register<Delete>("clean") {

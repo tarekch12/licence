@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:licence/models/app_flow.dart';
 import 'package:licence/routes/app_routes.dart';
-import 'package:licence/theme/dz_theme.dart';
-import 'package:licence/widgets/page_shell.dart';
 
 class WorkerCategorySelectionScreen extends StatefulWidget {
   const WorkerCategorySelectionScreen({
@@ -27,7 +25,7 @@ class _WorkerCategorySelectionScreenState
     'Artisanat',
     'Livraison',
     'Nettoyage',
-    'Sécurité',
+    'Securite',
     'Construction',
     'Agriculture',
     'Transport',
@@ -38,9 +36,9 @@ class _WorkerCategorySelectionScreenState
     'Informatique',
     'Design',
     'Marketing',
-    'Comptabilité',
+    'Comptabilite',
     'Enseignement',
-    'Santé',
+    'Sante',
     'Autre',
   ];
 
@@ -80,7 +78,7 @@ class _WorkerCategorySelectionScreenState
   void _continue() {
     Navigator.pushNamed(
       context,
-      AppRoutes.workerCv,
+      AppRoutes.candidateProfile,
       arguments: widget.flowData.copyWith(
         selectedCategories: List<String>.unmodifiable(_selectedCategories),
       ),
@@ -91,121 +89,307 @@ class _WorkerCategorySelectionScreenState
   Widget build(BuildContext context) {
     final selectedCount = _selectedCategories.length;
 
-    return PageShell(
-      title: 'Worker Categories',
-      headline: 'Choose your categories.',
-      description: 'Select up to 5 categories that match your work profile.',
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Pick the services you want to be matched with.',
-                  style: TextStyle(
-                    fontSize: 14,
-                    height: 1.4,
-                    color: Color(0xFF6B7280),
-                  ),
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: 8),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFF1560E8), Color(0xFF29B9EA)],
+                ),
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(34),
                 ),
               ),
-              const SizedBox(width: 12),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 220),
-                child: Text(
-                  '$selectedCount / $_maxSelection selected',
-                  key: ValueKey<int>(selectedCount),
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: DzColors.text,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: _categories.map((category) {
-              final isSelected = _isSelected(category);
-              return AnimatedScale(
-                scale: isSelected ? 1.0 : 0.98,
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOut,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOut,
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? const Color(0x142563EB)
-                        : Colors.white.withOpacity(0.94),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: isSelected ? DzColors.primary : DzColors.border,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 24, 4),
+                    child: Row(
+                      children: [
+                        IconButton(
+                          onPressed: () => Navigator.maybePop(context),
+                          icon: const Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            color: Colors.white,
+                            size: 22,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            'Select Categories',
+                            style: Theme.of(context)
+                                .textTheme
+                                .headlineMedium
+                                ?.copyWith(
+                                  color: Colors.white,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                          ),
+                        ),
+                      ],
                     ),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x120F172A),
-                        blurRadius: 24,
-                        offset: Offset(0, 10),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Choose up to 5 services you want to be matched with',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            height: 1.35,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.20),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: Colors.white24),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 24,
+                                height: 24,
+                                decoration: const BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.check_rounded,
+                                  color: Color(0xFF1560E8),
+                                  size: 16,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                '$selectedCount / $_maxSelection selected',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: GridView.builder(
+                  padding: const EdgeInsets.only(bottom: 96),
+                  itemCount: _categories.length,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    childAspectRatio: 1.08,
+                  ),
+                  itemBuilder: (context, index) {
+                    final category = _categories[index];
+                    final isSelected = _isSelected(category);
+
+                    return _CategoryCard(
+                      label: category,
+                      icon: _categoryIcon(category),
+                      selected: isSelected,
+                      onTap: () => _toggleCategory(category),
+                    );
+                  },
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: selectedCount == 0
+                      ? const Color(0xFF9CB9F5)
+                      : const Color(0xFF175BEA),
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x26175BEA),
+                      blurRadius: 18,
+                      offset: Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: FilledButton(
+                  onPressed: selectedCount == 0 ? null : _continue,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    disabledBackgroundColor: Colors.transparent,
+                    shadowColor: Colors.transparent,
+                    minimumSize: const Size(double.infinity, 58),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(22),
+                    ),
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Continue',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      SizedBox(width: 10),
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        color: Colors.white,
+                        size: 24,
                       ),
                     ],
                   ),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(20),
-                    onTap: () => _toggleCategory(category),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 180),
-                            child: Icon(
-                              isSelected
-                                  ? Icons.check_circle_rounded
-                                  : Icons.add_circle_outline_rounded,
-                              key: ValueKey<bool>(isSelected),
-                              size: 18,
-                              color:
-                                  isSelected ? DzColors.primary : DzColors.muted,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            category,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: isSelected
-                                  ? DzColors.primaryDark
-                                  : DzColors.text,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
                 ),
-              );
-            }).toList(),
-          ),
-          const SizedBox(height: 22),
-          FilledButton(
-            onPressed: selectedCount == 0 ? null : _continue,
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(double.infinity, 54),
-              backgroundColor: const Color(0xFF111827),
+              ),
             ),
-            child: const Text('Continue'),
+          ],
+        ),
+      ),
+    );
+  }
+
+  IconData _categoryIcon(String category) {
+    switch (category) {
+      case 'Restauration':
+        return Icons.restaurant_rounded;
+      case 'Commerce':
+        return Icons.shopping_bag_rounded;
+      case 'Artisanat':
+        return Icons.architecture_rounded;
+      case 'Livraison':
+        return Icons.local_shipping_rounded;
+      case 'Nettoyage':
+        return Icons.cleaning_services_rounded;
+      case 'Securite':
+        return Icons.shield_rounded;
+      case 'Construction':
+        return Icons.handyman_rounded;
+      case 'Agriculture':
+        return Icons.yard_rounded;
+      case 'Transport':
+        return Icons.directions_car_rounded;
+      case 'Maintenance':
+        return Icons.build_rounded;
+      case 'Cuisine':
+        return Icons.soup_kitchen_rounded;
+      case 'Vente':
+        return Icons.point_of_sale_rounded;
+      case 'Service client':
+        return Icons.support_agent_rounded;
+      case 'Informatique':
+        return Icons.laptop_mac_rounded;
+      case 'Design':
+        return Icons.palette_rounded;
+      case 'Marketing':
+        return Icons.campaign_rounded;
+      case 'Comptabilite':
+        return Icons.calculate_rounded;
+      case 'Enseignement':
+        return Icons.menu_book_rounded;
+      case 'Sante':
+        return Icons.favorite_rounded;
+      default:
+        return Icons.category_rounded;
+    }
+  }
+}
+
+class _CategoryCard extends StatelessWidget {
+  const _CategoryCard({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(24),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: selected ? const Color(0xFF175BEA) : Colors.transparent,
+            width: 1.6,
           ),
-        ],
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x120E1726),
+              blurRadius: 22,
+              offset: Offset(0, 10),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: selected
+                    ? const Color(0xFFDCE8FF)
+                    : const Color(0xFFF0F5FF),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Icon(
+                icon,
+                color: const Color(0xFF175BEA),
+                size: 26,
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Color(0xFF171C23),
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
