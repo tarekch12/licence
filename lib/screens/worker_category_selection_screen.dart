@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:licence/models/app_flow.dart';
+import 'package:licence/providers/language_providers.dart';
 import 'package:licence/routes/app_routes.dart';
 
 class WorkerCategorySelectionScreen extends StatefulWidget {
@@ -53,16 +54,13 @@ class _WorkerCategorySelectionScreenState
   bool _isSelected(String category) => _selectedCategories.contains(category);
 
   void _toggleCategory(String category) {
+    final strings = appStringsOf(context);
     final isSelected = _isSelected(category);
 
     if (!isSelected && _selectedCategories.length >= _maxSelection) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text('You can select up to 5 categories only'),
-          ),
-        );
+        ..showSnackBar(SnackBar(content: Text(strings.selectUpToFiveOnly)));
       return;
     }
 
@@ -88,6 +86,7 @@ class _WorkerCategorySelectionScreenState
   @override
   Widget build(BuildContext context) {
     final selectedCount = _selectedCategories.length;
+    final strings = appStringsOf(context);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -124,7 +123,7 @@ class _WorkerCategorySelectionScreenState
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
-                            'Select Categories',
+                            strings.selectCategories,
                             style: Theme.of(context)
                                 .textTheme
                                 .headlineMedium
@@ -143,8 +142,8 @@ class _WorkerCategorySelectionScreenState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Choose up to 5 services you want to be matched with',
+                        Text(
+                          strings.chooseUpToFiveServices,
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 15,
@@ -181,7 +180,10 @@ class _WorkerCategorySelectionScreenState
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                '$selectedCount / $_maxSelection selected',
+                                strings.selectedCountLabel(
+                                  selectedCount,
+                                  _maxSelection,
+                                ),
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 13,
@@ -214,7 +216,7 @@ class _WorkerCategorySelectionScreenState
                     final isSelected = _isSelected(category);
 
                     return _CategoryCard(
-                      label: category,
+                      label: strings.translateCategory(category),
                       icon: _categoryIcon(category),
                       selected: isSelected,
                       onTap: () => _toggleCategory(category),
@@ -250,11 +252,11 @@ class _WorkerCategorySelectionScreenState
                       borderRadius: BorderRadius.circular(22),
                     ),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'Continue',
+                        strings.continueLabel,
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 17,

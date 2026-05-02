@@ -6,6 +6,7 @@ class OnboardingFlowData {
   const OnboardingFlowData({
     required this.mode,
     this.accountType,
+    this.avatarUrl = '',
     this.name = '',
     this.age = '',
     this.phone = '',
@@ -18,6 +19,7 @@ class OnboardingFlowData {
 
   final AuthMode mode;
   final AccountType? accountType;
+  final String avatarUrl;
   final String name;
   final String age;
   final String phone;
@@ -30,6 +32,7 @@ class OnboardingFlowData {
   OnboardingFlowData copyWith({
     AuthMode? mode,
     AccountType? accountType,
+    String? avatarUrl,
     String? name,
     String? age,
     String? phone,
@@ -42,6 +45,7 @@ class OnboardingFlowData {
     return OnboardingFlowData(
       mode: mode ?? this.mode,
       accountType: accountType ?? this.accountType,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
       name: name ?? this.name,
       age: age ?? this.age,
       phone: phone ?? this.phone,

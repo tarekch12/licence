@@ -38,6 +38,9 @@ class SessionGate extends ConsumerWidget {
                 flowData: OnboardingFlowData(
                   mode: AuthMode.signUp,
                   accountType: profile?.accountType,
+                  avatarUrl: profile?.avatarUrl.isNotEmpty == true
+                      ? profile!.avatarUrl
+                      : (user.photoURL ?? ''),
                   name: profile?.displayName.isNotEmpty == true
                       ? profile!.displayName
                       : (user.displayName ?? ''),
@@ -51,7 +54,10 @@ class SessionGate extends ConsumerWidget {
               );
             }
 
-            MockSocialData.syncFromFirebaseProfile(profile);
+            MockSocialData.syncFromFirebaseProfile(
+              profile,
+              fallbackAvatarUrl: user.photoURL ?? '',
+            );
             return AppShellScreen(accountType: profile.accountType);
           },
         );

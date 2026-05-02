@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:licence/providers/language_providers.dart';
 import 'package:licence/widgets/google_icon.dart';
 
 class AuthScreenScaffold extends StatelessWidget {
@@ -13,11 +14,11 @@ class AuthScreenScaffold extends StatelessWidget {
     required this.switchActionLabel,
     required this.onSwitchTap,
     this.headline,
-    this.dividerLabel = 'OR CONTINUE WITH',
+    this.dividerLabel,
     this.footerNote,
     this.isPrimaryActionLoading = false,
     this.onGoogleAction,
-    this.googleActionLabel = 'Continue with Google',
+    this.googleActionLabel,
     this.headerAction,
   });
 
@@ -30,15 +31,16 @@ class AuthScreenScaffold extends StatelessWidget {
   final String switchPrompt;
   final String switchActionLabel;
   final VoidCallback onSwitchTap;
-  final String dividerLabel;
+  final String? dividerLabel;
   final String? footerNote;
   final bool isPrimaryActionLoading;
   final VoidCallback? onGoogleAction;
-  final String googleActionLabel;
+  final String? googleActionLabel;
   final Widget? headerAction;
 
   @override
   Widget build(BuildContext context) {
+    final strings = appStringsOf(context);
     return Scaffold(
       body: DecoratedBox(
         decoration: const BoxDecoration(
@@ -123,12 +125,17 @@ class AuthScreenScaffold extends StatelessWidget {
                                   onPressed: onPrimaryAction,
                                 ),
                                 const SizedBox(height: 26),
-                                _AuthDivider(label: dividerLabel),
+                                _AuthDivider(
+                                  label: dividerLabel ?? strings.orContinueWith,
+                                ),
                                 const SizedBox(height: 26),
                                 OutlinedButton.icon(
                                   onPressed: onGoogleAction,
                                   icon: const GoogleIcon(size: 26),
-                                  label: Text(googleActionLabel),
+                                  label: Text(
+                                    googleActionLabel ??
+                                        strings.continueWithGoogle,
+                                  ),
                                   style: OutlinedButton.styleFrom(
                                     minimumSize: const Size(double.infinity, 62),
                                     foregroundColor: const Color(0xFF101319),
@@ -348,6 +355,7 @@ class _AuthHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = appStringsOf(context);
     return Column(
       children: [
         Container(
@@ -371,10 +379,10 @@ class _AuthHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        const Text(
-          'Khadamati',
+        Text(
+          strings.appName,
           textAlign: TextAlign.center,
-          style: TextStyle(
+          style: const TextStyle(
             color: Colors.white,
             fontSize: 24,
             fontWeight: FontWeight.w700,

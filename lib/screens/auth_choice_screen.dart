@@ -112,14 +112,14 @@ class _AuthChoiceScreenState extends ConsumerState<AuthChoiceScreen> {
         AuthInputField(
           controller: _emailController,
           label: strings.emailAddress,
-          hint: 'name@example.com',
+          hint: strings.authEmailHint,
           leading: Icons.email_rounded,
           keyboardType: TextInputType.emailAddress,
         ),
         AuthInputField(
           controller: _passwordController,
           label: strings.password,
-          hint: '........',
+          hint: strings.hiddenPasswordHint,
           leading: Icons.lock_rounded,
           obscureText: true,
           showVisibilityToggle: true,

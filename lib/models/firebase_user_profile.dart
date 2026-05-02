@@ -8,11 +8,13 @@ class FirebaseUserProfile {
     required this.onboardingComplete,
     required this.displayName,
     this.avatarUrl = '',
+    this.avatarStoragePath = '',
     this.contactName = '',
     this.companyName = '',
     this.phone = '',
     this.location = '',
     this.domain = '',
+    this.experience = '',
     this.age,
     this.categories = const [],
     this.cvFile = '',
@@ -24,11 +26,13 @@ class FirebaseUserProfile {
   final bool onboardingComplete;
   final String displayName;
   final String avatarUrl;
+  final String avatarStoragePath;
   final String contactName;
   final String companyName;
   final String phone;
   final String location;
   final String domain;
+  final String experience;
   final int? age;
   final List<String> categories;
   final String cvFile;
@@ -47,11 +51,13 @@ class FirebaseUserProfile {
       onboardingComplete: data['onboardingComplete'] as bool? ?? false,
       displayName: (data['displayName'] as String? ?? '').trim(),
       avatarUrl: (data['avatarUrl'] as String? ?? '').trim(),
+      avatarStoragePath: (data['avatarStoragePath'] as String? ?? '').trim(),
       contactName: (data['contactName'] as String? ?? '').trim(),
       companyName: (data['companyName'] as String? ?? '').trim(),
       phone: (data['phone'] as String? ?? '').trim(),
       location: (data['location'] as String? ?? '').trim(),
       domain: (data['domain'] as String? ?? '').trim(),
+      experience: (data['experience'] as String? ?? '').trim(),
       age: data['age'] as int?,
       categories: ((data['categories'] as List<dynamic>? ?? const <dynamic>[])
           .whereType<String>()

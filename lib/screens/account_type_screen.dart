@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:licence/models/app_flow.dart';
+import 'package:licence/providers/language_providers.dart';
 import 'package:licence/routes/app_routes.dart';
 
 class AccountTypeScreen extends StatefulWidget {
@@ -45,44 +46,45 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
   }
 
   _AccountTypeViewData get _content {
+    final strings = appStringsOf(context);
     switch (_selectedType) {
       case AccountType.candidate:
-        return const _AccountTypeViewData(
+        return _AccountTypeViewData(
           features: [
             _AccountFeature(
               icon: Icons.badge_outlined,
-              title: 'Worker profile',
-              description: 'Showcase your skills and certificates.',
+              title: strings.workerProfile,
+              description: strings.showcaseSkillsCertificates,
             ),
             _AccountFeature(
               icon: Icons.star_rounded,
-              title: 'Client reviews',
-              description: 'Build trust through verified ratings.',
+              title: strings.clientReviews,
+              description: strings.buildTrustVerifiedRatings,
             ),
             _AccountFeature(
               icon: Icons.bookmark_rounded,
-              title: 'Saved jobs',
-              description: 'Track opportunities you are interested in.',
+              title: strings.savedJobs,
+              description: strings.trackInterestedOpportunities,
             ),
           ],
         );
       case AccountType.poster:
-        return const _AccountTypeViewData(
+        return _AccountTypeViewData(
           features: [
             _AccountFeature(
               icon: Icons.apartment_rounded,
-              title: 'Company profile',
-              description: 'Present your brand and hiring identity.',
+              title: strings.companyProfile,
+              description: strings.presentBrandHiringIdentity,
             ),
             _AccountFeature(
               icon: Icons.groups_rounded,
-              title: 'Candidate pipeline',
-              description: 'Review workers and manage conversations.',
+              title: strings.candidatePipeline,
+              description: strings.reviewWorkersManageConversations,
             ),
             _AccountFeature(
               icon: Icons.post_add_rounded,
-              title: 'Active posts',
-              description: 'Publish roles and track hiring activity.',
+              title: strings.activePosts,
+              description: strings.publishRolesTrackHiringActivity,
             ),
           ],
         );
@@ -90,30 +92,34 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
   }
 
   String get _title {
+    final strings = appStringsOf(context);
     return widget.flowData.mode == AuthMode.signUp
-        ? 'Create Account'
-        : 'Choose Type';
+        ? strings.createAccountTitle
+        : strings.chooseTypeTitle;
   }
 
   String get _stepLabel {
+    final strings = appStringsOf(context);
     if (widget.flowData.mode == AuthMode.signUp) {
       return _selectedType == AccountType.candidate
-          ? 'Step 1 of 3'
-          : 'Step 1 of 2';
+          ? strings.step1Of3
+          : strings.step1Of2;
     }
-    return 'Select your role';
+    return strings.selectYourRole;
   }
 
   String get _buttonLabel {
+    final strings = appStringsOf(context);
     return widget.flowData.mode == AuthMode.signUp
-        ? 'Continue to profile'
-        : 'Continue';
+        ? strings.continueToProfile
+        : strings.continueLabel;
   }
 
   @override
   Widget build(BuildContext context) {
     final content = _content;
     final canPop = Navigator.of(context).canPop();
+    final strings = appStringsOf(context);
 
     return Scaffold(
       body: DecoratedBox(
@@ -157,8 +163,8 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const Text(
-                      'Khadamati',
+                    Text(
+                      strings.appName,
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 22,
@@ -197,8 +203,8 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Pick account type.',
+                              Text(
+                                strings.pickAccountType,
                                 style: TextStyle(
                                   color: Color(0xFF161C25),
                                   fontSize: 21,
@@ -206,8 +212,8 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
                                 ),
                               ),
                               const SizedBox(height: 8),
-                              const Text(
-                                'Choose worker or employer.',
+                              Text(
+                                strings.chooseWorkerOrEmployer,
                                 style: TextStyle(
                                   color: Color(0xFF4C5468),
                                   fontSize: 16,
@@ -224,7 +230,7 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
                                   children: [
                                     Expanded(
                                       child: _AccountTypeOption(
-                                        label: 'Worker',
+                                        label: strings.worker,
                                         icon: Icons.person_rounded,
                                         selected:
                                             _selectedType ==
@@ -240,7 +246,7 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
                                     const SizedBox(width: 6),
                                     Expanded(
                                       child: _AccountTypeOption(
-                                        label: 'Employer',
+                                        label: strings.employer,
                                         icon: Icons.business_rounded,
                                         selected:
                                             _selectedType == AccountType.poster,

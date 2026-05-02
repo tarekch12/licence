@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:licence/models/app_flow.dart';
 import 'package:licence/models/social_models.dart';
+import 'package:licence/providers/language_providers.dart';
 import 'package:licence/routes/app_routes.dart';
 import 'package:licence/services/auth_service.dart';
+import 'package:licence/services/storage_service.dart';
 import 'package:licence/services/user_profile_service.dart';
 
 class WorkerCvScreen extends StatefulWidget {
@@ -17,6 +19,7 @@ class WorkerCvScreen extends StatefulWidget {
 class _WorkerCvScreenState extends State<WorkerCvScreen> {
   String? _selectedCvFile;
   bool _isSaving = false;
+  bool _isUploadingCv = false;
 
   @override
   void initState() {
@@ -26,58 +29,72 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
         : widget.flowData.cvFile;
   }
 
+  String _cvLabel(String? value) {
+    final normalizedValue = value?.trim() ?? '';
+    if (normalizedValue.isEmpty) {
+      return appStringsOf(context).tapToUploadPdf;
+    }
+
+    final rawPath = normalizedValue.split('?').first;
+    final lastSegment = rawPath.split('/').last;
+    final decodedPath = _safeDecodeUriComponent(lastSegment);
+    final fileName = decodedPath
+        .replaceAll('%2F', '/')
+        .replaceAll('%2f', '/')
+        .split('/')
+        .last;
+    final parts = fileName.split('_');
+    if (parts.length > 1 && RegExp(r'^\d+$').hasMatch(parts.first)) {
+      return parts.sublist(1).join('_');
+    }
+    return fileName;
+  }
+
+  String _safeDecodeUriComponent(String value) {
+    try {
+      return Uri.decodeComponent(value);
+    } on FormatException {
+      return value;
+    }
+  }
+
   Future<String?> _pickPdf() async {
-    final controller = TextEditingController(text: _selectedCvFile ?? '');
-
-    final selectedFile = await showDialog<String>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Upload PDF'),
-          content: TextField(
-            controller: controller,
-            autofocus: true,
-            decoration: const InputDecoration(
-              labelText: 'PDF file name',
-              hintText: 'cv_worker.pdf',
-              prefixIcon: Icon(Icons.picture_as_pdf_outlined),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () {
-                final value = controller.text.trim();
-                if (value.isEmpty || !value.toLowerCase().endsWith('.pdf')) {
-                  ScaffoldMessenger.of(context)
-                    ..hideCurrentSnackBar()
-                    ..showSnackBar(
-                      const SnackBar(
-                        content: Text('Please enter a valid PDF file'),
-                      ),
-                    );
-                  return;
-                }
-                Navigator.of(context).pop(value);
-              },
-              child: const Text('Save'),
-            ),
-          ],
-        );
-      },
-    );
-
-    controller.dispose();
-
-    if (!mounted || selectedFile == null) {
+    final strings = appStringsOf(context);
+    if (_isUploadingCv) {
       return null;
     }
 
-    setState(() => _selectedCvFile = selectedFile);
-    return selectedFile;
+    final user = AuthService.instance.currentUser;
+    if (user == null) {
+      _showMessage(strings.sessionExpired);
+      return null;
+    }
+
+    setState(() => _isUploadingCv = true);
+
+    try {
+      final selectedFile = await StorageService.instance.pickAndUploadPdf(
+        userId: user.uid,
+        folder: 'worker_cvs',
+      );
+
+      if (!mounted || selectedFile == null) {
+        return null;
+      }
+
+      setState(() => _selectedCvFile = selectedFile);
+      return selectedFile;
+    } on StorageUploadException catch (error) {
+      _showMessage(strings.translateStorageMessage(error.message));
+      return null;
+    } catch (_) {
+      _showMessage(strings.unableUploadCvNow);
+      return null;
+    } finally {
+      if (mounted) {
+        setState(() => _isUploadingCv = false);
+      }
+    }
   }
 
   void _showMessage(String message) {
@@ -87,13 +104,14 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
   }
 
   Future<void> _completeOnboarding({String? cvFile}) async {
+    final strings = appStringsOf(context);
     if (_isSaving) {
       return;
     }
 
     final user = AuthService.instance.currentUser;
     if (user == null) {
-      _showMessage('Your session has expired. Please sign in again.');
+      _showMessage(strings.sessionExpired);
       return;
     }
 
@@ -109,6 +127,7 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
       MockSocialData.saveWorkerOnboardingProfile(
         categories: widget.flowData.selectedCategories,
         cvFile: cvFile,
+        avatarUrl: widget.flowData.avatarUrl,
         name: widget.flowData.name.trim().isEmpty
             ? null
             : widget.flowData.name.trim(),
@@ -116,6 +135,12 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
             ? null
             : widget.flowData.location.trim(),
         age: int.tryParse(widget.flowData.age.trim()),
+        phone: widget.flowData.phone.trim().isEmpty
+            ? null
+            : widget.flowData.phone.trim(),
+        email: widget.flowData.email.trim().isEmpty
+            ? null
+            : widget.flowData.email.trim(),
       );
 
       if (!mounted) {
@@ -128,9 +153,9 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
         (route) => false,
       );
     } on ProfileValidationException catch (error) {
-      _showMessage(error.message);
+      _showMessage(strings.translateProfileValidationMessage(error.message));
     } catch (_) {
-      _showMessage('Unable to save your profile right now.');
+      _showMessage(strings.unableSaveProfileNow);
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);
@@ -154,6 +179,7 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = appStringsOf(context);
     return Scaffold(
       backgroundColor: const Color(0xFFF2F5FB),
       appBar: AppBar(
@@ -175,7 +201,7 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
           ),
         ),
         title: Text(
-          'Complete Profile',
+          strings.completeProfile,
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 color: Colors.white,
                 fontSize: 19,
@@ -202,8 +228,8 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
           ),
           child: Column(
             children: [
-              const Text(
-                'Worker CV',
+              Text(
+                strings.workerCv,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Color(0xFF171C23),
@@ -212,8 +238,8 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Add your CV (optional)',
+              Text(
+                strings.addCvOptional,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Color(0xFF545E73),
@@ -253,8 +279,8 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
                                 shape: BoxShape.circle,
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Color(0x14000000),
-                                    blurRadius: 16,
+                                   color: Color(0x14000000),
+                                     blurRadius: 16,
                                     offset: Offset(0, 8),
                                   ),
                                 ],
@@ -271,7 +297,7 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
                                 horizontal: 18,
                               ),
                               child: Text(
-                                _selectedCvFile ?? 'Tap to upload PDF',
+                                _cvLabel(_selectedCvFile),
                                 textAlign: TextAlign.center,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
@@ -306,11 +332,23 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
                               ),
                             ],
                           ),
-                          child: const Icon(
-                            Icons.add_rounded,
-                            color: Colors.white,
-                            size: 30,
-                          ),
+                          child: _isUploadingCv
+                              ? const SizedBox(
+                                  width: 24,
+                                  height: 24,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.2,
+                                    valueColor:
+                                        AlwaysStoppedAnimation<Color>(
+                                      Colors.white,
+                                    ),
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.add_rounded,
+                                  color: Colors.white,
+                                  size: 30,
+                                ),
                         ),
                       ),
                     ],
@@ -351,8 +389,8 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
                             ),
                           ),
                         )
-                      : const Text(
-                          'Save CV and continue',
+                      : Text(
+                          strings.saveCvAndContinue,
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 16,
@@ -364,8 +402,8 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
               const SizedBox(height: 8),
               TextButton(
                 onPressed: _isSaving ? null : () => _completeOnboarding(),
-                child: const Text(
-                  'Skip',
+                child: Text(
+                  strings.skip,
                   style: TextStyle(
                     color: Color(0xFF175BEA),
                     fontSize: 15,

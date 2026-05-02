@@ -1,20 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:licence/models/social_models.dart';
+import 'package:licence/providers/language_providers.dart';
 import 'package:licence/theme/dz_theme.dart';
+import 'package:licence/widgets/map_location_link.dart';
 import 'package:licence/widgets/rating_stars.dart';
 
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({
     super.key,
     required this.user,
-    required this.onMessageTap,
+    this.onMessageTap,
   });
 
   final AppUser user;
-  final VoidCallback onMessageTap;
+  final VoidCallback? onMessageTap;
 
   @override
   Widget build(BuildContext context) {
+    final strings = appStringsOf(context);
+
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -45,12 +49,26 @@ class ProfileHeader extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      '${user.age} yrs · ${user.location}',
-                      style: const TextStyle(
-                        color: DzColors.muted,
-                        fontSize: 13,
-                      ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          strings.yearsOld(user.age),
+                          style: const TextStyle(
+                            color: DzColors.muted,
+                            fontSize: 13,
+                          ),
+                        ),
+                        MapLocationLink(
+                          location: user.location,
+                          textStyle: const TextStyle(
+                            color: DzColors.muted,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -79,8 +97,11 @@ class ProfileHeader extends StatelessWidget {
             children: user.skills
                 .map(
                   (skill) => Chip(
-                    label: Text(skill),
-                    avatar: const Icon(Icons.workspace_premium_outlined, size: 16),
+                    label: Text(strings.translateCanonicalValue(skill)),
+                    avatar: const Icon(
+                      Icons.workspace_premium_outlined,
+                      size: 16,
+                    ),
                   ),
                 )
                 .toList(),
@@ -90,25 +111,27 @@ class ProfileHeader extends StatelessWidget {
             children: [
               Expanded(
                 child: _MetricCard(
-                  label: 'Experience',
-                  value: user.experience,
+                  label: strings.experience,
+                  value: strings.translateExperience(user.experience),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: _MetricCard(
-                  label: 'Completed jobs',
+                  label: strings.completedJobsLabel,
                   value: '${user.completedJobs}',
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          FilledButton.icon(
-            onPressed: onMessageTap,
-            icon: const Icon(Icons.send_rounded),
-            label: const Text('Message'),
-          ),
+          if (onMessageTap != null) ...[
+            const SizedBox(height: 14),
+            FilledButton.icon(
+              onPressed: onMessageTap,
+              icon: const Icon(Icons.send_rounded),
+              label: Text(strings.sendMessage),
+            ),
+          ],
         ],
       ),
     );

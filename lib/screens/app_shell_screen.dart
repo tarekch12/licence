@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:licence/models/app_flow.dart';
+import 'package:licence/models/job_application.dart';
 import 'package:licence/models/social_models.dart';
+import 'package:licence/providers/language_providers.dart';
 import 'package:licence/routes/app_routes.dart';
 import 'package:licence/screens/chat_screen.dart';
 import 'package:licence/screens/current_user_profile_screen.dart';
@@ -9,6 +11,7 @@ import 'package:licence/screens/messages_screen.dart';
 import 'package:licence/screens/notifications_screen.dart';
 import 'package:licence/screens/public_profile_screen.dart';
 import 'package:licence/services/auth_service.dart';
+import 'package:licence/services/application_service.dart';
 import 'package:licence/services/conversation_service.dart';
 import 'package:licence/services/job_offer_service.dart';
 import 'package:licence/services/storage_service.dart';
@@ -17,6 +20,7 @@ import 'package:licence/widgets/app_scaffold.dart';
 import 'package:licence/widgets/app_text_field.dart';
 import 'package:licence/widgets/bottom_navbar.dart';
 import 'package:licence/widgets/chat_item.dart';
+import 'package:licence/widgets/location_autocomplete_field.dart';
 import 'package:licence/widgets/notification_icon.dart';
 import 'package:licence/widgets/profile_header.dart';
 import 'package:licence/widgets/rating_stars.dart';
@@ -39,11 +43,13 @@ class _AppShellScreenState extends State<AppShellScreen> {
 
   late AppUser _currentUser;
   late List<JobPost> _posts;
+  late List<JobApplication> _applications;
   late List<AppNotificationItem> _notifications;
   late List<RatingReview> _reviews;
 
   int _currentIndex = 0;
   bool _isLoadingPosts = true;
+  bool _isLoadingApplications = true;
   bool _isLoadingMorePosts = false;
 
   @override
@@ -53,9 +59,15 @@ class _AppShellScreenState extends State<AppShellScreen> {
         ? MockSocialData.currentEmployer
         : MockSocialData.currentWorker;
     _posts = [];
+    _applications = [];
     _notifications = MockSocialData.buildNotifications();
     _reviews = MockSocialData.buildReviews();
     _loadPosts();
+    if (widget.accountType == AccountType.poster) {
+      _loadApplications();
+    } else {
+      _isLoadingApplications = false;
+    }
   }
 
   void _showMessage(String message) {
@@ -96,12 +108,41 @@ class _AppShellScreenState extends State<AppShellScreen> {
         _isLoadingPosts = false;
         _isLoadingMorePosts = false;
       });
-      _showMessage('Unable to load job offers right now.');
+      _showMessage(appStringsOf(context).unableLoadOffers);
+    }
+  }
+
+  Future<void> _loadApplications() async {
+    if (widget.accountType != AccountType.poster) {
+      return;
+    }
+
+    try {
+      final applications =
+          await ApplicationService.instance.fetchEmployerApplications(
+        _currentUser.id,
+      );
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _applications = applications;
+        _isLoadingApplications = false;
+      });
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _isLoadingApplications = false);
+      _showMessage(appStringsOf(context).unableLoadApplicationsNow);
     }
   }
 
   Future<void> _refreshPosts() async {
     await _loadPosts();
+    if (widget.accountType == AccountType.poster) {
+      await _loadApplications();
+    }
   }
 
   void _loadMorePosts() {}
@@ -115,9 +156,10 @@ class _AppShellScreenState extends State<AppShellScreen> {
     required String salary,
     required String images,
   }) async {
+    final strings = appStringsOf(context);
     final user = AuthService.instance.currentUser;
     if (user == null) {
-      _showMessage('Your session has expired. Please sign in again.');
+      _showMessage(strings.sessionExpired);
       return false;
     }
 
@@ -142,10 +184,10 @@ class _AppShellScreenState extends State<AppShellScreen> {
       });
       return true;
     } on JobOfferValidationException catch (error) {
-      _showMessage(error.message);
+      _showMessage(strings.translateJobOfferValidationMessage(error.message));
       return false;
     } catch (_) {
-      _showMessage('Unable to publish the job post right now.');
+      _showMessage(strings.unablePublishPost);
       return false;
     }
   }
@@ -157,34 +199,35 @@ class _AppShellScreenState extends State<AppShellScreen> {
       _posts.where((post) => post.isSaved).toList(growable: false);
 
   List<BottomNavbarItem> get _navItems {
+    final strings = appStringsOf(context);
     final items = <BottomNavbarItem>[
-      const BottomNavbarItem(
+      BottomNavbarItem(
         icon: Icons.home_outlined,
         activeIcon: Icons.home_rounded,
-        label: 'Home',
+        label: strings.homeNav,
       ),
-      const BottomNavbarItem(
+      BottomNavbarItem(
         icon: Icons.chat_bubble_outline_rounded,
         activeIcon: Icons.chat_bubble_rounded,
-        label: 'Messages',
+        label: strings.messagesNav,
       ),
     ];
 
     if (widget.accountType == AccountType.poster) {
       items.add(
-        const BottomNavbarItem(
+        BottomNavbarItem(
           icon: Icons.add_box_outlined,
           activeIcon: Icons.add_box_rounded,
-          label: 'Add',
+          label: strings.addNav,
         ),
       );
     }
 
     items.add(
-      const BottomNavbarItem(
+      BottomNavbarItem(
         icon: Icons.person_outline_rounded,
         activeIcon: Icons.person_rounded,
-        label: 'Profile',
+        label: strings.profileNav,
       ),
     );
 
@@ -205,6 +248,10 @@ class _AppShellScreenState extends State<AppShellScreen> {
   }
 
   void _toggleLike(JobPost post) {
+    if (widget.accountType != AccountType.candidate ||
+        post.employer.id == _currentUser.id) {
+      return;
+    }
     setState(() {
       _posts = _posts.map((item) {
         if (item.id != post.id) {
@@ -220,6 +267,10 @@ class _AppShellScreenState extends State<AppShellScreen> {
   }
 
   void _toggleSave(JobPost post) {
+    if (widget.accountType != AccountType.candidate ||
+        post.employer.id == _currentUser.id) {
+      return;
+    }
     setState(() {
       _posts = _posts.map((item) {
         if (item.id != post.id) {
@@ -244,6 +295,13 @@ class _AppShellScreenState extends State<AppShellScreen> {
   }
 
   void _openPublicProfile(AppUser user) {
+    if (user.id == _currentUser.id) {
+      setState(() => _currentIndex = _navItems.length - 1);
+      return;
+    }
+
+    final canMessage =
+        widget.accountType == AccountType.candidate && user.id != _currentUser.id;
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => PublicProfileScreen(
@@ -251,15 +309,14 @@ class _AppShellScreenState extends State<AppShellScreen> {
           posts:
               _posts.where((post) => post.employer.id == user.id).toList(),
           reviews: _reviews,
-          onMessageTap: () {
-            _openConversationWithUser(user);
-          },
+          onMessageTap: canMessage ? () => _openConversationWithUser(user) : null,
         ),
       ),
     );
   }
 
   void _showComments(JobPost post) {
+    final strings = appStringsOf(context);
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -278,27 +335,30 @@ class _AppShellScreenState extends State<AppShellScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Comments', style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 12),
-                const _CommentRow(
-                  name: 'Imane T.',
-                  text: 'Is transport provided for this job?',
+                Text(
+                  strings.comments,
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
-                const _CommentRow(
+                const SizedBox(height: 12),
+                _CommentRow(
+                  name: 'Imane T.',
+                  text: strings.commentSampleQuestion,
+                ),
+                _CommentRow(
                   name: 'Nassim H.',
-                  text: 'Available this weekend if still open.',
+                  text: strings.commentSampleAvailability,
                 ),
                 const SizedBox(height: 12),
                 AppTextField(
                   controller: TextEditingController(),
-                  label: 'Comment',
-                  hint: 'Write a message...',
+                  label: strings.comment,
+                  hint: strings.writeMessage,
                   icon: Icons.mode_comment_outlined,
                 ),
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Post comment'),
+                  child: Text(strings.postComment),
                 ),
               ],
             ),
@@ -327,12 +387,59 @@ class _AppShellScreenState extends State<AppShellScreen> {
         ),
       );
     } catch (_) {
-      _showMessage('Unable to open this conversation right now.');
+      _showMessage(appStringsOf(context).unableOpenConversation);
     }
   }
 
   void _navigateToMessagesWith(JobPost post) {
+    if (widget.accountType != AccountType.candidate ||
+        post.employer.id == _currentUser.id) {
+      return;
+    }
     _openConversationWithUser(post.employer);
+  }
+
+  Future<void> _applyToPost(JobPost post) async {
+    if (widget.accountType != AccountType.candidate ||
+        post.employer.id == _currentUser.id) {
+      return;
+    }
+
+    try {
+      await ApplicationService.instance.submitApplication(
+        post: post,
+        applicant: _currentUser,
+      );
+      final conversationId = await ConversationService.instance
+          .ensureConversation(currentUser: _currentUser, peer: post.employer);
+      final strings = appStringsOf(context);
+      final applyMessage = strings.isArabic
+          ? 'مرحبا، أريد التقدم لهذه الوظيفة: "${post.title}".'
+          : 'Hello, I want to apply for "${post.title}".';
+
+      await ConversationService.instance.sendMessage(
+        conversationId: conversationId,
+        currentUser: _currentUser,
+        peer: post.employer,
+        text: applyMessage,
+      );
+
+      if (!mounted) {
+        return;
+      }
+
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ChatScreen(
+            conversationId: conversationId,
+            currentUser: _currentUser,
+            peer: post.employer,
+          ),
+        ),
+      );
+    } catch (_) {
+      _showMessage(appStringsOf(context).unableOpenConversation);
+    }
   }
 
   List<Widget> get _pages {
@@ -345,17 +452,24 @@ class _AppShellScreenState extends State<AppShellScreen> {
       HomeFeedScreen(
         key: _homeKey,
         posts: _posts,
+        applications: _applications,
         isLoading: _isLoadingPosts,
+        isLoadingApplications: _isLoadingApplications,
         isLoadingMore: _isLoadingMorePosts,
         unreadCount: _unreadNotifications,
+        currentUserId: _currentUser.id,
+        currentUserRole: widget.accountType,
         onNotificationTap: _openNotifications,
         onRefresh: _refreshPosts,
         onLoadMore: _loadMorePosts,
         onLike: _toggleLike,
         onSave: _toggleSave,
+        onApplyTap: _applyToPost,
         onCommentTap: _showComments,
         onMessageTap: _navigateToMessagesWith,
         onEmployerTap: (post) => _openPublicProfile(post.employer),
+        onApplicantTap: _openPublicProfile,
+        onApplicantMessageTap: _openConversationWithUser,
       ),
       MessagesScreen(
         currentUser: _currentUser,
@@ -390,6 +504,9 @@ class _AppShellScreenState extends State<AppShellScreen> {
 
   void _handleNavTap(int index) {
     setState(() => _currentIndex = index);
+    if (widget.accountType == AccountType.poster && index == 0) {
+      _loadApplications();
+    }
   }
 
   void _handleNavDoubleTap(int index) {
@@ -414,9 +531,7 @@ class _AppShellScreenState extends State<AppShellScreen> {
       }
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(content: Text('Unable to log out right now.')),
-        );
+        ..showSnackBar(SnackBar(content: Text(appStringsOf(context).unableLogoutNow)));
     }
   }
 
@@ -581,6 +696,7 @@ class _CreatePostTabState extends State<_CreatePostTab> {
   }
 
   Future<void> _pickAndUploadImages() async {
+    final strings = appStringsOf(context);
     if (_isUploadingImages) {
       return;
     }
@@ -589,11 +705,7 @@ class _CreatePostTabState extends State<_CreatePostTab> {
     if (user == null) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text('Your session has expired. Please sign in again.'),
-          ),
-        );
+        ..showSnackBar(SnackBar(content: Text(strings.sessionExpired)));
       return;
     }
 
@@ -627,18 +739,16 @@ class _CreatePostTabState extends State<_CreatePostTab> {
       }
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(error.message)));
+        ..showSnackBar(
+          SnackBar(content: Text(strings.translateStorageMessage(error.message))),
+        );
     } catch (_) {
       if (!mounted) {
         return;
       }
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text('Unable to upload images right now.'),
-          ),
-        );
+        ..showSnackBar(SnackBar(content: Text(strings.unableUploadImagesNow)));
     } finally {
       if (mounted) {
         setState(() => _isUploadingImages = false);
@@ -686,6 +796,7 @@ class _CreatePostTabState extends State<_CreatePostTab> {
   @override
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.of(context).padding.bottom + 108;
+    final strings = appStringsOf(context);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F7FC),
@@ -706,9 +817,9 @@ class _CreatePostTabState extends State<_CreatePostTab> {
                     ),
                   ),
                   const SizedBox(width: 4),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Post a Job',
+                      strings.postAJob,
                       style: TextStyle(
                         color: Color(0xFF161B24),
                         fontSize: 18,
@@ -758,43 +869,43 @@ class _CreatePostTabState extends State<_CreatePostTab> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _CreatePostSection(
-                                label: 'Job Title',
+                                label: strings.jobTitle,
                                 icon: Icons.title_rounded,
                                 child: TextField(
                                   controller: _titleController,
                                   decoration: _fieldDecoration(
-                                    'e.g. Senior Mason or Electrician',
+                                    strings.jobTitleHint,
                                   ),
                                 ),
                               ),
                               const SizedBox(height: 16),
                               _CreatePostSection(
-                                label: 'Job Description',
+                                label: strings.jobDescription,
                                 icon: Icons.description_outlined,
                                 child: TextField(
                                   controller: _descriptionController,
                                   minLines: 4,
                                   maxLines: 5,
                                   decoration: _fieldDecoration(
-                                    'Describe the responsibilities and requirements...',
+                                    strings.jobDescriptionHint,
                                   ),
                                 ),
                               ),
                               const SizedBox(height: 16),
                               _CreatePostSection(
-                                label: 'Category',
+                                label: strings.category,
                                 icon: Icons.category_outlined,
                                 child: DropdownButtonFormField<String>(
                                   value: _selectedCategory,
-                                  decoration: _fieldDecoration('Choose a category'),
+                                  decoration: _fieldDecoration(strings.chooseCategory),
                                   icon: const Icon(
                                     Icons.keyboard_arrow_down_rounded,
                                     color: Color(0xFF667085),
                                   ),
                                   dropdownColor: Colors.white,
-                                  hint: const Text(
-                                    'Choose a category',
-                                    style: TextStyle(
+                                  hint: Text(
+                                    strings.chooseCategory,
+                                    style: const TextStyle(
                                       color: Color(0xFFB3BAC7),
                                       fontSize: 15,
                                     ),
@@ -803,7 +914,9 @@ class _CreatePostTabState extends State<_CreatePostTab> {
                                       .map(
                                         (item) => DropdownMenuItem<String>(
                                           value: item,
-                                          child: Text(item),
+                                          child: Text(
+                                            strings.translateCategory(item),
+                                          ),
                                         ),
                                       )
                                       .toList(),
@@ -814,37 +927,42 @@ class _CreatePostTabState extends State<_CreatePostTab> {
                               ),
                               const SizedBox(height: 16),
                               _CreatePostSection(
-                                label: 'Required Skills',
+                                label: strings.requiredSkills,
                                 icon: Icons.workspace_premium_outlined,
                                 child: TextField(
                                   controller: _skillsController,
                                   decoration: _fieldDecoration(
-                                    'e.g. Plumbing, Fast Typing',
+                                    strings.requiredSkillsHint,
                                   ),
                                 ),
                               ),
                               const SizedBox(height: 16),
                               _CreatePostSection(
-                                label: 'Location',
+                                label: strings.location,
                                 icon: Icons.location_on_outlined,
-                                child: TextField(
+                                child: LocationAutocompleteField(
                                   controller: _locationController,
-                                  decoration: _fieldDecoration('Algiers, Algeria'),
+                                  label: strings.location,
+                                  hint: strings.cityCountry,
+                                  icon: Icons.location_on_outlined,
+                                  showLabel: false,
                                 ),
                               ),
                               const SizedBox(height: 16),
                               _CreatePostSection(
-                                label: 'Salary Range (DA)',
+                                label: strings.salaryRangeDa,
                                 icon: Icons.payments_outlined,
                                 child: TextField(
                                   controller: _salaryController,
                                   keyboardType: TextInputType.number,
-                                  decoration: _fieldDecoration('e.g. 40,000 - 60,000'),
+                                  decoration: _fieldDecoration(
+                                    strings.salaryRangeHint,
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 16),
                               _CreatePostSection(
-                                label: 'Job Visuals (Optional)',
+                                label: strings.jobVisualsOptional,
                                 icon: Icons.image_outlined,
                                 child: _UploadVisualsCard(
                                   imageCount: _imageCount,
@@ -874,8 +992,8 @@ class _CreatePostTabState extends State<_CreatePostTab> {
                                           ),
                                         ),
                                       )
-                                    : const Text(
-                                        'Publish Job Post',
+                                    : Text(
+                                        strings.publishJobPost,
                                         style: TextStyle(
                                           fontSize: 18,
                                           fontWeight: FontWeight.w700,
@@ -884,28 +1002,28 @@ class _CreatePostTabState extends State<_CreatePostTab> {
                               ),
                               if (_isSubmitting) ...[
                                 const SizedBox(height: 10),
-                                const Text(
-                                  'Saving to Firebase...',
-                                  style: TextStyle(
+                                Text(
+                                  strings.savingToFirebase,
+                                  style: const TextStyle(
                                     color: Color(0xFF7E8798),
                                     fontSize: 13,
                                   ),
                                 ),
                               ],
                               const SizedBox(height: 14),
-                              const Center(
+                              Center(
                                 child: Text.rich(
                                   TextSpan(
-                                    text: 'By posting, you agree to our ',
-                                    style: TextStyle(
+                                    text: strings.employerTermsPrefix,
+                                    style: const TextStyle(
                                       color: Color(0xFF7E8798),
                                       fontSize: 13,
                                       height: 1.4,
                                     ),
                                     children: [
                                       TextSpan(
-                                        text: 'Employer Terms of Service.',
-                                        style: TextStyle(
+                                        text: strings.employerTermsLink,
+                                        style: const TextStyle(
                                           color: DzColors.primary,
                                           fontWeight: FontWeight.w500,
                                           decoration: TextDecoration.underline,
@@ -988,9 +1106,10 @@ class _UploadVisualsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = appStringsOf(context);
     final subtitle = imageCount == 0
-        ? 'Open your files and upload images'
-        : '$imageCount image${imageCount == 1 ? '' : 's'} uploaded';
+        ? strings.openFilesUploadImages
+        : strings.imageCountUploaded(imageCount);
 
     return InkWell(
       onTap: isUploading ? null : onTap,
@@ -1032,10 +1151,10 @@ class _UploadVisualsCard extends StatelessWidget {
               const SizedBox(height: 14),
               Text(
                 isUploading
-                    ? 'Uploading images...'
+                    ? strings.uploadingImages
                     : imageCount == 0
-                        ? 'Click to upload images'
-                        : 'Add more images',
+                        ? strings.clickToUploadImages
+                        : strings.addMoreImages,
                 style: const TextStyle(
                   color: Color(0xFF202532),
                   fontSize: 17,
@@ -1064,6 +1183,7 @@ class _EmployerTipCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = appStringsOf(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
@@ -1088,12 +1208,12 @@ class _EmployerTipCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 14),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Employer Tip',
+                  strings.employerTipTitle,
                   style: TextStyle(
                     color: DzColors.primary,
                     fontSize: 15,
@@ -1102,7 +1222,7 @@ class _EmployerTipCard extends StatelessWidget {
                 ),
                 SizedBox(height: 4),
                 Text(
-                  'Posts with detailed descriptions and images get more qualified applicants.',
+                  strings.employerTipBody,
                   style: TextStyle(
                     color: Color(0xFF495264),
                     fontSize: 14,

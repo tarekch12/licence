@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:licence/models/social_models.dart';
+import 'package:licence/providers/language_providers.dart';
 import 'package:licence/services/conversation_service.dart';
 import 'package:licence/theme/dz_theme.dart';
 
@@ -60,6 +61,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = appStringsOf(context);
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 0,
@@ -189,9 +191,11 @@ class _ChatScreenState extends State<ChatScreen> {
                     Expanded(
                       child: TextField(
                         controller: _controller,
-                        decoration: const InputDecoration(
-                          hintText: 'Message...',
-                          prefixIcon: Icon(Icons.chat_bubble_outline_rounded),
+                        decoration: InputDecoration(
+                          hintText: strings.messageHint,
+                          prefixIcon: const Icon(
+                            Icons.chat_bubble_outline_rounded,
+                          ),
                         ),
                       ),
                     ),

@@ -146,14 +146,14 @@ class _AuthFormScreenState extends ConsumerState<AuthFormScreen> {
         AuthInputField(
           controller: _emailController,
           label: strings.workEmail,
-          hint: 'name@company.com',
+          hint: strings.authWorkEmailHint,
           leading: Icons.email_rounded,
           keyboardType: TextInputType.emailAddress,
         ),
         AuthInputField(
           controller: _passwordController,
           label: strings.password,
-          hint: '........',
+          hint: strings.hiddenPasswordHint,
           leading: Icons.lock_rounded,
           obscureText: true,
           showVisibilityToggle: true,
@@ -161,7 +161,7 @@ class _AuthFormScreenState extends ConsumerState<AuthFormScreen> {
         AuthInputField(
           controller: _confirmPasswordController,
           label: strings.confirmPassword,
-          hint: '........',
+          hint: strings.hiddenPasswordHint,
           leading: Icons.verified_user_rounded,
           obscureText: true,
         ),

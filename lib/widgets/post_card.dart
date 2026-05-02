@@ -1,26 +1,45 @@
 import 'package:flutter/material.dart';
+import 'package:licence/models/app_flow.dart';
 import 'package:licence/models/social_models.dart';
+import 'package:licence/providers/language_providers.dart';
 import 'package:licence/theme/dz_theme.dart';
+import 'package:licence/widgets/map_location_link.dart';
 
 class PostCard extends StatelessWidget {
   const PostCard({
     super.key,
     required this.post,
+    required this.viewerId,
+    required this.viewerRole,
     required this.onLike,
     required this.onSave,
+    required this.onApplyTap,
     required this.onCommentTap,
     required this.onMessageTap,
     required this.onEmployerTap,
   });
 
   final JobPost post;
+  final String viewerId;
+  final AccountType viewerRole;
   final VoidCallback onLike;
   final VoidCallback onSave;
+  final VoidCallback onApplyTap;
   final VoidCallback onCommentTap;
   final VoidCallback onMessageTap;
   final VoidCallback onEmployerTap;
 
-  Future<void> _showMenu(BuildContext context) async {
+  Future<void> _showMenu(
+    BuildContext context, {
+    required bool canMessage,
+    required bool canSave,
+    required bool canLike,
+  }) async {
+    if (!canMessage && !canSave && !canLike) {
+      return;
+    }
+
+    final strings = appStringsOf(context);
     final action = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: Colors.transparent,
@@ -35,30 +54,35 @@ class PostCard extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ListTile(
-                leading: const Icon(Icons.send_rounded),
-                title: const Text('Send message'),
-                onTap: () => Navigator.pop(context, 'message'),
-              ),
-              ListTile(
-                leading: Icon(
-                  post.isSaved
-                      ? Icons.bookmark_rounded
-                      : Icons.bookmark_border_rounded,
+              if (canMessage)
+                ListTile(
+                  leading: const Icon(Icons.send_rounded),
+                  title: Text(strings.sendMessage),
+                  onTap: () => Navigator.pop(context, 'message'),
                 ),
-                title: Text(post.isSaved ? 'Saved' : 'Save post'),
-                onTap: () => Navigator.pop(context, 'save'),
-              ),
-              ListTile(
-                leading: Icon(
-                  post.isLiked
-                      ? Icons.favorite_rounded
-                      : Icons.favorite_border_rounded,
-                  color: post.isLiked ? DzColors.danger : null,
+              if (canSave)
+                ListTile(
+                  leading: Icon(
+                    post.isSaved
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_border_rounded,
+                  ),
+                  title: Text(post.isSaved ? strings.saved : strings.savePost),
+                  onTap: () => Navigator.pop(context, 'save'),
                 ),
-                title: Text(post.isLiked ? 'Interested' : 'Mark interested'),
-                onTap: () => Navigator.pop(context, 'like'),
-              ),
+              if (canLike)
+                ListTile(
+                  leading: Icon(
+                    post.isLiked
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_border_rounded,
+                    color: post.isLiked ? DzColors.danger : null,
+                  ),
+                  title: Text(
+                    post.isLiked ? strings.interested : strings.markInterested,
+                  ),
+                  onTap: () => Navigator.pop(context, 'like'),
+                ),
             ],
           ),
         );
@@ -74,35 +98,29 @@ class PostCard extends StatelessWidget {
     }
   }
 
-  String get _badgeLabel {
-    if (post.postedAtLabel == 'Now') {
-      return 'Urgent';
-    }
-    if (post.postedAtLabel.contains('m') || post.postedAtLabel.contains('h')) {
-      return 'Urgent';
-    }
-    return 'New';
-  }
-
-  Color get _badgeBackground {
-    return _badgeLabel == 'Urgent'
-        ? const Color(0xFFEAF2FF)
-        : const Color(0xFFE8FAEE);
-  }
-
-  Color get _badgeColor {
-    return _badgeLabel == 'Urgent'
-        ? DzColors.primary
-        : const Color(0xFF28A164);
-  }
-
-  String get _primaryTag {
-    return post.skills.isNotEmpty ? post.skills.first : 'Service';
+  bool get _isUrgent {
+    return post.postedAtLabel == 'Now' ||
+        post.postedAtLabel.contains('m') ||
+        post.postedAtLabel.contains('h');
   }
 
   @override
   Widget build(BuildContext context) {
+    final strings = appStringsOf(context);
     final displayTags = post.skills.take(4).toList(growable: false);
+    final isOwnPost = viewerId.trim().isNotEmpty && viewerId == post.employer.id;
+    final canMessage = viewerRole == AccountType.candidate && !isOwnPost;
+    final canApply = viewerRole == AccountType.candidate && !isOwnPost;
+    final canSave = viewerRole == AccountType.candidate && !isOwnPost;
+    final canLike = viewerRole == AccountType.candidate && !isOwnPost;
+    final canOpenComments = isOwnPost;
+    final hasMenuActions = canMessage || canSave || canLike;
+    final badgeLabel = strings.urgent;
+    final badgeBackground = const Color(0xFFEAF2FF);
+    final badgeColor = DzColors.primary;
+    final primaryTag = post.skills.isNotEmpty
+        ? strings.translateCanonicalValue(post.skills.first)
+        : strings.service;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -154,13 +172,12 @@ class PostCard extends StatelessWidget {
                         runSpacing: 4,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          _MetaText(
-                            icon: Icons.location_on_outlined,
-                            text: post.location,
+                          MapLocationLink(
+                            location: post.location,
                           ),
                           _MetaText(
                             icon: Icons.schedule_rounded,
-                            text: post.postedAtLabel,
+                            text: strings.translateTimeLabel(post.postedAtLabel),
                           ),
                         ],
                       ),
@@ -168,42 +185,51 @@ class PostCard extends StatelessWidget {
                   ),
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: _badgeBackground,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      _badgeLabel == 'Urgent'
-                          ? Icons.bolt_rounded
-                          : Icons.auto_awesome_rounded,
-                      size: 16,
-                      color: _badgeColor,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      _badgeLabel,
-                      style: TextStyle(
-                        color: _badgeColor,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
+              if (_isUrgent)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: badgeBackground,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.bolt_rounded,
+                        size: 16,
+                        color: badgeColor,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 6),
+                      Text(
+                        badgeLabel,
+                        style: TextStyle(
+                          color: badgeColor,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 6),
-              IconButton(
-                onPressed: () => _showMenu(context),
-                icon: const Icon(
-                  Icons.more_vert_rounded,
-                  color: Color(0xFF596172),
+              if (hasMenuActions) ...[
+                const SizedBox(width: 6),
+                IconButton(
+                  onPressed: () => _showMenu(
+                    context,
+                    canMessage: canMessage,
+                    canSave: canSave,
+                    canLike: canLike,
+                  ),
+                  icon: const Icon(
+                    Icons.more_vert_rounded,
+                    color: Color(0xFF596172),
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
           const SizedBox(height: 16),
@@ -236,25 +262,26 @@ class PostCard extends StatelessWidget {
                 Expanded(
                   child: _InfoCell(
                     icon: Icons.category_outlined,
-                    label: 'Category',
-                    value: _primaryTag,
+                    label: strings.category,
+                    value: primaryTag,
                     showDivider: true,
                   ),
                 ),
                 Expanded(
                   child: _InfoCell(
                     icon: Icons.payments_outlined,
-                    label: 'Budget',
-                    value: post.salary ?? 'Negotiable',
+                    label: strings.budget,
+                    value: post.salary ?? strings.negotiable,
                     showDivider: true,
                   ),
                 ),
                 Expanded(
                   child: _InfoCell(
                     icon: Icons.location_on_outlined,
-                    label: 'Location',
+                    label: strings.location,
                     value: post.location,
                     showDivider: false,
+                    locationValue: post.location,
                   ),
                 ),
               ],
@@ -277,7 +304,7 @@ class PostCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        tag,
+                        strings.translateCanonicalValue(tag),
                         style: const TextStyle(
                           color: DzColors.primary,
                           fontSize: 13,
@@ -340,12 +367,13 @@ class PostCard extends StatelessWidget {
               ],
             ),
           ],
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
+          if (canMessage || canApply || canOpenComments) ...[
+            const SizedBox(height: 16),
+            if (canOpenComments && !canMessage && !canApply)
+              SizedBox(
+                width: double.infinity,
                 child: OutlinedButton.icon(
-                  onPressed: onMessageTap,
+                  onPressed: onCommentTap,
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(double.infinity, 52),
                     side: const BorderSide(color: Color(0xFFBEC7D6)),
@@ -354,46 +382,74 @@ class PostCard extends StatelessWidget {
                     ),
                   ),
                   icon: const Icon(
-                    Icons.chat_bubble_outline_rounded,
+                    Icons.mode_comment_outlined,
                     color: Color(0xFF3F4859),
                   ),
-                  label: const Text(
-                    'Message',
-                    style: TextStyle(
+                  label: Text(
+                    strings.comments,
+                    style: const TextStyle(
                       color: Color(0xFF232936),
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: onCommentTap,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: DzColors.primary,
-                    minimumSize: const Size(double.infinity, 52),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+              )
+            else
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: onMessageTap,
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 52),
+                        side: const BorderSide(color: Color(0xFFBEC7D6)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                      icon: const Icon(
+                        Icons.chat_bubble_outline_rounded,
+                        color: Color(0xFF3F4859),
+                      ),
+                      label: Text(
+                        strings.sendMessage,
+                        style: const TextStyle(
+                          color: Color(0xFF232936),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ),
-                  icon: const Icon(
-                    Icons.send_rounded,
-                    color: Colors.white,
-                  ),
-                  label: const Text(
-                    'Apply Now',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: onApplyTap,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: DzColors.primary,
+                        minimumSize: const Size(double.infinity, 52),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                      icon: const Icon(
+                        Icons.send_rounded,
+                        color: Colors.white,
+                      ),
+                      label: Text(
+                        strings.applyNow,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
+          ],
         ],
       ),
     );
@@ -439,12 +495,14 @@ class _InfoCell extends StatelessWidget {
     required this.label,
     required this.value,
     required this.showDivider,
+    this.locationValue,
   });
 
   final IconData icon;
   final String label;
   final String value;
   final bool showDivider;
+  final String? locationValue;
 
   @override
   Widget build(BuildContext context) {
@@ -481,16 +539,27 @@ class _InfoCell extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Color(0xFF171C23),
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
+          if (locationValue != null)
+            MapLocationLink(
+              location: locationValue!,
+              icon: null,
+              textStyle: const TextStyle(
+                color: Color(0xFF171C23),
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+              ),
+            )
+          else
+            Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Color(0xFF171C23),
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
         ],
       ),
     );

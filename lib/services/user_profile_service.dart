@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:licence/models/app_flow.dart';
 import 'package:licence/models/firebase_user_profile.dart';
 
@@ -23,6 +24,19 @@ class UserProfileService {
   CollectionReference<Map<String, dynamic>> get _employers =>
       FirebaseFirestore.instance.collection('employers');
 
+  String _storagePathForUrl(String value) {
+    final normalizedValue = value.trim();
+    if (normalizedValue.isEmpty) {
+      return '';
+    }
+
+    try {
+      return FirebaseStorage.instance.refFromURL(normalizedValue).fullPath;
+    } catch (_) {
+      return '';
+    }
+  }
+
   Stream<FirebaseUserProfile?> watchProfile(String uid) {
     return _users.doc(uid).snapshots().map((snapshot) {
       final data = snapshot.data();
@@ -42,31 +56,38 @@ class UserProfileService {
     return FirebaseUserProfile.fromMap(snapshot.id, data);
   }
 
-  void validateCandidateDraft(OnboardingFlowData flowData) {
-    final name = flowData.name.trim();
-    final ageValue = flowData.age.trim();
-    final phone = flowData.phone.trim();
-    final email = flowData.email.trim();
-    final location = flowData.location.trim();
-    final categories = flowData.selectedCategories
+  void _validateCandidateFields({
+    required String name,
+    required String ageValue,
+    required String phone,
+    required String email,
+    required String location,
+    required List<String> categories,
+  }) {
+    final normalizedName = name.trim();
+    final normalizedAgeValue = ageValue.trim();
+    final normalizedPhone = phone.trim();
+    final normalizedEmail = email.trim();
+    final normalizedLocation = location.trim();
+    final normalizedCategories = categories
         .map((category) => category.trim())
         .where((category) => category.isNotEmpty)
         .toSet()
         .toList(growable: false);
-    final age = int.tryParse(ageValue);
-    final phoneDigits = phone.replaceAll(RegExp(r'\D'), '');
+    final age = int.tryParse(normalizedAgeValue);
+    final phoneDigits = normalizedPhone.replaceAll(RegExp(r'\D'), '');
 
-    if (categories.isEmpty) {
+    if (normalizedCategories.isEmpty) {
       throw const ProfileValidationException(
         'Select at least one work category.',
       );
     }
-    if (categories.length > 5) {
+    if (normalizedCategories.length > 5) {
       throw const ProfileValidationException(
         'You can select up to 5 categories only.',
       );
     }
-    if (name.length < 2) {
+    if (normalizedName.length < 2) {
       throw const ProfileValidationException(
         'Enter your full name.',
       );
@@ -86,16 +107,27 @@ class UserProfileService {
         'Enter a valid contact number.',
       );
     }
-    if (!_emailPattern.hasMatch(email)) {
+    if (!_emailPattern.hasMatch(normalizedEmail)) {
       throw const ProfileValidationException(
         'Enter a valid email address.',
       );
     }
-    if (location.length < 2) {
+    if (normalizedLocation.length < 2) {
       throw const ProfileValidationException(
         'Enter your location.',
       );
     }
+  }
+
+  void validateCandidateDraft(OnboardingFlowData flowData) {
+    _validateCandidateFields(
+      name: flowData.name,
+      ageValue: flowData.age,
+      phone: flowData.phone,
+      email: flowData.email,
+      location: flowData.location,
+      categories: flowData.selectedCategories,
+    );
   }
 
   void validateEmployerDraft({
@@ -155,6 +187,10 @@ class UserProfileService {
     final displayName = flowData.name.trim();
     final location = flowData.location.trim();
     final phone = flowData.phone.trim();
+    final avatarUrl = flowData.avatarUrl.trim().isEmpty
+        ? (user.photoURL ?? '').trim()
+        : flowData.avatarUrl.trim();
+    final avatarStoragePath = _storagePathForUrl(avatarUrl);
     final categories = flowData.selectedCategories
         .map((category) => category.trim())
         .where((category) => category.isNotEmpty)
@@ -170,6 +206,8 @@ class UserProfileService {
       'displayName': displayName,
       'phone': phone,
       'location': location,
+      'avatarUrl': avatarUrl,
+      'avatarStoragePath': avatarStoragePath,
       'age': int.tryParse(flowData.age.trim()),
       'categories': List<String>.unmodifiable(categories),
       'cvFile': cvFile ?? flowData.cvFile.trim(),
@@ -185,6 +223,81 @@ class UserProfileService {
     if (displayName.isNotEmpty) {
       await user.updateDisplayName(displayName);
     }
+  }
+
+  Future<void> updateCandidateProfile({
+    required User user,
+    required String name,
+    required String age,
+    required String phone,
+    required String email,
+    required String location,
+    required List<String> categories,
+    required String experience,
+    String? avatarUrl,
+    String? cvFile,
+  }) async {
+    _validateCandidateFields(
+      name: name,
+      ageValue: age,
+      phone: phone,
+      email: email,
+      location: location,
+      categories: categories,
+    );
+
+    final normalizedName = name.trim();
+    final normalizedPhone = phone.trim();
+    final normalizedEmail = email.trim();
+    final normalizedLocation = location.trim();
+    final normalizedExperience = experience.trim();
+    final normalizedCategories = categories
+        .map((category) => category.trim())
+        .where((category) => category.isNotEmpty)
+        .toSet()
+        .toList(growable: false);
+    final userData = <String, dynamic>{
+      'uid': user.uid,
+      'email': normalizedEmail,
+      'displayName': normalizedName,
+      'phone': normalizedPhone,
+      'location': normalizedLocation,
+      'experience': normalizedExperience,
+      'age': int.tryParse(age.trim()),
+      'categories': List<String>.unmodifiable(normalizedCategories),
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+
+    if (avatarUrl != null && avatarUrl.trim().isNotEmpty) {
+      final normalizedAvatarUrl = avatarUrl.trim();
+      userData['avatarUrl'] = normalizedAvatarUrl;
+      userData['avatarStoragePath'] = _storagePathForUrl(normalizedAvatarUrl);
+    }
+    if (cvFile != null) {
+      userData['cvFile'] = cvFile.trim();
+    }
+
+    await _users.doc(user.uid).set(userData, SetOptions(merge: true));
+
+    if (normalizedName.isNotEmpty) {
+      await user.updateDisplayName(normalizedName);
+    }
+    if (avatarUrl != null && avatarUrl.trim().isNotEmpty) {
+      await user.updatePhotoURL(avatarUrl.trim());
+    }
+  }
+
+  Future<void> updateCandidateCv({
+    required String uid,
+    required String cvFile,
+  }) async {
+    await _users.doc(uid).set(
+      {
+        'cvFile': cvFile.trim(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      },
+      SetOptions(merge: true),
+    );
   }
 
   Future<void> saveEmployerProfile({
@@ -210,7 +323,10 @@ class UserProfileService {
     final normalizedEmail = email.trim();
     final normalizedLocation = place.trim();
     final normalizedDomain = domain.trim();
-    final normalizedAvatarUrl = avatarUrl.trim();
+    final normalizedAvatarUrl = avatarUrl.trim().isEmpty
+        ? (user.photoURL ?? '').trim()
+        : avatarUrl.trim();
+    final avatarStoragePath = _storagePathForUrl(normalizedAvatarUrl);
     final displayName = normalizedCompanyName.isEmpty
         ? normalizedEmployerName
         : normalizedCompanyName;
@@ -244,7 +360,9 @@ class UserProfileService {
 
     if (normalizedAvatarUrl.isNotEmpty) {
       userData['avatarUrl'] = normalizedAvatarUrl;
+      userData['avatarStoragePath'] = avatarStoragePath;
       employerData['avatarUrl'] = normalizedAvatarUrl;
+      employerData['avatarStoragePath'] = avatarStoragePath;
     }
 
     if (!existingUserDoc.exists) {
@@ -261,6 +379,54 @@ class UserProfileService {
     if (displayName.isNotEmpty) {
       await user.updateDisplayName(displayName);
     }
+    if (normalizedAvatarUrl.isNotEmpty) {
+      await user.updatePhotoURL(normalizedAvatarUrl);
+    }
+  }
+
+  Future<void> updateAvatar({
+    required User user,
+    required AccountType accountType,
+    required String avatarUrl,
+  }) async {
+    final normalizedAvatarUrl = avatarUrl.trim();
+    final userDoc = _users.doc(user.uid);
+
+    if (accountType == AccountType.poster) {
+      final employerDoc = _employers.doc(user.uid);
+      final batch = FirebaseFirestore.instance.batch();
+      final avatarStoragePath = _storagePathForUrl(normalizedAvatarUrl);
+      batch.set(
+        userDoc,
+        {
+          'avatarUrl': normalizedAvatarUrl,
+          'avatarStoragePath': avatarStoragePath,
+          'updatedAt': FieldValue.serverTimestamp(),
+        },
+        SetOptions(merge: true),
+      );
+      batch.set(
+        employerDoc,
+        {
+          'avatarUrl': normalizedAvatarUrl,
+          'avatarStoragePath': avatarStoragePath,
+          'updatedAt': FieldValue.serverTimestamp(),
+        },
+        SetOptions(merge: true),
+      );
+      await batch.commit();
+    } else {
+      await userDoc.set(
+        {
+          'avatarUrl': normalizedAvatarUrl,
+          'avatarStoragePath': _storagePathForUrl(normalizedAvatarUrl),
+          'updatedAt': FieldValue.serverTimestamp(),
+        },
+        SetOptions(merge: true),
+      );
+    }
+
+    await user.updatePhotoURL(normalizedAvatarUrl);
   }
 
   bool _isSupportedImageUrl(String value) {

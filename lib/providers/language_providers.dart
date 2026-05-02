@@ -74,3 +74,11 @@ final appStringsProvider = Provider<AppStrings>((ref) {
     isArabic: ref.watch(appLanguageProvider) == AppLanguage.arabic,
   );
 });
+
+AppLanguage appLanguageOf(BuildContext context) {
+  return ProviderScope.containerOf(context).read(appLanguageProvider);
+}
+
+AppStrings appStringsOf(BuildContext context) {
+  return ProviderScope.containerOf(context).read(appStringsProvider);
+}

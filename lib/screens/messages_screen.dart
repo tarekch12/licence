@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:licence/models/firestore_conversation.dart';
 import 'package:licence/models/social_models.dart';
+import 'package:licence/providers/language_providers.dart';
 import 'package:licence/screens/chat_screen.dart';
 import 'package:licence/services/conversation_service.dart';
 import 'package:licence/theme/dz_theme.dart';
@@ -62,6 +63,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = appStringsOf(context);
     return Scaffold(
       backgroundColor: const Color(0xFFF4F7FC),
       body: Stack(
@@ -94,9 +96,9 @@ class _MessagesScreenState extends State<MessagesScreen> {
                         ),
                       ),
                       const SizedBox(width: 14),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'Messages',
+                          strings.messages,
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 26,
@@ -142,13 +144,13 @@ class _MessagesScreenState extends State<MessagesScreen> {
                             child: TextField(
                               controller: _searchController,
                               onChanged: (_) => setState(() {}),
-                              decoration: const InputDecoration(
-                                hintText: 'Search conversations...',
-                                hintStyle: TextStyle(
+                              decoration: InputDecoration(
+                                hintText: strings.searchConversations,
+                                hintStyle: const TextStyle(
                                   color: Color(0xFFB0B8C7),
                                   fontSize: 16,
                                 ),
-                                prefixIcon: Icon(
+                                prefixIcon: const Icon(
                                   Icons.search_rounded,
                                   color: Color(0xFF7B8293),
                                   size: 30,
@@ -185,10 +187,10 @@ class _MessagesScreenState extends State<MessagesScreen> {
                                   separatorBuilder: (_, __) =>
                                       const SizedBox(height: 28),
                                   itemBuilder: (context, index) {
-                                    final conversation = items[index];
-                                    return _ConversationRow(
-                                      conversation: conversation,
-                                      onTap: () => _openConversation(conversation),
+                                        final conversation = items[index];
+                                        return _ConversationRow(
+                                          conversation: conversation,
+                                          onTap: () => _openConversation(conversation),
                                     );
                                   },
                                 );
@@ -220,6 +222,7 @@ class _ConversationRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = appStringsOf(context);
     final hasUnread = conversation.unreadCount > 0;
     final messageStyle = TextStyle(
       color: const Color(0xFF1A1F2B),
@@ -260,7 +263,7 @@ class _ConversationRow extends StatelessWidget {
                     ),
                     if (conversation.timeLabel.isNotEmpty)
                       Text(
-                        conversation.timeLabel,
+                        strings.translateTimeLabel(conversation.timeLabel),
                         style: TextStyle(
                           color: hasUnread
                               ? DzColors.primary

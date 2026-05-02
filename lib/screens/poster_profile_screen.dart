@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:licence/models/app_flow.dart';
 import 'package:licence/models/social_models.dart';
+import 'package:licence/providers/language_providers.dart';
 import 'package:licence/routes/app_routes.dart';
 import 'package:licence/services/auth_service.dart';
 import 'package:licence/services/storage_service.dart';
 import 'package:licence/services/user_profile_service.dart';
+import 'package:licence/widgets/location_autocomplete_field.dart';
 
 class PosterProfileScreen extends StatefulWidget {
   const PosterProfileScreen({
@@ -42,13 +44,6 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
 
   bool get _isSignUp => widget.flowData.mode == AuthMode.signUp;
 
-  String get _headerTitle => _isSignUp ? 'Setup Profile' : 'Employer Profile';
-
-  String get _cardTitle =>
-      _isSignUp ? 'Add employer information' : 'Update employer information';
-
-  String get _buttonLabel => _isSignUp ? 'Continue' : 'Save changes';
-
   @override
   void initState() {
     super.initState();
@@ -57,7 +52,9 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
     _companyController = TextEditingController();
     _placeController = TextEditingController();
     _avatarUrlController = TextEditingController(
-      text: _isSignUp ? '' : MockSocialData.currentEmployer.avatarUrl,
+      text: widget.flowData.avatarUrl.isNotEmpty
+          ? widget.flowData.avatarUrl
+          : (_isSignUp ? '' : MockSocialData.currentEmployer.avatarUrl),
     );
   }
 
@@ -78,13 +75,14 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
   }
 
   Future<void> _pickAndUploadAvatar() async {
+    final strings = appStringsOf(context);
     if (_isUploadingAvatar) {
       return;
     }
 
     final user = AuthService.instance.currentUser;
     if (user == null) {
-      _showMessage('Your session has expired. Please sign in again.');
+      _showMessage(strings.sessionExpired);
       return;
     }
 
@@ -104,9 +102,9 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
         _avatarUrlController.text = uploadedUrls.first;
       });
     } on StorageUploadException catch (error) {
-      _showMessage(error.message);
+      _showMessage(strings.translateStorageMessage(error.message));
     } catch (_) {
-      _showMessage('Unable to upload the profile picture right now.');
+      _showMessage(strings.unableUploadProfilePictureNow);
     } finally {
       if (mounted) {
         setState(() => _isUploadingAvatar = false);
@@ -115,6 +113,7 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
   }
 
   Future<void> _saveProfile() async {
+    final strings = appStringsOf(context);
     if (_isSaving || _isUploadingAvatar) {
       return;
     }
@@ -129,13 +128,13 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
         avatarUrl: _avatarUrlController.text,
       );
     } on ProfileValidationException catch (error) {
-      _showMessage(error.message);
+      _showMessage(strings.translateProfileValidationMessage(error.message));
       return;
     }
 
     final user = AuthService.instance.currentUser;
     if (user == null) {
-      _showMessage('Your session has expired. Please sign in again.');
+      _showMessage(strings.sessionExpired);
       return;
     }
 
@@ -171,9 +170,9 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
         (route) => false,
       );
     } on ProfileValidationException catch (error) {
-      _showMessage(error.message);
+      _showMessage(strings.translateProfileValidationMessage(error.message));
     } catch (_) {
-      _showMessage('Unable to save employer information right now.');
+      _showMessage(strings.unableSaveEmployerInfoNow);
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);
@@ -184,6 +183,16 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final strings = appStringsOf(context);
+    final headerTitle = _isSignUp
+        ? strings.setupProfile
+        : strings.employerProfileTitle;
+    final cardTitle = _isSignUp
+        ? strings.addEmployerInformation
+        : strings.updateEmployerInformation;
+    final buttonLabel = _isSignUp
+        ? strings.continueLabel
+        : strings.saveChanges;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF2F6FC),
@@ -228,7 +237,7 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              _headerTitle,
+                              headerTitle,
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 22,
@@ -262,7 +271,7 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        _cardTitle,
+                        cardTitle,
                         style: const TextStyle(
                           color: Color(0xFF171C23),
                           fontSize: 20,
@@ -270,8 +279,8 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
-                        'Tell us a bit about your company to get started.',
+                      Text(
+                        strings.tellUsAboutCompany,
                         style: TextStyle(
                           color: Color(0xFF5B6475),
                           fontSize: 15,
@@ -287,30 +296,30 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
                       const SizedBox(height: 14),
                       _EmployerTextField(
                         controller: _employerNameController,
-                        label: 'Employer name',
-                        hint: 'Enter your full name',
+                        label: strings.employerName,
+                        hint: strings.enterYourFullName,
                         icon: Icons.person_rounded,
                       ),
                       const SizedBox(height: 14),
                       _EmployerTextField(
                         controller: _emailController,
-                        label: 'Contact email',
-                        hint: 'work@company.com',
+                        label: strings.contactEmail,
+                        hint: strings.authWorkEmailHint,
                         icon: Icons.mail_rounded,
                         keyboardType: TextInputType.emailAddress,
                       ),
                       const SizedBox(height: 14),
                       _EmployerTextField(
                         controller: _companyController,
-                        label: 'Company name',
-                        hint: 'Legal entity name',
+                        label: strings.companyName,
+                        hint: strings.legalEntityName,
                         icon: Icons.business_rounded,
                       ),
                       const SizedBox(height: 14),
                       _EmployerDropdownField(
-                        label: 'Domain',
+                        label: strings.domain,
                         icon: Icons.category_rounded,
-                        hint: 'Select industry',
+                        hint: strings.selectIndustry,
                         value: _selectedDomain,
                         items: _domains,
                         onChanged: (value) {
@@ -320,10 +329,10 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
                         },
                       ),
                       const SizedBox(height: 14),
-                      _EmployerTextField(
+                      LocationAutocompleteField(
                         controller: _placeController,
-                        label: 'Place',
-                        hint: 'City, Country',
+                        label: strings.place,
+                        hint: strings.cityCountry,
                         icon: Icons.location_on_rounded,
                       ),
                       const SizedBox(height: 22),
@@ -365,7 +374,7 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
                                       MainAxisAlignment.center,
                                   children: [
                                     Text(
-                                      _buttonLabel,
+                                      buttonLabel,
                                       style: const TextStyle(
                                         color: Colors.white,
                                         fontSize: 18,
@@ -383,9 +392,9 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      const Center(
+                      Center(
                         child: Text(
-                          'You can update these details later.',
+                          strings.updateLater,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Color(0xFF7A8395),
@@ -419,11 +428,12 @@ class _EmployerAvatarField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = appStringsOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Profile picture',
+        Text(
+          strings.profilePicture,
           style: TextStyle(
             color: Color(0xFF212734),
             fontSize: 15,
@@ -496,14 +506,14 @@ class _EmployerAvatarField extends StatelessWidget {
                           )
                         : const Icon(Icons.upload_rounded),
                     label: Text(
-                      isUploading ? 'Uploading...' : 'Choose image',
+                      isUploading ? strings.uploading : strings.chooseImage,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     controller.text.trim().isEmpty
-                        ? 'Open your files and upload a profile photo.'
-                        : 'Image uploaded to Firebase Storage.',
+                        ? strings.openFilesUploadProfilePhoto
+                        : strings.imageUploadedToStorage,
                     style: const TextStyle(
                       color: Color(0xFF7A8395),
                       fontSize: 13,
@@ -527,6 +537,8 @@ class _EmployerTextField extends StatelessWidget {
     required this.hint,
     required this.icon,
     this.keyboardType,
+    this.suffixIcon,
+    this.onSuffixTap,
   });
 
   final TextEditingController controller;
@@ -534,6 +546,8 @@ class _EmployerTextField extends StatelessWidget {
   final String hint;
   final IconData icon;
   final TextInputType? keyboardType;
+  final IconData? suffixIcon;
+  final VoidCallback? onSuffixTap;
 
   @override
   Widget build(BuildContext context) {
@@ -559,6 +573,16 @@ class _EmployerTextField extends StatelessWidget {
               color: const Color(0xFF7C8395),
               size: 22,
             ),
+            suffixIcon: suffixIcon == null
+                ? null
+                : IconButton(
+                    onPressed: onSuffixTap,
+                    icon: Icon(
+                      suffixIcon,
+                      color: const Color(0xFF175BEA),
+                      size: 22,
+                    ),
+                  ),
             filled: true,
             fillColor: const Color(0xFFF3F6FB),
             contentPadding: const EdgeInsets.symmetric(
@@ -618,6 +642,7 @@ class _EmployerDropdownField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = appStringsOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -682,7 +707,7 @@ class _EmployerDropdownField extends StatelessWidget {
               .map(
                 (item) => DropdownMenuItem<String>(
                   value: item,
-                  child: Text(item),
+                  child: Text(strings.translateDomain(item)),
                 ),
               )
               .toList(),

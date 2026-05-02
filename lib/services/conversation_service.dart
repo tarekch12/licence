@@ -276,7 +276,7 @@ class ConversationService {
     final experience = _firstNonEmpty(
       experiences[peerId],
       peerMap['experience'] as String?,
-      profile?.domain,
+      profile?.experience,
       role == AccountType.poster ? 'Employer account' : 'Professional',
     );
     final age = _intFromAny(ageMap[peerId], peerMap['age'], profile?.age) ?? 0;

@@ -17,6 +17,11 @@ class AppUser {
     required this.completedJobs,
     this.categories = const [],
     this.cvFile,
+    this.email = '',
+    this.phone = '',
+    this.companyName = '',
+    this.contactName = '',
+    this.domain = '',
   });
 
   final String id;
@@ -32,6 +37,11 @@ class AppUser {
   final int completedJobs;
   final List<String> categories;
   final String? cvFile;
+  final String email;
+  final String phone;
+  final String companyName;
+  final String contactName;
+  final String domain;
 
   AppUser copyWith({
     String? id,
@@ -46,6 +56,11 @@ class AppUser {
     int? completedJobs,
     List<String>? categories,
     String? cvFile,
+    String? email,
+    String? phone,
+    String? companyName,
+    String? contactName,
+    String? domain,
   }) {
     return AppUser(
       id: id ?? this.id,
@@ -61,6 +76,11 @@ class AppUser {
       completedJobs: completedJobs ?? this.completedJobs,
       categories: categories ?? this.categories,
       cvFile: cvFile ?? this.cvFile,
+      email: email ?? this.email,
+      phone: phone ?? this.phone,
+      companyName: companyName ?? this.companyName,
+      contactName: contactName ?? this.contactName,
+      domain: domain ?? this.domain,
     );
   }
 }
@@ -246,6 +266,10 @@ class MockSocialData {
     ratingCount: 34,
     completedJobs: 112,
     categories: const ['Commerce'],
+    email: 'work@dzservice.dz',
+    companyName: 'DZ Service Studio',
+    contactName: 'DZ Service Studio',
+    domain: 'Commerce',
   );
 
   static AppUser currentWorker = AppUser(
@@ -261,6 +285,8 @@ class MockSocialData {
     ratingCount: 48,
     completedJobs: 86,
     categories: const ['Maintenance', 'Livraison', 'Transport'],
+    email: 'yasmine@example.com',
+    phone: '+213 555 00 00 00',
   );
 
   static final List<AppUser> employers = [
@@ -278,6 +304,9 @@ class MockSocialData {
       ratingCount: 19,
       completedJobs: 57,
       categories: ['Construction'],
+      companyName: 'Atlas Build',
+      contactName: 'Atlas Build',
+      domain: 'Construction',
     ),
     const AppUser(
       id: 'emp-2',
@@ -292,6 +321,9 @@ class MockSocialData {
       ratingCount: 22,
       completedJobs: 64,
       categories: ['Restauration', 'Service client'],
+      companyName: 'Sahara Events',
+      contactName: 'Sahara Events',
+      domain: 'Hospitality',
     ),
   ];
 
@@ -310,6 +342,8 @@ class MockSocialData {
       ratingCount: 27,
       completedJobs: 71,
       categories: ['Artisanat', 'Maintenance', 'Construction'],
+      email: 'sofiane@example.com',
+      phone: '+213 666 00 00 00',
     ),
     const AppUser(
       id: 'worker-2',
@@ -324,22 +358,33 @@ class MockSocialData {
       ratingCount: 14,
       completedJobs: 39,
       categories: ['Nettoyage', 'Service client'],
+      email: 'nour@example.com',
+      phone: '+213 777 00 00 00',
     ),
   ];
 
   static void saveWorkerOnboardingProfile({
     required List<String> categories,
     String? cvFile,
+    String? avatarUrl,
     String? name,
     String? location,
     int? age,
+    String? phone,
+    String? email,
   }) {
     currentWorker = currentWorker.copyWith(
       name: name,
+      avatarUrl: avatarUrl == null || avatarUrl.trim().isEmpty
+          ? currentWorker.avatarUrl
+          : avatarUrl.trim(),
       location: location,
       age: age,
       categories: List<String>.unmodifiable(categories),
+      skills: List<String>.unmodifiable(categories),
       cvFile: cvFile,
+      phone: phone,
+      email: email,
     );
     workers[0] = currentWorker;
   }
@@ -349,40 +394,84 @@ class MockSocialData {
     required String location,
     required String domain,
     String? avatarUrl,
+    String? email,
+    String? contactName,
+    String? companyName,
   }) {
     currentEmployer = currentEmployer.copyWith(
       name: name.trim().isEmpty ? currentEmployer.name : name.trim(),
       avatarUrl: avatarUrl == null || avatarUrl.trim().isEmpty
           ? currentEmployer.avatarUrl
           : avatarUrl.trim(),
-      location: location.trim().isEmpty ? currentEmployer.location : location.trim(),
-      skills: domain.trim().isEmpty ? currentEmployer.skills : <String>[domain.trim()],
+      location:
+          location.trim().isEmpty ? currentEmployer.location : location.trim(),
+      skills:
+          domain.trim().isEmpty ? currentEmployer.skills : <String>[domain.trim()],
+      email: email ?? currentEmployer.email,
+      companyName: companyName ?? currentEmployer.companyName,
+      contactName: contactName ?? currentEmployer.contactName,
+      domain: domain.trim().isEmpty ? currentEmployer.domain : domain.trim(),
     );
     employers[0] = currentEmployer;
   }
 
-  static void syncFromFirebaseProfile(FirebaseUserProfile profile) {
+  static void syncFromFirebaseProfile(
+    FirebaseUserProfile profile, {
+    String fallbackAvatarUrl = '',
+  }) {
     if (profile.accountType == AccountType.poster) {
       currentEmployer = currentEmployer.copyWith(
         id: profile.uid,
-        name: profile.displayName.isEmpty ? currentEmployer.name : profile.displayName,
-        avatarUrl: profile.avatarUrl.isEmpty ? currentEmployer.avatarUrl : profile.avatarUrl,
-        location: profile.location.isEmpty ? currentEmployer.location : profile.location,
+        name: profile.displayName.isEmpty
+            ? currentEmployer.name
+            : profile.displayName,
+        avatarUrl: profile.avatarUrl.isEmpty
+            ? (fallbackAvatarUrl.trim().isEmpty
+                ? currentEmployer.avatarUrl
+                : fallbackAvatarUrl.trim())
+            : profile.avatarUrl,
+        location: profile.location.isEmpty
+            ? currentEmployer.location
+            : profile.location,
         skills: profile.domain.isEmpty
             ? currentEmployer.skills
             : <String>[profile.domain],
+        email: profile.email.isEmpty ? currentEmployer.email : profile.email,
+        companyName: profile.companyName.isEmpty
+            ? currentEmployer.companyName
+            : profile.companyName,
+        contactName: profile.contactName.isEmpty
+            ? currentEmployer.contactName
+            : profile.contactName,
+        domain: profile.domain.isEmpty ? currentEmployer.domain : profile.domain,
       );
       employers[0] = currentEmployer;
       return;
     }
 
-    currentWorker = currentWorker.copyWith(
+      currentWorker = currentWorker.copyWith(
       id: profile.uid,
-      name: profile.displayName.isEmpty ? currentWorker.name : profile.displayName,
-      location: profile.location.isEmpty ? currentWorker.location : profile.location,
+      name: profile.displayName.isEmpty
+          ? currentWorker.name
+          : profile.displayName,
+      avatarUrl: profile.avatarUrl.isEmpty
+          ? (fallbackAvatarUrl.trim().isEmpty
+              ? currentWorker.avatarUrl
+              : fallbackAvatarUrl.trim())
+          : profile.avatarUrl,
+      location:
+          profile.location.isEmpty ? currentWorker.location : profile.location,
       age: profile.age,
+      phone: profile.phone.isEmpty ? currentWorker.phone : profile.phone,
+      email: profile.email.isEmpty ? currentWorker.email : profile.email,
+      experience: profile.experience.isEmpty
+          ? currentWorker.experience
+          : profile.experience,
       categories: profile.categories.isEmpty
           ? currentWorker.categories
+          : List<String>.unmodifiable(profile.categories),
+      skills: profile.categories.isEmpty
+          ? currentWorker.skills
           : List<String>.unmodifiable(profile.categories),
       cvFile: profile.cvFile.isEmpty ? currentWorker.cvFile : profile.cvFile,
     );

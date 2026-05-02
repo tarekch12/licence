@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:licence/models/social_models.dart';
+import 'package:licence/providers/language_providers.dart';
 import 'package:licence/theme/dz_theme.dart';
 
 class NotificationsScreen extends StatelessWidget {
@@ -12,16 +13,17 @@ class NotificationsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = appStringsOf(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Notifications')),
+      appBar: AppBar(title: Text(strings.notificationsTitle)),
       body: Stack(
         children: [
           const DzBackground(),
           notifications.isEmpty
-              ? const Center(
+              ? Center(
                   child: Text(
-                    'No notifications yet.',
-                    style: TextStyle(
+                    strings.noNotificationsYet,
+                    style: const TextStyle(
                       color: DzColors.muted,
                       fontSize: 14,
                     ),
@@ -60,7 +62,7 @@ class NotificationsScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  item.title,
+                                  strings.translateNotificationTitle(item.title),
                                   style: const TextStyle(
                                     color: DzColors.text,
                                     fontWeight: FontWeight.w700,
@@ -68,7 +70,9 @@ class NotificationsScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  item.subtitle,
+                                  strings.translateNotificationSubtitle(
+                                    item.subtitle,
+                                  ),
                                   style: const TextStyle(
                                     color: DzColors.muted,
                                     fontSize: 13,
@@ -80,7 +84,7 @@ class NotificationsScreen extends StatelessWidget {
                           ),
                           const SizedBox(width: 12),
                           Text(
-                            item.timeLabel,
+                            strings.translateTimeLabel(item.timeLabel),
                             style: const TextStyle(
                               color: DzColors.muted,
                               fontSize: 12,
