@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:licence/models/app_flow.dart';
 import 'package:licence/models/firebase_user_profile.dart';
+import 'package:licence/services/places_service.dart';
 
 class ProfileValidationException implements Exception {
   const ProfileValidationException(this.message);
@@ -23,6 +24,22 @@ class UserProfileService {
       FirebaseFirestore.instance.collection('users');
   CollectionReference<Map<String, dynamic>> get _employers =>
       FirebaseFirestore.instance.collection('employers');
+
+  Future<String> _normalizeRequiredLocation(String value) async {
+    final normalizedValue = value.trim();
+    if (normalizedValue.isEmpty) {
+      return '';
+    }
+
+    if (!PlacesService.instance.looksLikeCoordinates(normalizedValue)) {
+      return normalizedValue;
+    }
+
+    return PlacesService.instance.normalizeLocationForStorage(
+      value: normalizedValue,
+      languageCode: 'en',
+    );
+  }
 
   String _storagePathForUrl(String value) {
     final normalizedValue = value.trim();
@@ -112,6 +129,11 @@ class UserProfileService {
         'Enter a valid email address.',
       );
     }
+    if (PlacesService.instance.looksLikeCoordinates(normalizedLocation)) {
+      throw const ProfileValidationException(
+        'Enter your location.',
+      );
+    }
     if (normalizedLocation.length < 2) {
       throw const ProfileValidationException(
         'Enter your location.',
@@ -165,6 +187,11 @@ class UserProfileService {
         'Select a domain.',
       );
     }
+    if (PlacesService.instance.looksLikeCoordinates(normalizedPlace)) {
+      throw const ProfileValidationException(
+        'Enter the company location.',
+      );
+    }
     if (normalizedPlace.length < 2) {
       throw const ProfileValidationException(
         'Enter the company location.',
@@ -182,10 +209,20 @@ class UserProfileService {
     required OnboardingFlowData flowData,
     String? cvFile,
   }) async {
-    validateCandidateDraft(flowData);
+    final normalizedLocation = await _normalizeRequiredLocation(
+      flowData.location,
+    );
+    _validateCandidateFields(
+      name: flowData.name,
+      ageValue: flowData.age,
+      phone: flowData.phone,
+      email: flowData.email,
+      location: normalizedLocation,
+      categories: flowData.selectedCategories,
+    );
 
     final displayName = flowData.name.trim();
-    final location = flowData.location.trim();
+    final location = normalizedLocation;
     final phone = flowData.phone.trim();
     final avatarUrl = flowData.avatarUrl.trim().isEmpty
         ? (user.photoURL ?? '').trim()
@@ -237,19 +274,19 @@ class UserProfileService {
     String? avatarUrl,
     String? cvFile,
   }) async {
+    final normalizedLocation = await _normalizeRequiredLocation(location);
     _validateCandidateFields(
       name: name,
       ageValue: age,
       phone: phone,
       email: email,
-      location: location,
+      location: normalizedLocation,
       categories: categories,
     );
 
     final normalizedName = name.trim();
     final normalizedPhone = phone.trim();
     final normalizedEmail = email.trim();
-    final normalizedLocation = location.trim();
     final normalizedExperience = experience.trim();
     final normalizedCategories = categories
         .map((category) => category.trim())
@@ -309,11 +346,12 @@ class UserProfileService {
     required String domain,
     String avatarUrl = '',
   }) async {
+    final normalizedLocation = await _normalizeRequiredLocation(place);
     validateEmployerDraft(
       employerName: employerName,
       companyName: companyName,
       email: email,
-      place: place,
+      place: normalizedLocation,
       domain: domain,
       avatarUrl: avatarUrl,
     );
@@ -321,7 +359,6 @@ class UserProfileService {
     final normalizedEmployerName = employerName.trim();
     final normalizedCompanyName = companyName.trim();
     final normalizedEmail = email.trim();
-    final normalizedLocation = place.trim();
     final normalizedDomain = domain.trim();
     final normalizedAvatarUrl = avatarUrl.trim().isEmpty
         ? (user.photoURL ?? '').trim()

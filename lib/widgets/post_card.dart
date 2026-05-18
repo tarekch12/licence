@@ -167,14 +167,15 @@ class PostCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           MapLocationLink(
                             location: post.location,
+                            mainAxisSize: MainAxisSize.max,
+                            maxWidth: double.infinity,
                           ),
+                          const SizedBox(height: 4),
                           _MetaText(
                             icon: Icons.schedule_rounded,
                             text: strings.translateTimeLabel(post.postedAtLabel),
@@ -506,6 +507,7 @@ class _InfoCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
@@ -529,6 +531,8 @@ class _InfoCell extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
+                  maxLines: isArabic ? 2 : 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Color(0xFF7A8395),
                     fontSize: 12,
@@ -543,6 +547,9 @@ class _InfoCell extends StatelessWidget {
             MapLocationLink(
               location: locationValue!,
               icon: null,
+              mainAxisSize: MainAxisSize.max,
+              maxWidth: double.infinity,
+              maxLines: isArabic ? 3 : 2,
               textStyle: const TextStyle(
                 color: Color(0xFF171C23),
                 fontSize: 15,
@@ -552,7 +559,7 @@ class _InfoCell extends StatelessWidget {
           else
             Text(
               value,
-              maxLines: 1,
+              maxLines: isArabic ? 2 : 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 color: Color(0xFF171C23),

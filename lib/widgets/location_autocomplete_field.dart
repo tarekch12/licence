@@ -30,11 +30,20 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
   Timer? _debounce;
   List<PlaceSuggestion> _suggestions = const <PlaceSuggestion>[];
   bool _isLoading = false;
+  bool _isResolvingStoredLocation = false;
+
+  String get _unresolvedPlaceMessage {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    return isArabic
+        ? 'تعذر تحديد اسم المكان هنا. جرب نقطة أخرى على الخريطة.'
+        : 'Unable to detect a place name here. Try another spot on the map.';
+  }
 
   @override
   void initState() {
     super.initState();
     widget.controller.addListener(_handleTextChange);
+    _resolveStoredLocation();
   }
 
   @override
@@ -43,6 +52,7 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.removeListener(_handleTextChange);
       widget.controller.addListener(_handleTextChange);
+      _resolveStoredLocation();
     }
   }
 
@@ -56,6 +66,32 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
   void _handleTextChange() {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 350), _loadSuggestions);
+  }
+
+  Future<void> _resolveStoredLocation() async {
+    final currentValue = widget.controller.text.trim();
+    if (!PlacesService.instance.looksLikeCoordinates(currentValue) ||
+        _isResolvingStoredLocation) {
+      return;
+    }
+
+    _isResolvingStoredLocation = true;
+    final resolved = await PlacesService.instance.resolveDisplayLocation(
+      value: currentValue,
+      languageCode: Localizations.localeOf(context).languageCode,
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    if (resolved.isNotEmpty && resolved != currentValue) {
+      widget.controller.value = TextEditingValue(
+        text: resolved,
+        selection: TextSelection.collapsed(offset: resolved.length),
+      );
+    }
+    _isResolvingStoredLocation = false;
   }
 
   Future<void> _loadSuggestions() async {
@@ -111,10 +147,25 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
     if (!mounted || result == null || result.trim().isEmpty) {
       return;
     }
-
+    final normalizedResult = result.trim();
+    if (PlacesService.instance.looksLikeCoordinates(normalizedResult)) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(_unresolvedPlaceMessage),
+          ),
+        );
+      return;
+    }
+    final resolvedResult = await PlacesService.instance.resolveDisplayLocation(
+      value: normalizedResult,
+      languageCode: Localizations.localeOf(context).languageCode,
+    );
+    final displayValue = resolvedResult.isEmpty ? normalizedResult : resolvedResult;
     widget.controller.value = TextEditingValue(
-      text: result.trim(),
-      selection: TextSelection.collapsed(offset: result.trim().length),
+      text: displayValue,
+      selection: TextSelection.collapsed(offset: displayValue.length),
     );
     setState(() => _suggestions = const <PlaceSuggestion>[]);
   }

@@ -21,6 +21,7 @@ import 'package:licence/widgets/app_text_field.dart';
 import 'package:licence/widgets/bottom_navbar.dart';
 import 'package:licence/widgets/chat_item.dart';
 import 'package:licence/widgets/location_autocomplete_field.dart';
+import 'package:licence/widgets/map_location_link.dart';
 import 'package:licence/widgets/notification_icon.dart';
 import 'package:licence/widgets/profile_header.dart';
 import 'package:licence/widgets/rating_stars.dart';
@@ -1677,7 +1678,10 @@ class _MiniPostCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Text(post.location, style: const TextStyle(color: DzColors.muted)),
+          MapLocationLink(
+            location: post.location,
+            textStyle: const TextStyle(color: DzColors.muted),
+          ),
         ],
       ),
     );

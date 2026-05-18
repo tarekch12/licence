@@ -230,6 +230,14 @@ class AppStrings {
     'Locating place...',
     'جارٍ تحديد المكان...',
   );
+  String get useSelectedPin => _text(
+    'Use selected pin',
+    'استخدام الموقع المحدد',
+  );
+  String get selectedPinReady => _text(
+    'Pin selected. You can use it now.',
+    'تم تحديد الموقع. يمكنك استخدامه الآن.',
+  );
   String get cityCountry => _text('City, Country', 'المدينة، البلد');
   String get age => _text('Age', 'العمر');
   String get experience => _text('Experience', 'الخبرة');

@@ -49,10 +49,8 @@ class ProfileHeader extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           strings.yearsOld(user.age),
@@ -61,8 +59,11 @@ class ProfileHeader extends StatelessWidget {
                             fontSize: 13,
                           ),
                         ),
+                        const SizedBox(height: 4),
                         MapLocationLink(
                           location: user.location,
+                          mainAxisSize: MainAxisSize.max,
+                          maxWidth: double.infinity,
                           textStyle: const TextStyle(
                             color: DzColors.muted,
                             fontSize: 13,

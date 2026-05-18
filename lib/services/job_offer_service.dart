@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:licence/models/firestore_job_offer.dart';
 import 'package:licence/models/social_models.dart';
+import 'package:licence/services/places_service.dart';
 
 class JobOfferValidationException implements Exception {
   const JobOfferValidationException(this.message);
@@ -59,6 +60,9 @@ class JobOfferService {
     if (normalizedSkills.isEmpty) {
       throw const JobOfferValidationException('Add at least one required skill.');
     }
+    if (PlacesService.instance.looksLikeCoordinates(normalizedLocation)) {
+      throw const JobOfferValidationException('Enter the job location.');
+    }
     if (normalizedLocation.length < 2) {
       throw const JobOfferValidationException('Enter the job location.');
     }
@@ -85,12 +89,18 @@ class JobOfferService {
     required String salary,
     required String images,
   }) async {
+    final normalizedLocation = await PlacesService.instance
+        .normalizeLocationForStorage(
+      value: location,
+      languageCode: 'en',
+    );
+
     validateDraft(
       title: title,
       description: description,
       category: category,
       skills: skills,
-      location: location,
+      location: normalizedLocation,
       salary: salary,
       images: images,
     );
@@ -119,7 +129,7 @@ class JobOfferService {
       description: description.trim(),
       category: category.trim(),
       skills: skillList,
-      location: location.trim(),
+      location: normalizedLocation,
       createdAtMs: createdAtMs,
       salary: salary.trim().isEmpty ? null : salary.trim(),
       imageUrls: imageUrls,

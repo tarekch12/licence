@@ -124,26 +124,34 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
     final query = _queryController.text.trim().toLowerCase();
     final sourcePosts = widget.currentUserRole == AccountType.poster
         ? widget.posts
-            .where((post) => post.employer.id == widget.currentUserId)
-            .toList(growable: false)
+              .where((post) => post.employer.id == widget.currentUserId)
+              .toList(growable: false)
         : widget.posts;
 
-    final posts = sourcePosts.where((post) {
-      final matchesQuery = query.isEmpty ||
-          '${post.title} ${post.description} ${post.location} ${post.skills.join(' ')} ${post.employer.name}'
-              .toLowerCase()
-              .contains(query);
-      final matchesCategory = _selectedCategory == 'All' ||
-          post.skills.any(
-            (skill) => skill.toLowerCase() == _selectedCategory.toLowerCase(),
-          );
-      final matchesLocation = _selectedLocation == 'All' ||
-          post.location.toLowerCase() == _selectedLocation.toLowerCase();
-      return matchesQuery && matchesCategory && matchesLocation;
-    }).toList(growable: false);
+    final posts = sourcePosts
+        .where((post) {
+          final matchesQuery =
+              query.isEmpty ||
+              '${post.title} ${post.description} ${post.location} ${post.skills.join(' ')} ${post.employer.name}'
+                  .toLowerCase()
+                  .contains(query);
+          final matchesCategory =
+              _selectedCategory == 'All' ||
+              post.skills.any(
+                (skill) =>
+                    skill.toLowerCase() == _selectedCategory.toLowerCase(),
+              );
+          final matchesLocation =
+              _selectedLocation == 'All' ||
+              post.location.toLowerCase() == _selectedLocation.toLowerCase();
+          return matchesQuery && matchesCategory && matchesLocation;
+        })
+        .toList(growable: false);
 
     if (_sortMode == 'Budget') {
-      posts.sort((a, b) => _salaryValue(b.salary).compareTo(_salaryValue(a.salary)));
+      posts.sort(
+        (a, b) => _salaryValue(b.salary).compareTo(_salaryValue(a.salary)),
+      );
     }
 
     return posts;
@@ -155,7 +163,9 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
     final titles = <String, String>{};
 
     for (final application in widget.applications) {
-      groups.putIfAbsent(application.offerId, () => <JobApplication>[]).add(application);
+      groups
+          .putIfAbsent(application.offerId, () => <JobApplication>[])
+          .add(application);
       titles[application.offerId] = application.offerTitle;
     }
 
@@ -173,8 +183,12 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
           }
           final haystack = [
             group.offerTitle,
-            ...group.applications.map((application) => application.applicant.name),
-            ...group.applications.map((application) => application.applicant.location),
+            ...group.applications.map(
+              (application) => application.applicant.name,
+            ),
+            ...group.applications.map(
+              (application) => application.applicant.location,
+            ),
           ].join(' ').toLowerCase();
           return haystack.contains(query);
         })
@@ -502,7 +516,8 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                             child: _EmployerTabButton(
                               label: strings.activePosts,
                               selected: _employerTabIndex == 0,
-                              onTap: () => setState(() => _employerTabIndex = 0),
+                              onTap: () =>
+                                  setState(() => _employerTabIndex = 0),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -510,7 +525,8 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                             child: _EmployerTabButton(
                               label: strings.demandsTab,
                               selected: _employerTabIndex == 1,
-                              onTap: () => setState(() => _employerTabIndex = 1),
+                              onTap: () =>
+                                  setState(() => _employerTabIndex = 1),
                             ),
                           ),
                         ],
@@ -523,7 +539,8 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: _builtInCategories.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 10),
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(width: 10),
                       itemBuilder: (context, index) {
                         final category = _builtInCategories[index];
                         return _CategoryChip(
@@ -601,10 +618,7 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
 }
 
 class _HomeSectionHeader extends StatelessWidget {
-  const _HomeSectionHeader({
-    required this.sortMode,
-    this.title,
-  });
+  const _HomeSectionHeader({required this.sortMode, this.title});
 
   final String sortMode;
   final String? title;
@@ -714,11 +728,9 @@ class _ApplicationGroupCard extends StatelessWidget {
     }
     final rawPath = normalizedValue.split('?').first;
     final lastSegment = rawPath.split('/').last;
-    return _safeDecodeUriComponent(lastSegment)
-        .replaceAll('%2F', '/')
-        .replaceAll('%2f', '/')
-        .split('/')
-        .last;
+    return _safeDecodeUriComponent(
+      lastSegment,
+    ).replaceAll('%2F', '/').replaceAll('%2f', '/').split('/').last;
   }
 
   String _safeDecodeUriComponent(String value) {
@@ -732,6 +744,7 @@ class _ApplicationGroupCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = appStringsOf(context);
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -770,6 +783,11 @@ class _ApplicationGroupCard extends StatelessWidget {
           const SizedBox(height: 14),
           ...group.applications.map((application) {
             final applicant = application.applicant;
+            final applicantAvatarUrl = applicant.avatarUrl.trim();
+            final hasApplicantAvatar =
+                applicantAvatarUrl.isNotEmpty &&
+                Uri.tryParse(applicantAvatarUrl)?.hasAbsolutePath == true;
+
             return Container(
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.all(14),
@@ -784,7 +802,18 @@ class _ApplicationGroupCard extends StatelessWidget {
                     children: [
                       CircleAvatar(
                         radius: 22,
-                        backgroundImage: NetworkImage(applicant.avatarUrl),
+                        backgroundColor: const Color(0xFFEAF2FF),
+                        foregroundImage: hasApplicantAvatar
+                            ? NetworkImage(applicantAvatarUrl)
+                            : null,
+                        onForegroundImageError: (exception, stackTrace) {},
+                        child: !hasApplicantAvatar
+                            ? const Icon(
+                                Icons.person_rounded,
+                                size: 22,
+                                color: DzColors.primary,
+                              )
+                            : null,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -793,6 +822,8 @@ class _ApplicationGroupCard extends StatelessWidget {
                           children: [
                             Text(
                               applicant.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
@@ -802,6 +833,9 @@ class _ApplicationGroupCard extends StatelessWidget {
                             const SizedBox(height: 4),
                             MapLocationLink(
                               location: applicant.location,
+                              mainAxisSize: MainAxisSize.max,
+                              maxWidth: double.infinity,
+                              maxLines: isArabic ? 3 : 2,
                               textStyle: const TextStyle(
                                 color: Color(0xFF7A8395),
                                 fontSize: 13,
@@ -830,30 +864,68 @@ class _ApplicationGroupCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: onApplicantTap == null
-                              ? null
-                              : () => onApplicantTap!(applicant),
-                          child: Text(strings.viewProfile),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: FilledButton(
-                          onPressed: onApplicantMessageTap == null
-                              ? null
-                              : () => onApplicantMessageTap!(applicant),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: DzColors.primary,
+                  if (isArabic)
+                    Column(
+                      children: [
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton(
+                            onPressed: onApplicantTap == null
+                                ? null
+                                : () => onApplicantTap!(applicant),
+                            child: Text(
+                              strings.viewProfile,
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                          child: Text(strings.sendMessage),
                         ),
-                      ),
-                    ],
-                  ),
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton(
+                            onPressed: onApplicantMessageTap == null
+                                ? null
+                                : () => onApplicantMessageTap!(applicant),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: DzColors.primary,
+                            ),
+                            child: Text(
+                              strings.sendMessage,
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  else
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: onApplicantTap == null
+                                ? null
+                                : () => onApplicantTap!(applicant),
+                            child: Text(strings.viewProfile),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: onApplicantMessageTap == null
+                                ? null
+                                : () => onApplicantMessageTap!(applicant),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: DzColors.primary,
+                            ),
+                            child: Text(strings.sendMessage),
+                          ),
+                        ),
+                      ],
+                    ),
                 ],
               ),
             );
@@ -865,16 +937,14 @@ class _ApplicationGroupCard extends StatelessWidget {
 }
 
 class _MiniInfoChip extends StatelessWidget {
-  const _MiniInfoChip({
-    required this.icon,
-    required this.label,
-  });
+  const _MiniInfoChip({required this.icon, required this.label});
 
   final IconData icon;
   final String label;
 
   @override
   Widget build(BuildContext context) {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
@@ -888,11 +958,12 @@ class _MiniInfoChip extends StatelessWidget {
           Icon(icon, size: 16, color: DzColors.primary),
           const SizedBox(width: 6),
           ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 180),
+            constraints: BoxConstraints(maxWidth: isArabic ? 120 : 180),
             child: Text(
               label,
-              maxLines: 1,
+              maxLines: isArabic ? 2 : 1,
               overflow: TextOverflow.ellipsis,
+              textAlign: isArabic ? TextAlign.right : TextAlign.start,
               style: const TextStyle(
                 color: Color(0xFF3D4657),
                 fontSize: 12,
@@ -1010,7 +1081,7 @@ class _HomeFilterDropdown extends StatelessWidget {
         ],
       ),
       child: DropdownButtonFormField<String>(
-        value: options.contains(value) ? value : options.first,
+        initialValue: options.contains(value) ? value : options.first,
         decoration: InputDecoration(
           labelText: label,
           border: InputBorder.none,

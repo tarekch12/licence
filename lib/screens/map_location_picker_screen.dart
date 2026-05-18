@@ -23,6 +23,14 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
   String _selectedAddress = '';
   bool _isResolving = false;
   bool _didMoveToInitialQuery = false;
+  bool _hasSelectedPoint = false;
+
+  String get _unresolvedPlaceMessage {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    return isArabic
+        ? 'تعذر تحديد اسم المكان هنا. جرب نقطة أخرى على الخريطة.'
+        : 'Unable to detect a place name here. Try another spot on the map.';
+  }
 
   @override
   void didChangeDependencies() {
@@ -49,6 +57,7 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
     setState(() {
       _selectedLatLng = target;
       _selectedAddress = query;
+      _hasSelectedPoint = true;
     });
     await _mapController?.animateCamera(
       CameraUpdate.newLatLngZoom(target, 14),
@@ -58,6 +67,7 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
   Future<void> _selectPoint(LatLng point) async {
     setState(() {
       _selectedLatLng = point;
+      _hasSelectedPoint = true;
       _isResolving = true;
     });
 
@@ -73,7 +83,7 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
     }
 
     setState(() {
-      _selectedAddress = address ?? '${point.latitude}, ${point.longitude}';
+      _selectedAddress = address ?? '';
       _isResolving = false;
     });
   }
@@ -148,7 +158,9 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
                     _isResolving
                         ? strings.locatingPlace
                         : (_selectedAddress.isEmpty
-                            ? strings.noPlaceSelectedYet
+                            ? (_hasSelectedPoint
+                                ? _unresolvedPlaceMessage
+                                : strings.noPlaceSelectedYet)
                             : _selectedAddress),
                     style: const TextStyle(
                       color: Color(0xFF475467),
@@ -173,7 +185,9 @@ class _MapLocationPickerScreenState extends State<MapLocationPickerScreen> {
                   borderRadius: BorderRadius.circular(18),
                 ),
               ),
-              child: Text(strings.useSelectedPlace),
+              child: Text(
+                strings.useSelectedPlace,
+              ),
             ),
           ),
         ],
