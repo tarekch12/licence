@@ -5,7 +5,6 @@ import 'package:licence/models/social_models.dart';
 import 'package:licence/providers/language_providers.dart';
 import 'package:licence/theme/dz_theme.dart';
 import 'package:licence/widgets/map_location_link.dart';
-import 'package:licence/widgets/notification_icon.dart';
 import 'package:licence/widgets/post_card.dart';
 
 class HomeFeedScreen extends StatefulWidget {
@@ -431,10 +430,10 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                           ],
                         ),
                       ),
-                      NotificationIcon(
-                        unreadCount: widget.unreadCount,
-                        onTap: widget.onNotificationTap,
-                      ),
+                      // NotificationIcon(
+                      //   unreadCount: widget.unreadCount,
+                      //   onTap: widget.onNotificationTap,
+                      // ),
                     ],
                   ),
                   const SizedBox(height: 18),

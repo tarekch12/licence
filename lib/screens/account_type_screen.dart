@@ -4,10 +4,7 @@ import 'package:licence/providers/language_providers.dart';
 import 'package:licence/routes/app_routes.dart';
 
 class AccountTypeScreen extends StatefulWidget {
-  const AccountTypeScreen({
-    super.key,
-    required this.flowData,
-  });
+  const AccountTypeScreen({super.key, required this.flowData});
 
   final OnboardingFlowData flowData;
 
@@ -38,11 +35,7 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
       return;
     }
 
-    Navigator.pushNamed(
-      context,
-      AppRoutes.appShell,
-      arguments: _selectedType,
-    );
+    Navigator.pushNamed(context, AppRoutes.appShell, arguments: _selectedType);
   }
 
   _AccountTypeViewData get _content {
@@ -323,10 +316,7 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({
-    required this.title,
-    required this.canPop,
-  });
+  const _TopBar({required this.title, required this.canPop});
 
   final String title;
   final bool canPop;
@@ -361,15 +351,15 @@ class _TopBar extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(
-          width: 36,
-          height: 36,
-          child: Icon(
-            Icons.notifications_rounded,
-            color: Colors.white,
-            size: 24,
-          ),
-        ),
+        // const SizedBox(
+        //   width: 36,
+        //   height: 36,
+        //   child: Icon(
+        //     Icons.notifications_rounded,
+        //     color: Colors.white,
+        //     size: 24,
+        //   ),
+        // ),
       ],
     );
   }
@@ -463,11 +453,7 @@ class _FeatureTile extends StatelessWidget {
             color: Color(0xFFDCE4FF),
             shape: BoxShape.circle,
           ),
-          child: Icon(
-            feature.icon,
-            color: const Color(0xFF124FB9),
-            size: 22,
-          ),
+          child: Icon(feature.icon, color: const Color(0xFF124FB9), size: 22),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -500,9 +486,7 @@ class _FeatureTile extends StatelessWidget {
 }
 
 class _AccountTypeViewData {
-  const _AccountTypeViewData({
-    required this.features,
-  });
+  const _AccountTypeViewData({required this.features});
 
   final List<_AccountFeature> features;
 }

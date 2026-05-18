@@ -95,7 +95,7 @@ class PublicProfileScreen extends StatelessWidget {
         slivers: [
           SliverAppBar(
             backgroundColor: DzColors.primary,
-            expandedHeight: isArabic ? 340 : 280,
+            expandedHeight: MediaQuery.of(context).size.height * 0.38,
             pinned: true,
             leading: IconButton(
               onPressed: () => Navigator.of(context).pop(),
@@ -115,51 +115,56 @@ class PublicProfileScreen extends StatelessWidget {
               background: SafeArea(
                 bottom: false,
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(24, 26, 24, isArabic ? 42 : 32),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      _AvatarBadge(user: user),
-                      const SizedBox(height: 14),
-                      Text(
-                        user.name,
-                        textAlign: TextAlign.center,
-                        maxLines: isArabic ? 3 : 2,
-                        overflow: TextOverflow.fade,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 28,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: isArabic ? 240 : 280,
-                        ),
-                        child: Text(
-                          user.role == AccountType.poster
-                              ? strings.employerProfileSubtitle
-                              : strings.workerProfileSubtitle,
+                  padding: const EdgeInsets.fromLTRB(24, 26, 24, 32),
+                  child: SingleChildScrollView(
+                    physics: const NeverScrollableScrollPhysics(),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        _AvatarBadge(user: user),
+
+                        const SizedBox(height: 14),
+
+                        Text(
+                          user.name,
                           textAlign: TextAlign.center,
-                          maxLines: isArabic ? 2 : 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: Color(0xDDE8F0FF),
-                            fontSize: 15,
-                            fontWeight: FontWeight.w500,
+                            color: Colors.white,
+                            fontSize: 28,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        child: Center(
+
+                        const SizedBox(height: 8),
+
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 280),
+                          child: Text(
+                            user.role == AccountType.poster
+                                ? strings.employerProfileSubtitle
+                                : strings.workerProfileSubtitle,
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xDDE8F0FF),
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        SizedBox(
+                          width: double.infinity,
                           child: MapLocationLink(
                             location: user.location,
-                            mainAxisSize: MainAxisSize.min,
-                            maxWidth: isArabic ? 190 : 220,
-                            maxLines: isArabic ? 4 : 3,
+                            mainAxisSize: MainAxisSize.max,
+                            maxWidth: MediaQuery.of(context).size.width * 0.7,
+                            maxLines: 2,
                             textStyle: const TextStyle(
                               color: Colors.white,
                               fontSize: 14,
@@ -168,8 +173,10 @@ class PublicProfileScreen extends StatelessWidget {
                             iconColor: Colors.white,
                           ),
                         ),
-                      ),
-                    ],
+
+                        const SizedBox(height: 12),
+                      ],
+                    ),
                   ),
                 ),
               ),
