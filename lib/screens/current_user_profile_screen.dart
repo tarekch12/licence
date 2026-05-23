@@ -7,7 +7,7 @@ import 'package:licence/screens/profile_settings_screen.dart';
 import 'package:licence/services/auth_service.dart';
 import 'package:licence/services/storage_service.dart';
 import 'package:licence/services/user_profile_service.dart';
-import 'package:licence/theme/dz_theme.dart';
+import 'package:licence/theme/app_theme.dart';
 import 'package:licence/widgets/app_text_field.dart';
 import 'package:licence/widgets/location_autocomplete_field.dart';
 import 'package:licence/widgets/map_location_link.dart';
@@ -22,6 +22,7 @@ class CurrentUserProfileScreen extends ConsumerStatefulWidget {
     required this.reviews,
     required this.onUserChanged,
     required this.onLogoutTap,
+    required this.onSavedPostTap,
   });
 
   final AppUser user;
@@ -31,6 +32,7 @@ class CurrentUserProfileScreen extends ConsumerStatefulWidget {
   final List<RatingReview> reviews;
   final ValueChanged<AppUser> onUserChanged;
   final VoidCallback onLogoutTap;
+  final ValueChanged<JobPost> onSavedPostTap;
 
   @override
   ConsumerState<CurrentUserProfileScreen> createState() =>
@@ -104,11 +106,11 @@ class _CurrentUserProfileScreenState
   List<String> get _profileTags {
     final source = widget.isEmployer
         ? (widget.user.domain.isNotEmpty
-            ? <String>[widget.user.domain]
-            : widget.user.skills)
+              ? <String>[widget.user.domain]
+              : widget.user.skills)
         : (_candidateCategories.isNotEmpty
-            ? _candidateCategories
-            : widget.user.skills);
+              ? _candidateCategories
+              : widget.user.skills);
     return source
         .map((value) => value.trim())
         .where((value) => value.isNotEmpty)
@@ -131,6 +133,8 @@ class _CurrentUserProfileScreenState
     final match = RegExp(r'\d+').firstMatch(widget.user.experience);
     return match == null ? '--' : '${match.group(0)}+';
   }
+
+  String get _ratingValue => widget.user.averageRating.toStringAsFixed(1);
 
   String _cvFileLabel(String? value) {
     final normalizedValue = value?.trim() ?? '';
@@ -222,7 +226,10 @@ class _CurrentUserProfileScreenState
   Future<void> _deleteCv() async {
     final strings = ref.read(appStringsProvider);
     final currentCv = widget.user.cvFile?.trim() ?? '';
-    if (_isDeletingCv || _isUploadingCv || currentCv.isEmpty || widget.isEmployer) {
+    if (_isDeletingCv ||
+        _isUploadingCv ||
+        currentCv.isEmpty ||
+        widget.isEmployer) {
       return;
     }
 
@@ -280,7 +287,9 @@ class _CurrentUserProfileScreenState
       final avatarUrl = uploadedUrls.first;
       await UserProfileService.instance.updateAvatar(
         user: user,
-        accountType: widget.isEmployer ? AccountType.poster : AccountType.candidate,
+        accountType: widget.isEmployer
+            ? AccountType.poster
+            : AccountType.candidate,
         avatarUrl: avatarUrl,
       );
 
@@ -327,23 +336,28 @@ class _CurrentUserProfileScreenState
     final phone = TextEditingController(text: widget.user.phone);
     final email = TextEditingController(text: widget.user.email);
     final companyName = TextEditingController(
-      text: widget.user.companyName.isEmpty ? widget.user.name : widget.user.companyName,
+      text: widget.user.companyName.isEmpty
+          ? widget.user.name
+          : widget.user.companyName,
     );
     final contactName = TextEditingController(
-      text: widget.user.contactName.isEmpty ? widget.user.name : widget.user.contactName,
+      text: widget.user.contactName.isEmpty
+          ? widget.user.name
+          : widget.user.contactName,
     );
     final initialExperience = widget.user.experience.trim();
-    final workerExperienceOptions = initialExperience.isNotEmpty &&
+    final workerExperienceOptions =
+        initialExperience.isNotEmpty &&
             !_candidateExperienceOptions.contains(initialExperience)
         ? <String>[initialExperience, ..._candidateExperienceOptions]
         : _candidateExperienceOptions;
     String selectedExperience = initialExperience.isNotEmpty
         ? initialExperience
         : workerExperienceOptions.first;
-    final selectedSkills = <String>{
-      ..._candidateCategories,
-    };
-    String? selectedDomain = widget.user.domain.isEmpty ? null : widget.user.domain;
+    final selectedSkills = <String>{..._candidateCategories};
+    String? selectedDomain = widget.user.domain.isEmpty
+        ? null
+        : widget.user.domain;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -370,7 +384,10 @@ class _CurrentUserProfileScreenState
                 children: [
                   Text(
                     strings.editProfile,
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   if (widget.isEmployer) ...[
@@ -404,7 +421,7 @@ class _CurrentUserProfileScreenState
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
-                      value: selectedDomain,
+                      initialValue: selectedDomain,
                       isExpanded: true,
                       decoration: InputDecoration(
                         labelText: strings.domain,
@@ -462,7 +479,7 @@ class _CurrentUserProfileScreenState
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
-                      value: selectedExperience,
+                      initialValue: selectedExperience,
                       isExpanded: true,
                       decoration: InputDecoration(
                         labelText: strings.experience,
@@ -472,7 +489,9 @@ class _CurrentUserProfileScreenState
                           .map(
                             (item) => DropdownMenuItem<String>(
                               value: item,
-                              child: Text(strings.translateCanonicalValue(item)),
+                              child: Text(
+                                strings.translateCanonicalValue(item),
+                              ),
                             ),
                           )
                           .toList(),
@@ -580,28 +599,31 @@ class _CurrentUserProfileScreenState
                             ),
                           );
                         } else {
-                          final normalizedSkills = selectedSkills.toList(growable: false);
-                          await UserProfileService.instance.updateCandidateProfile(
-                            user: user,
-                            name: name.text.trim().isEmpty
-                                ? widget.user.name
-                                : name.text.trim(),
-                            age: age.text.trim().isEmpty
-                                ? '${widget.user.age}'
-                                : age.text.trim(),
-                            phone: phone.text.trim().isEmpty
-                                ? widget.user.phone
-                                : phone.text.trim(),
-                            email: email.text.trim().isEmpty
-                                ? widget.user.email
-                                : email.text.trim(),
-                            location: location.text.trim().isEmpty
-                                ? widget.user.location
-                                : location.text.trim(),
-                            categories: normalizedSkills,
-                            experience: selectedExperience,
-                            cvFile: widget.user.cvFile,
+                          final normalizedSkills = selectedSkills.toList(
+                            growable: false,
                           );
+                          await UserProfileService.instance
+                              .updateCandidateProfile(
+                                user: user,
+                                name: name.text.trim().isEmpty
+                                    ? widget.user.name
+                                    : name.text.trim(),
+                                age: age.text.trim().isEmpty
+                                    ? '${widget.user.age}'
+                                    : age.text.trim(),
+                                phone: phone.text.trim().isEmpty
+                                    ? widget.user.phone
+                                    : phone.text.trim(),
+                                email: email.text.trim().isEmpty
+                                    ? widget.user.email
+                                    : email.text.trim(),
+                                location: location.text.trim().isEmpty
+                                    ? widget.user.location
+                                    : location.text.trim(),
+                                categories: normalizedSkills,
+                                experience: selectedExperience,
+                                cvFile: widget.user.cvFile,
+                              );
                           widget.onUserChanged(
                             widget.user.copyWith(
                               name: name.text.trim().isEmpty
@@ -610,7 +632,9 @@ class _CurrentUserProfileScreenState
                               location: location.text.trim().isEmpty
                                   ? widget.user.location
                                   : location.text.trim(),
-                              age: int.tryParse(age.text.trim()) ?? widget.user.age,
+                              age:
+                                  int.tryParse(age.text.trim()) ??
+                                  widget.user.age,
                               email: email.text.trim().isEmpty
                                   ? widget.user.email
                                   : email.text.trim(),
@@ -634,13 +658,17 @@ class _CurrentUserProfileScreenState
                         Navigator.of(context).pop();
                       } on ProfileValidationException catch (error) {
                         _showMessage(
-                          strings.translateProfileValidationMessage(error.message),
+                          strings.translateProfileValidationMessage(
+                            error.message,
+                          ),
                         );
                       } catch (_) {
                         _showMessage(strings.unableSaveProfileNow);
                       }
                     },
-                    style: FilledButton.styleFrom(backgroundColor: DzColors.primary),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: DzColors.primary,
+                    ),
                     child: Text(strings.saveChanges),
                   ),
                 ],
@@ -668,9 +696,12 @@ class _CurrentUserProfileScreenState
           notificationsEnabled: _notificationsEnabled,
           profileVisible: _profileVisible,
           availableNow: _availableNow,
-          onNotificationsChanged: (value) => setState(() => _notificationsEnabled = value),
-          onProfileVisibleChanged: (value) => setState(() => _profileVisible = value),
-          onAvailableNowChanged: (value) => setState(() => _availableNow = value),
+          onNotificationsChanged: (value) =>
+              setState(() => _notificationsEnabled = value),
+          onProfileVisibleChanged: (value) =>
+              setState(() => _profileVisible = value),
+          onAvailableNowChanged: (value) =>
+              setState(() => _availableNow = value),
           onLogoutTap: widget.onLogoutTap,
         ),
       ),
@@ -690,108 +721,128 @@ class _CurrentUserProfileScreenState
         padding: EdgeInsets.only(bottom: bottom),
         child: Stack(
           children: [
-            Container(height: 380, decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF155DE9), Color(0xFF1263E7)]))),
+            Container(
+              height: 380,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF155DE9), Color(0xFF1263E7)],
+                ),
+              ),
+            ),
             SafeArea(
               bottom: false,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
-                child: Column(children: [
-                  Row(children: [
-                    Expanded(child: Text(strings.appName, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800))),
-                    Container(
-                      width: 54,
-                      height: 54,
-                      decoration: BoxDecoration(color: const Color(0x1FFFFFFF), borderRadius: BorderRadius.circular(18)),
-                      child: IconButton(onPressed: _openSettings, icon: const Icon(Icons.settings_rounded, color: Colors.white, size: 28)),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            strings.appName,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        Container(
+                          width: 54,
+                          height: 54,
+                          decoration: BoxDecoration(
+                            color: const Color(0x1FFFFFFF),
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          child: IconButton(
+                            onPressed: _openSettings,
+                            icon: const Icon(
+                              Icons.settings_rounded,
+                              color: Colors.white,
+                              size: 28,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ]),
-                  const SizedBox(height: 34),
-                  _Avatar(
-                    imageUrl: widget.user.avatarUrl,
-                    onTap: _uploadProfilePicture,
-                  ),
-                  const SizedBox(height: 18),
-                  Text(widget.user.name, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 4),
-                  Text(_subtitle, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFD8E5FF), fontSize: 14)),
-                ]),
+                    const SizedBox(height: 34),
+                    _Avatar(
+                      imageUrl: widget.user.avatarUrl,
+                      onTap: _uploadProfilePicture,
+                    ),
+                    const SizedBox(height: 18),
+                    Text(
+                      widget.user.name,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _subtitle,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Color(0xFFD8E5FF),
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 300, 20, 0),
               child: Container(
                 padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(36), boxShadow: const [BoxShadow(color: Color(0x140F172A), blurRadius: 28, offset: Offset(0, 14))]),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Expanded(
-                      child: _Metric(
-                        value: _experienceYears,
-                        label: strings.yearsExperienceMetric,
-                      ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(36),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x140F172A),
+                      blurRadius: 28,
+                      offset: Offset(0, 14),
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: _Metric(
-                        value: '${widget.user.completedJobs}',
-                        label: strings.jobsDoneMetric,
-                      ),
-                    ),
-                  ]),
-                  const SizedBox(height: 22),
-                  Text(
-                    strings.location,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-                  ),
-                  const SizedBox(height: 10),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-                    decoration: BoxDecoration(color: const Color(0xFFF3F6FB), borderRadius: BorderRadius.circular(18)),
-                    child: MapLocationLink(
-                      location: widget.user.location,
-                      icon: Icons.location_on_rounded,
-                      iconColor: DzColors.primary,
-                      textStyle: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF171C23),
-                      ),
-                      padding: EdgeInsets.zero,
-                      mainAxisSize: MainAxisSize.max,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Row(children: [
-                    Expanded(
-                      child: Text(
-                        strings.skillExpertise,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: _editProfile,
-                      child: Text(strings.editSkills),
-                    ),
-                  ]),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 12,
-                    children: tags
-                        .map(
-                          (tag) => _Skill(
-                            label: strings.translateCanonicalValue(tag),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _Metric(
+                            value: widget.isEmployer
+                                ? (widget.user.domain.trim().isEmpty
+                                      ? '--'
+                                      : strings.translateDomain(
+                                          widget.user.domain,
+                                        ))
+                                : _ratingValue,
+                            label: widget.isEmployer
+                                ? strings.domain
+                                : strings.ratingMetric,
                           ),
-                        )
-                        .toList(),
-                  ),
-                  if (!widget.isEmployer) ...[
-                    const SizedBox(height: 24),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: _Metric(
+                            value: widget.isEmployer
+                                ? '${widget.posts.length}'
+                                : '${widget.user.completedJobs}',
+                            label: widget.isEmployer
+                                ? strings.activePosts
+                                : strings.jobsDoneMetric,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 22),
                     Text(
-                      strings.manageCv,
+                      strings.location,
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
@@ -800,135 +851,255 @@ class _CurrentUserProfileScreenState
                     const SizedBox(height: 10),
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 16,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF3F6FB),
                         borderRadius: BorderRadius.circular(18),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.picture_as_pdf_rounded,
-                                color: DzColors.primary,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  _cvFileLabel(widget.user.cvFile),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ],
+                      child: MapLocationLink(
+                        location: widget.user.location,
+                        icon: Icons.location_on_rounded,
+                        iconColor: DzColors.primary,
+                        textStyle: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                          color: Color(0xFF171C23),
+                        ),
+                        padding: EdgeInsets.zero,
+                        mainAxisSize: MainAxisSize.max,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            strings.skillExpertise,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                          const SizedBox(height: 14),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: FilledButton(
-                                  onPressed: _isUploadingCv || _isDeletingCv
-                                      ? null
-                                      : _uploadOrReplaceCv,
-                                  style: FilledButton.styleFrom(
-                                    backgroundColor: DzColors.primary,
-                                    minimumSize: const Size.fromHeight(48),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(16),
+                        ),
+                        TextButton(
+                          onPressed: _editProfile,
+                          child: Text(strings.editSkills),
+                        ),
+                      ],
+                    ),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 12,
+                      children: tags
+                          .map(
+                            (tag) => _Skill(
+                              label: strings.translateCanonicalValue(tag),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      strings.savedJobs,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    if (widget.savedPosts.isEmpty)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF3F6FB),
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Text(
+                          strings.noPostsToShowYet,
+                          style: const TextStyle(
+                            color: Color(0xFF7A8395),
+                            fontSize: 14,
+                          ),
+                        ),
+                      )
+                    else
+                      Column(
+                        children: widget.savedPosts
+                            .map(
+                              (post) => _SavedJobTile(
+                                post: post,
+                                onTap: () => widget.onSavedPostTap(post),
+                              ),
+                            )
+                            .toList(),
+                      ),
+                    if (!widget.isEmployer) ...[
+                      const SizedBox(height: 24),
+                      Text(
+                        strings.manageCv,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF3F6FB),
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(
+                                  Icons.picture_as_pdf_rounded,
+                                  color: DzColors.primary,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    _cvFileLabel(widget.user.cvFile),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
-                                  child: _isUploadingCv
-                                      ? const SizedBox(
-                                          width: 20,
-                                          height: 20,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            valueColor:
-                                                AlwaysStoppedAnimation<Color>(
-                                              Colors.white,
-                                            ),
-                                          ),
-                                        )
-                                      : Text(
-                                          (widget.user.cvFile?.trim().isEmpty ?? true)
-                                              ? strings.uploadCv
-                                              : strings.replaceCv,
-                                        ),
                                 ),
-                              ),
-                              if (!(widget.user.cvFile?.trim().isEmpty ?? true)) ...[
-                                const SizedBox(width: 10),
+                              ],
+                            ),
+                            const SizedBox(height: 14),
+                            Row(
+                              children: [
                                 Expanded(
-                                  child: OutlinedButton(
+                                  child: FilledButton(
                                     onPressed: _isUploadingCv || _isDeletingCv
                                         ? null
-                                        : _deleteCv,
-                                    style: OutlinedButton.styleFrom(
+                                        : _uploadOrReplaceCv,
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: DzColors.primary,
                                       minimumSize: const Size.fromHeight(48),
-                                      side: const BorderSide(
-                                        color: Color(0xFFEDC6C6),
-                                      ),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(16),
                                       ),
                                     ),
-                                    child: _isDeletingCv
+                                    child: _isUploadingCv
                                         ? const SizedBox(
                                             width: 20,
                                             height: 20,
                                             child: CircularProgressIndicator(
                                               strokeWidth: 2,
+                                              valueColor:
+                                                  AlwaysStoppedAnimation<Color>(
+                                                    Colors.white,
+                                                  ),
                                             ),
                                           )
                                         : Text(
-                                            strings.deleteCv,
-                                            style: const TextStyle(
-                                              color: Color(0xFFD21B1B),
-                                            ),
+                                            (widget.user.cvFile
+                                                        ?.trim()
+                                                        .isEmpty ??
+                                                    true)
+                                                ? strings.uploadCv
+                                                : strings.replaceCv,
                                           ),
                                   ),
                                 ),
+                                if (!(widget.user.cvFile?.trim().isEmpty ??
+                                    true)) ...[
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: OutlinedButton(
+                                      onPressed: _isUploadingCv || _isDeletingCv
+                                          ? null
+                                          : _deleteCv,
+                                      style: OutlinedButton.styleFrom(
+                                        minimumSize: const Size.fromHeight(48),
+                                        side: const BorderSide(
+                                          color: Color(0xFFEDC6C6),
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            16,
+                                          ),
+                                        ),
+                                      ),
+                                      child: _isDeletingCv
+                                          ? const SizedBox(
+                                              width: 20,
+                                              height: 20,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                              ),
+                                            )
+                                          : Text(
+                                              strings.deleteCv,
+                                              style: const TextStyle(
+                                                color: Color(0xFFD21B1B),
+                                              ),
+                                            ),
+                                    ),
+                                  ),
+                                ],
                               ],
-                            ],
-                          ),
-                        ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 34),
+                    FilledButton.icon(
+                      onPressed: _editProfile,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: DzColors.primary,
+                        minimumSize: const Size(double.infinity, 56),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                      ),
+                      icon: const Icon(Icons.edit_rounded, color: Colors.white),
+                      label: Text(
+                        strings.editProfile,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    OutlinedButton.icon(
+                      onPressed: _confirmLogout,
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 56),
+                        side: const BorderSide(color: Color(0xFFEDC6C6)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                      ),
+                      icon: const Icon(
+                        Icons.logout_rounded,
+                        color: Color(0xFFD21B1B),
+                      ),
+                      label: Text(
+                        strings.signOut,
+                        style: const TextStyle(
+                          color: Color(0xFFD21B1B),
+                          fontSize: 18,
+                        ),
                       ),
                     ),
                   ],
-                  const SizedBox(height: 34),
-                  FilledButton.icon(
-                    onPressed: _editProfile,
-                    style: FilledButton.styleFrom(backgroundColor: DzColors.primary, minimumSize: const Size(double.infinity, 56), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
-                    icon: const Icon(Icons.edit_rounded, color: Colors.white),
-                    label: Text(
-                      strings.editProfile,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  OutlinedButton.icon(
-                    onPressed: _confirmLogout,
-                    style: OutlinedButton.styleFrom(minimumSize: const Size(double.infinity, 56), side: const BorderSide(color: Color(0xFFEDC6C6)), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
-                    icon: const Icon(Icons.logout_rounded, color: Color(0xFFD21B1B)),
-                    label: Text(
-                      strings.signOut,
-                      style: const TextStyle(
-                        color: Color(0xFFD21B1B),
-                        fontSize: 18,
-                      ),
-                    ),
-                  ),
-                ]),
+                ),
               ),
             ),
           ],
@@ -939,10 +1110,7 @@ class _CurrentUserProfileScreenState
 }
 
 class _Avatar extends StatelessWidget {
-  const _Avatar({
-    required this.imageUrl,
-    required this.onTap,
-  });
+  const _Avatar({required this.imageUrl, required this.onTap});
   final String imageUrl;
   final VoidCallback onTap;
 
@@ -950,25 +1118,51 @@ class _Avatar extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Stack(children: [
-        Container(
-          width: 116,
-          height: 116,
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0x448DB7FF), width: 4)),
-          child: ClipOval(child: Image.network(imageUrl, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: const Color(0xFFE7EDFA), child: const Icon(Icons.person_rounded, size: 52, color: Color(0xFF7B879A))))),
-        ),
-        Positioned(
-          right: 4,
-          bottom: 4,
-          child: Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(color: const Color(0xFF1BC2F0), shape: BoxShape.circle, border: Border.all(color: const Color(0xFF155DE9), width: 4)),
-            child: const Icon(Icons.camera_alt_rounded, color: Color(0xFF0B4D69), size: 18),
+      child: Stack(
+        children: [
+          Container(
+            width: 116,
+            height: 116,
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: const Color(0x448DB7FF), width: 4),
+            ),
+            child: ClipOval(
+              child: Image.network(
+                imageUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(
+                  color: const Color(0xFFE7EDFA),
+                  child: const Icon(
+                    Icons.person_rounded,
+                    size: 52,
+                    color: Color(0xFF7B879A),
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
-      ]),
+          Positioned(
+            right: 4,
+            bottom: 4,
+            child: Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: const Color(0xFF1BC2F0),
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xFF155DE9), width: 4),
+              ),
+              child: const Icon(
+                Icons.camera_alt_rounded,
+                color: Color(0xFF0B4D69),
+                size: 18,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -982,12 +1176,32 @@ class _Metric extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 14),
-      decoration: BoxDecoration(color: const Color(0xFFF2F5FA), borderRadius: BorderRadius.circular(22)),
-      child: Column(children: [
-        Text(value, style: const TextStyle(color: DzColors.primary, fontSize: 18, fontWeight: FontWeight.w500)),
-        const SizedBox(height: 8),
-        Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF232936), fontSize: 15, fontWeight: FontWeight.w500)),
-      ]),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF2F5FA),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: const TextStyle(
+              color: DzColors.primary,
+              fontSize: 18,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Color(0xFF232936),
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -1000,8 +1214,66 @@ class _Skill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      decoration: BoxDecoration(color: const Color(0xFFF2F7FF), borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFD2E2FF))),
-      child: Text(label, style: const TextStyle(color: DzColors.primary, fontSize: 15, fontWeight: FontWeight.w500)),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF2F7FF),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFD2E2FF)),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: DzColors.primary,
+          fontSize: 15,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+    );
+  }
+}
+
+class _SavedJobTile extends StatelessWidget {
+  const _SavedJobTile({required this.post, required this.onTap});
+
+  final JobPost post;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF3F6FB),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              post.title,
+              style: const TextStyle(
+                color: Color(0xFF171C23),
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              post.employer.name,
+              style: const TextStyle(color: Color(0xFF7A8395), fontSize: 14),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              post.location,
+              style: const TextStyle(color: Color(0xFF7A8395), fontSize: 13),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

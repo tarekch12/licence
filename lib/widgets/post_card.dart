@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:licence/models/app_flow.dart';
+import 'package:licence/models/job_application.dart';
 import 'package:licence/models/social_models.dart';
 import 'package:licence/providers/language_providers.dart';
-import 'package:licence/theme/dz_theme.dart';
+import 'package:licence/theme/app_theme.dart';
+import 'package:licence/widgets/image_carousel.dart';
 import 'package:licence/widgets/map_location_link.dart';
 
 class PostCard extends StatelessWidget {
@@ -11,6 +13,7 @@ class PostCard extends StatelessWidget {
     required this.post,
     required this.viewerId,
     required this.viewerRole,
+    this.viewerApplicationStatus,
     required this.onLike,
     required this.onSave,
     required this.onApplyTap,
@@ -22,6 +25,7 @@ class PostCard extends StatelessWidget {
   final JobPost post;
   final String viewerId;
   final AccountType viewerRole;
+  final ApplicationStatus? viewerApplicationStatus;
   final VoidCallback onLike;
   final VoidCallback onSave;
   final VoidCallback onApplyTap;
@@ -98,26 +102,36 @@ class PostCard extends StatelessWidget {
     }
   }
 
-  bool get _isUrgent {
-    return post.postedAtLabel == 'Now' ||
-        post.postedAtLabel.contains('m') ||
-        post.postedAtLabel.contains('h');
+  String _applicationStatusLabel(BuildContext context) {
+    final strings = appStringsOf(context);
+    switch (viewerApplicationStatus) {
+      case ApplicationStatus.accepted:
+        return strings.acceptedStatus;
+      case ApplicationStatus.completed:
+        return strings.completedStatus;
+      case ApplicationStatus.pending:
+        return strings.pendingStatus;
+      case null:
+        return '';
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = appStringsOf(context);
     final displayTags = post.skills.take(4).toList(growable: false);
-    final isOwnPost = viewerId.trim().isNotEmpty && viewerId == post.employer.id;
+    final isOwnPost =
+        viewerId.trim().isNotEmpty && viewerId == post.employer.id;
     final canMessage = viewerRole == AccountType.candidate && !isOwnPost;
-    final canApply = viewerRole == AccountType.candidate && !isOwnPost;
+    final hasApplicationStatus = viewerApplicationStatus != null;
+    final canApply =
+        viewerRole == AccountType.candidate &&
+        !isOwnPost &&
+        !hasApplicationStatus;
     final canSave = viewerRole == AccountType.candidate && !isOwnPost;
     final canLike = viewerRole == AccountType.candidate && !isOwnPost;
     final canOpenComments = isOwnPost;
     final hasMenuActions = canMessage || canSave || canLike;
-    final badgeLabel = strings.urgent;
-    final badgeBackground = const Color(0xFFEAF2FF);
-    final badgeColor = DzColors.primary;
     final primaryTag = post.skills.isNotEmpty
         ? strings.translateCanonicalValue(post.skills.first)
         : strings.service;
@@ -178,7 +192,9 @@ class PostCard extends StatelessWidget {
                           const SizedBox(height: 4),
                           _MetaText(
                             icon: Icons.schedule_rounded,
-                            text: strings.translateTimeLabel(post.postedAtLabel),
+                            text: strings.translateTimeLabel(
+                              post.postedAtLabel,
+                            ),
                           ),
                         ],
                       ),
@@ -186,36 +202,6 @@ class PostCard extends StatelessWidget {
                   ),
                 ),
               ),
-              if (_isUrgent)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: badgeBackground,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.bolt_rounded,
-                        size: 16,
-                        color: badgeColor,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        badgeLabel,
-                        style: TextStyle(
-                          color: badgeColor,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               if (hasMenuActions) ...[
                 const SizedBox(width: 6),
                 IconButton(
@@ -319,53 +305,40 @@ class PostCard extends StatelessWidget {
           ],
           if (post.imageUrls.isNotEmpty) ...[
             const SizedBox(height: 14),
-            Stack(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(18),
-                  child: AspectRatio(
-                    aspectRatio: 1.9,
-                    child: Image.network(
-                      post.imageUrls.first,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          color: const Color(0xFFE9EEF7),
-                          alignment: Alignment.center,
-                          child: const Icon(
-                            Icons.image_outlined,
-                            color: Color(0xFF7A8395),
-                            size: 34,
-                          ),
-                        );
-                      },
-                    ),
+            ImageCarousel(imageUrls: post.imageUrls, height: 220),
+          ],
+          if (hasApplicationStatus) ...[
+            const SizedBox(height: 14),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF2F7FF),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFD8E7FF)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.verified_outlined,
+                    size: 18,
+                    color: DzColors.primary,
                   ),
-                ),
-                if (post.imageUrls.length > 1)
-                  Positioned(
-                    top: 10,
-                    right: 10,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      strings.applicationStatusLine(
+                        _applicationStatusLabel(context),
                       ),
-                      decoration: BoxDecoration(
-                        color: const Color(0x800F172A),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Text(
-                        '1/${post.imageUrls.length}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      style: const TextStyle(
+                        color: Color(0xFF20417C),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-              ],
+                ],
+              ),
             ),
           ],
           if (canMessage || canApply || canOpenComments) ...[
@@ -426,20 +399,21 @@ class PostCard extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: FilledButton.icon(
-                      onPressed: onApplyTap,
+                      onPressed: canApply ? onApplyTap : null,
                       style: FilledButton.styleFrom(
-                        backgroundColor: DzColors.primary,
+                        backgroundColor: canApply
+                            ? DzColors.primary
+                            : const Color(0xFF9FA9BA),
                         minimumSize: const Size(double.infinity, 52),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
                       ),
-                      icon: const Icon(
-                        Icons.send_rounded,
-                        color: Colors.white,
-                      ),
+                      icon: const Icon(Icons.send_rounded, color: Colors.white),
                       label: Text(
-                        strings.applyNow,
+                        hasApplicationStatus
+                            ? _applicationStatusLabel(context)
+                            : strings.applyNow,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 16,
@@ -458,10 +432,7 @@ class PostCard extends StatelessWidget {
 }
 
 class _MetaText extends StatelessWidget {
-  const _MetaText({
-    required this.icon,
-    required this.text,
-  });
+  const _MetaText({required this.icon, required this.text});
 
   final IconData icon;
   final String text;
@@ -471,11 +442,7 @@ class _MetaText extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          icon,
-          size: 16,
-          color: const Color(0xFF7A8395),
-        ),
+        Icon(icon, size: 16, color: const Color(0xFF7A8395)),
         const SizedBox(width: 4),
         Text(
           text,
@@ -512,9 +479,7 @@ class _InfoCell extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
         border: showDivider
-            ? const Border(
-                right: BorderSide(color: Color(0xFFE6EAF1)),
-              )
+            ? const Border(right: BorderSide(color: Color(0xFFE6EAF1)))
             : null,
       ),
       child: Column(
@@ -522,11 +487,7 @@ class _InfoCell extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                icon,
-                size: 18,
-                color: DzColors.primary,
-              ),
+              Icon(icon, size: 18, color: DzColors.primary),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(

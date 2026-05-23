@@ -1,5 +1,3 @@
-import 'package:licence/models/app_flow.dart';
-
 class AppStrings {
   const AppStrings({required this.isArabic});
 
@@ -27,40 +25,25 @@ class AppStrings {
   String get emailAddress => _text('Email Address', 'البريد الإلكتروني');
   String get workEmail => _text('Work Email', 'بريد العمل الإلكتروني');
   String get password => _text('Password', 'كلمة المرور');
-  String get confirmPassword => _text(
-    'Confirm Password',
-    'تأكيد كلمة المرور',
-  );
+  String get confirmPassword => _text('Confirm Password', 'تأكيد كلمة المرور');
   String get forgotPassword => _text('Forgot?', 'نسيت؟');
   String get signIn => _text('Sign In', 'تسجيل الدخول');
   String get createAccount => _text('Create Account', 'إنشاء حساب');
-  String get orContinueWith => _text(
-    'OR CONTINUE WITH',
-    'أو المتابعة عبر',
-  );
+  String get orContinueWith => _text('OR CONTINUE WITH', 'أو المتابعة عبر');
   String get orLabel => _text('OR', 'أو');
-  String get continueWithGoogle => _text(
-    'Continue with Google',
-    'المتابعة باستخدام Google',
-  );
-  String get noAccountPrompt => _text(
-    'Don\'t have an account?',
-    'ليس لديك حساب؟',
-  );
-  String get alreadyHaveAccount => _text(
-    'Already have an account?',
-    'لديك حساب بالفعل؟',
-  );
+  String get continueWithGoogle =>
+      _text('Continue with Google', 'المتابعة باستخدام Google');
+  String get noAccountPrompt =>
+      _text('Don\'t have an account?', 'ليس لديك حساب؟');
+  String get alreadyHaveAccount =>
+      _text('Already have an account?', 'لديك حساب بالفعل؟');
   String get logIn => _text('Log in', 'تسجيل الدخول');
   String get signUpFooter => _text(
     'BY SIGNING UP, YOU AGREE TO OUR TERMS & PRIVACY',
     'بإنشائك للحساب، فأنت توافق على الشروط والخصوصية',
   );
   String get authEmailHint => _text('name@example.com', 'name@example.com');
-  String get authWorkEmailHint => _text(
-    'name@company.com',
-    'name@company.com',
-  );
+  String get authWorkEmailHint => _text('name@company.com', 'name@company.com');
   String get hiddenPasswordHint => '........';
 
   String get enterEmailFirstForReset => _text(
@@ -71,30 +54,20 @@ class AppStrings {
     'Password reset email sent.',
     'تم إرسال رسالة إعادة تعيين كلمة المرور.',
   );
-  String get enterEmailAddress => _text(
-    'Enter your email address.',
-    'أدخل بريدك الإلكتروني.',
-  );
-  String get enterValidEmailAddress => _text(
-    'Enter a valid email address.',
-    'أدخل بريدا إلكترونيا صحيحا.',
-  );
-  String get enterPassword => _text(
-    'Enter your password.',
-    'أدخل كلمة المرور.',
-  );
+  String get enterEmailAddress =>
+      _text('Enter your email address.', 'أدخل بريدك الإلكتروني.');
+  String get enterValidEmailAddress =>
+      _text('Enter a valid email address.', 'أدخل بريدا إلكترونيا صحيحا.');
+  String get enterPassword =>
+      _text('Enter your password.', 'أدخل كلمة المرور.');
   String get passwordTooShort => _text(
     'Password must be at least 6 characters.',
     'يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.',
   );
-  String get confirmYourPassword => _text(
-    'Confirm your password.',
-    'أكد كلمة المرور.',
-  );
-  String get passwordsDoNotMatch => _text(
-    'Passwords do not match.',
-    'كلمتا المرور غير متطابقتين.',
-  );
+  String get confirmYourPassword =>
+      _text('Confirm your password.', 'أكد كلمة المرور.');
+  String get passwordsDoNotMatch =>
+      _text('Passwords do not match.', 'كلمتا المرور غير متطابقتين.');
   String get resendFromNextScreen => _text(
     'You can resend the email from the next screen.',
     'يمكنك إعادة إرسال الرسالة من الشاشة التالية.',
@@ -115,22 +88,16 @@ class AppStrings {
     );
   }
 
-  String get verifiedMyEmail => _text(
-    'I verified my email',
-    'لقد أكدت بريدي الإلكتروني',
-  );
-  String get resendVerificationEmail => _text(
-    'Resend verification email',
-    'إعادة إرسال رسالة التحقق',
-  );
+  String get verifiedMyEmail =>
+      _text('I verified my email', 'لقد أكدت بريدي الإلكتروني');
+  String get resendVerificationEmail =>
+      _text('Resend verification email', 'إعادة إرسال رسالة التحقق');
   String get emailNotVerifiedYet => _text(
     'Email is not verified yet.',
     'لم يتم تأكيد البريد الإلكتروني بعد.',
   );
-  String get verificationEmailSent => _text(
-    'Verification email sent.',
-    'تم إرسال رسالة التحقق.',
-  );
+  String get verificationEmailSent =>
+      _text('Verification email sent.', 'تم إرسال رسالة التحقق.');
 
   String get signOut => _text('Sign out', 'تسجيل الخروج');
   String get cancel => _text('Cancel', 'إلغاء');
@@ -142,50 +109,39 @@ class AppStrings {
   String get settings => _text('Settings', 'الإعدادات');
   String get appSettings => _text('App Settings', 'إعدادات التطبيق');
   String get notifications => _text('Notifications', 'الإشعارات');
-  String get notificationsSubtitle => _text(
-    'Push, email, and SMS',
-    'إشعارات التطبيق والبريد والرسائل',
-  );
+  String get notificationsSubtitle =>
+      _text('Push, email, and SMS', 'إشعارات التطبيق والبريد والرسائل');
   String get publicProfile => _text('Public Profile', 'الملف العام');
   String get visibleToClients => _text('Visible to clients', 'ظاهر للعملاء');
   String get availableNow => _text('Available Now', 'متاح الآن');
-  String get readyForInstantHire => _text(
-    'Ready for instant hire',
-    'جاهز للعمل فورا',
-  );
+  String get readyForInstantHire =>
+      _text('Ready for instant hire', 'جاهز للعمل فورا');
+  String get darkMode => _text('Dark mode', 'الوضع الداكن');
+  String get darkModeSubtitle =>
+      _text('Use a darker appearance', 'استخدم مظهرا داكنا');
   String get account => _text('Account', 'الحساب');
-  String get privacyAndSecurity => _text(
-    'Privacy and security',
-    'الخصوصية والأمان',
-  );
+  String get privacyAndSecurity =>
+      _text('Privacy and security', 'الخصوصية والأمان');
   String get payments => _text('Payments', 'المدفوعات');
   String get language => _text('Language', 'اللغة');
   String get helpCenter => _text('Help center', 'مركز المساعدة');
   String get logout => _text('Logout', 'تسجيل الخروج');
-  String get appVersion => _text(
-    'Khadamati v2.4.1 (Algeria)',
-    'Khadamati v2.4.1 (الجزائر)',
-  );
+  String get appVersion =>
+      _text('Khadamati v2.4.1 (Algeria)', 'Khadamati v2.4.1 (الجزائر)');
 
   String get professional => _text('Professional', 'محترف');
-  String employerAccount(int age) => _text(
-    'Employer Account - $age years',
-    'حساب صاحب عمل - $age سنة',
-  );
-  String profileSubtitle({required String label, required int age}) => _text(
-    '$label - $age years',
-    '$label - $age سنة',
-  );
+  String employerAccount(int age) =>
+      _text('Employer Account - $age years', 'حساب صاحب عمل - $age سنة');
+  String profileSubtitle({required String label, required int age}) =>
+      _text('$label - $age years', '$label - $age سنة');
   String get editProfile => _text('Edit Profile', 'تعديل الملف');
   String get fullName => _text('Full name', 'الاسم الكامل');
   String get yourName => _text('Your name', 'اسمك');
   String get location => _text('Location', 'الموقع');
   String yearsOld(int age) => _text('$age years', '$age سنة');
   String get openInMaps => _text('Open in Maps', 'فتح في الخرائط');
-  String get unableOpenMapsNow => _text(
-    'Unable to open Maps right now.',
-    'تعذر فتح الخرائط الآن.',
-  );
+  String get unableOpenMapsNow =>
+      _text('Unable to open Maps right now.', 'تعذر فتح الخرائط الآن.');
   String get googleMapsApiKeyRequired => _text(
     'Add GOOGLE_MAPS_API_KEY to enable real place suggestions.',
     'أضف GOOGLE_MAPS_API_KEY لتفعيل اقتراحات الأماكن الحقيقية.',
@@ -202,38 +158,22 @@ class AppStrings {
     'You can type a place or pick one directly from the map.',
     'يمكنك كتابة المكان أو اختياره مباشرة من الخريطة.',
   );
-  String get suggestedPlaces => _text(
-    'Suggested places',
-    'الأماكن المقترحة',
-  );
-  String get pickLocationOnMap => _text(
-    'Pick location on map',
-    'اختر الموقع من الخريطة',
-  );
+  String get suggestedPlaces => _text('Suggested places', 'الأماكن المقترحة');
+  String get pickLocationOnMap =>
+      _text('Pick location on map', 'اختر الموقع من الخريطة');
   String get tapMapToChooseLocation => _text(
     'Tap on the map to choose a place.',
     'اضغط على الخريطة لاختيار مكان.',
   );
-  String get selectedPlace => _text(
-    'Selected place',
-    'المكان المحدد',
-  );
-  String get noPlaceSelectedYet => _text(
-    'No place selected yet.',
-    'لم يتم تحديد مكان بعد.',
-  );
-  String get useSelectedPlace => _text(
-    'Use selected place',
-    'استخدام المكان المحدد',
-  );
-  String get locatingPlace => _text(
-    'Locating place...',
-    'جارٍ تحديد المكان...',
-  );
-  String get useSelectedPin => _text(
-    'Use selected pin',
-    'استخدام الموقع المحدد',
-  );
+  String get selectedPlace => _text('Selected place', 'المكان المحدد');
+  String get noPlaceSelectedYet =>
+      _text('No place selected yet.', 'لم يتم تحديد مكان بعد.');
+  String get useSelectedPlace =>
+      _text('Use selected place', 'استخدام المكان المحدد');
+  String get locatingPlace =>
+      _text('Locating place...', 'جارٍ تحديد المكان...');
+  String get useSelectedPin =>
+      _text('Use selected pin', 'استخدام الموقع المحدد');
   String get selectedPinReady => _text(
     'Pin selected. You can use it now.',
     'تم تحديد الموقع. يمكنك استخدامه الآن.',
@@ -241,48 +181,66 @@ class AppStrings {
   String get cityCountry => _text('City, Country', 'المدينة، البلد');
   String get age => _text('Age', 'العمر');
   String get experience => _text('Experience', 'الخبرة');
-  String get experienceHint => _text(
-    '8 years experience',
-    '8 سنوات خبرة',
-  );
+  String get experienceHint => _text('8 years experience', '8 سنوات خبرة');
   String get skills => _text('Skills', 'المهارات');
   String get skillsHint => _text('Wiring, HVAC', 'تمديدات، تكييف');
   String get saveChanges => _text('Save changes', 'حفظ التغييرات');
   String get viewProfile => _text('View profile', 'عرض الملف');
   String get save => _text('Save', 'حفظ');
   String get yearsExperienceMetric => _text('YEARS EXP.', 'سنوات الخبرة');
+  String get ratingMetric => _text('RATING', 'التقييم');
   String get jobsDoneMetric => _text('JOBS DONE', 'الأعمال المنجزة');
   String get skillExpertise => _text('Skill Expertise', 'المهارات');
   String get editSkills => _text('Edit Skills', 'تعديل المهارات');
-  String ageLocationLine(int age, String location) => _text(
-    '$age yrs - $location',
-    '$age سنة - $location',
-  );
+  String ageLocationLine(int age, String location) =>
+      _text('$age yrs - $location', '$age سنة - $location');
   String get completedJobsLabel => _text('Completed jobs', 'الأعمال المنجزة');
+  String get applicationStatus => _text('Application status', 'حالة الطلب');
+  String completedJobsValue(int count) => _text(
+    '$count completed jobs',
+    '$count أعمال منجزة',
+  );
+  String ratingSummary(double rating, int count) =>
+      '${rating.toStringAsFixed(1)} ($count)';
+  String applicationStatusLine(String status) =>
+      _text('Application status: $status', 'حالة الطلب: $status');
 
   String get homeTagline => _text(
     'Discover and manage service opportunities',
     'اكتشف فرص الخدمات وتابعها',
   );
-  String get searchJobsServices => _text(
-    'Search jobs, services...',
-    'ابحث عن وظائف وخدمات...',
-  );
+  String get searchJobsServices =>
+      _text('Search jobs, services...', 'ابحث عن وظائف وخدمات...');
   String get filters => _text('Filters', 'الفلاتر');
+  String get filterWhat => _text('Filter what', 'ماذا تريد تصفيته');
+  String get showPosts => _text('Posts', 'المنشورات');
+  String get showWorkers => _text('Worker accounts', 'حسابات العمال');
   String get skill => _text('Skill', 'المهارة');
   String get sort => _text('Sort', 'الترتيب');
   String get apply => _text('Apply', 'تطبيق');
-  String get reset => _text('Reset', 'إعادة ضبط');
-  String get latestOpportunities => _text(
-    'Latest Opportunities',
-    'أحدث الفرص',
+  String get accept => _text('Accept', 'قبول');
+  String get endWork => _text('End Work', 'إنهاء العمل');
+  String get completedStatus => _text('Completed', 'مكتمل');
+  String get acceptedStatus => _text('Accepted', 'مقبول');
+  String get pendingStatus => _text('Pending', 'قيد الانتظار');
+  String get recommendWorker =>
+      _text('Recommend this worker?', 'هل توصي بهذا العامل؟');
+  String get recommendWorkerSubtitle => _text(
+    'Choose whether to recommend the worker when marking the job completed.',
+    'اختر ما إذا كنت توصي بالعامل عند إنهاء الوظيفة.',
   );
+  String get recommend => _text('Recommend', 'أوصي');
+  String get doNotRecommend => _text('Do not recommend', 'لا أوصي');
+  String get applicationAccepted =>
+      _text('Applicant accepted.', 'تم قبول المتقدم.');
+  String get applicationCompleted =>
+      _text('Work completed.', 'تم إنهاء العمل.');
+  String get reset => _text('Reset', 'إعادة ضبط');
+  String get latestOpportunities => _text('Latest Opportunities', 'أحدث الفرص');
   String get demandsTab => _text('Applications', 'الطلبات');
   String get applicantsTitle => _text('Applicants', 'المتقدمون');
-  String applicantsCount(int count) => _text(
-    '$count applicant${count == 1 ? '' : 's'}',
-    '$count متقدم',
-  );
+  String applicantsCount(int count) =>
+      _text('$count applicant${count == 1 ? '' : 's'}', '$count متقدم');
   String sortBy(String mode) => _text(
     'Sort by: ${translateCanonicalValue(mode)}',
     'ترتيب حسب: ${translateCanonicalValue(mode)}',
@@ -292,19 +250,15 @@ class AppStrings {
   String get budget => _text('Budget', 'الميزانية');
 
   String get messages => _text('Messages', 'الرسائل');
-  String get searchConversations => _text(
-    'Search conversations...',
-    'ابحث في المحادثات...',
-  );
+  String get searchConversations =>
+      _text('Search conversations...', 'ابحث في المحادثات...');
   String get noMessagesYet => _text('No messages yet.', 'لا توجد رسائل بعد.');
   String get messageHint => _text('Message...', 'اكتب رسالة...');
   String get sendMessage => _text('Send message', 'إرسال رسالة');
 
   String get notificationsTitle => _text('Notifications', 'الإشعارات');
-  String get noNotificationsYet => _text(
-    'No notifications yet.',
-    'لا توجد إشعارات بعد.',
-  );
+  String get noNotificationsYet =>
+      _text('No notifications yet.', 'لا توجد إشعارات بعد.');
   String get unableLoadApplicationsNow => _text(
     'Unable to load applications right now.',
     'تعذر تحميل الطلبات الآن.',
@@ -315,62 +269,42 @@ class AppStrings {
   String get jobDescription => _text('Job Description', 'وصف الوظيفة');
   String get requiredSkills => _text('Required Skills', 'المهارات المطلوبة');
   String get salaryRangeDa => _text('Salary Range (DA)', 'الراتب (دج)');
-  String get jobVisualsOptional => _text(
-    'Job Visuals (Optional)',
-    'صور الوظيفة (اختياري)',
-  );
-  String get jobTitleHint => _text(
-    'e.g. Senior Mason or Electrician',
-    'مثلا: بنّاء أو كهربائي محترف',
-  );
+  String get jobVisualsOptional =>
+      _text('Job Visuals (Optional)', 'صور الوظيفة (اختياري)');
+  String get jobTitleHint =>
+      _text('e.g. Senior Mason or Electrician', 'مثلا: بنّاء أو كهربائي محترف');
   String get jobDescriptionHint => _text(
     'Describe the responsibilities and requirements...',
     'صف المسؤوليات والمتطلبات...',
   );
-  String get requiredSkillsHint => _text(
-    'e.g. Plumbing, Fast Typing',
-    'مثلا: سباكة، سرعة في الكتابة',
-  );
-  String get salaryRangeHint => _text(
-    'e.g. 40,000 - 60,000',
-    'مثلا: 40,000 - 60,000',
-  );
+  String get requiredSkillsHint =>
+      _text('e.g. Plumbing, Fast Typing', 'مثلا: سباكة، سرعة في الكتابة');
+  String get salaryRangeHint =>
+      _text('e.g. 40,000 - 60,000', 'مثلا: 40,000 - 60,000');
   String get chooseCategory => _text('Choose a category', 'اختر فئة');
   String get publishJobPost => _text('Publish Job Post', 'نشر الوظيفة');
-  String get savingToFirebase => _text(
-    'Saving to Firebase...',
-    'جار الحفظ في Firebase...',
-  );
-  String get employerTermsPrefix => _text(
-    'By posting, you agree to our ',
-    'بنشر الوظيفة فإنك توافق على ',
-  );
-  String get employerTermsLink => _text(
-    'Employer Terms of Service.',
-    'شروط خدمة أصحاب العمل.',
-  );
+  String get savingToFirebase =>
+      _text('Saving to Firebase...', 'جار الحفظ في Firebase...');
+  String get employerTermsPrefix =>
+      _text('By posting, you agree to our ', 'بنشر الوظيفة فإنك توافق على ');
+  String get employerTermsLink =>
+      _text('Employer Terms of Service.', 'شروط خدمة أصحاب العمل.');
   String get employerTipTitle => _text('Employer Tip', 'نصيحة لصاحب العمل');
   String get employerTipBody => _text(
     'Posts with detailed descriptions and images get more qualified applicants.',
     'الوظائف التي تحتوي على وصف مفصل وصور تحصل على مرشحين أكثر جودة.',
   );
-  String get clickToUploadImages => _text(
-    'Click to upload images',
-    'اضغط لرفع الصور',
-  );
+  String get clickToUploadImages =>
+      _text('Click to upload images', 'اضغط لرفع الصور');
   String get addMoreImages => _text('Add more images', 'أضف المزيد من الصور');
-  String get openFilesUploadImages => _text(
-    'Open your files and upload images',
-    'افتح الملفات وارفع الصور',
-  );
+  String get openFilesUploadImages =>
+      _text('Open your files and upload images', 'افتح الملفات وارفع الصور');
   String imageCountUploaded(int count) => _text(
     '$count image${count == 1 ? '' : 's'} uploaded',
     'تم رفع $count صورة',
   );
-  String get uploadingImages => _text(
-    'Uploading images...',
-    'جار رفع الصور...',
-  );
+  String get uploadingImages =>
+      _text('Uploading images...', 'جار رفع الصور...');
 
   String get comments => _text('Comments', 'التعليقات');
   String get comment => _text('Comment', 'تعليق');
@@ -393,26 +327,18 @@ class AppStrings {
   String get step1Of2 => _text('Step 1 of 2', 'الخطوة 1 من 2');
   String get step2Of3 => _text('Step 2 of 3', 'الخطوة 2 من 3');
   String get selectYourRole => _text('Select your role', 'اختر دورك');
-  String get continueToProfile => _text(
-    'Continue to profile',
-    'المتابعة إلى الملف',
-  );
+  String get continueToProfile =>
+      _text('Continue to profile', 'المتابعة إلى الملف');
   String get continueLabel => _text('Continue', 'متابعة');
-  String get pickAccountType => _text(
-    'Pick account type.',
-    'اختر نوع الحساب.',
-  );
-  String get chooseWorkerOrEmployer => _text(
-    'Choose worker or employer.',
-    'اختر عامل أو صاحب عمل.',
-  );
+  String get pickAccountType => _text('Pick account type.', 'اختر نوع الحساب.');
+  String get chooseWorkerOrEmployer =>
+      _text('Choose worker or employer.', 'اختر عامل أو صاحب عمل.');
   String get worker => _text('Worker', 'عامل');
   String get employer => _text('Employer', 'صاحب عمل');
   String get workerProfile => _text('Worker profile', 'ملف العامل');
-  String get showcaseSkillsCertificates => _text(
-    'Showcase your skills and certificates.',
-    'اعرض مهاراتك وشهاداتك.',
-  );
+  String get workerAccounts => _text('Worker accounts', 'حسابات العمال');
+  String get showcaseSkillsCertificates =>
+      _text('Showcase your skills and certificates.', 'اعرض مهاراتك وشهاداتك.');
   String get clientReviews => _text('Client reviews', 'آراء العملاء');
   String get buildTrustVerifiedRatings => _text(
     'Build trust through verified ratings.',
@@ -428,10 +354,7 @@ class AppStrings {
     'Present your brand and hiring identity.',
     'اعرض هوية شركتك وطريقة التوظيف.',
   );
-  String get candidatePipeline => _text(
-    'Candidate pipeline',
-    'مسار المرشحين',
-  );
+  String get candidatePipeline => _text('Candidate pipeline', 'مسار المرشحين');
   String get reviewWorkersManageConversations => _text(
     'Review workers and manage conversations.',
     'راجع العمال وأدر المحادثات.',
@@ -443,10 +366,8 @@ class AppStrings {
   );
 
   String get completeProfile => _text('Complete Profile', 'أكمل الملف');
-  String get addYourInformation => _text(
-    'Add your information',
-    'أضف معلوماتك',
-  );
+  String get addYourInformation =>
+      _text('Add your information', 'أضف معلوماتك');
   String get fillBasicDetails => _text(
     'Fill in your basic details before uploading your CV.',
     'أدخل معلوماتك الأساسية قبل رفع السيرة الذاتية.',
@@ -454,27 +375,19 @@ class AppStrings {
   String get contact => _text('Contact', 'وسيلة الاتصال');
   String get place => _text('Place', 'المكان');
   String get continueToCv => _text('Continue to CV', 'المتابعة إلى السيرة');
-  String get enterYourFullName => _text(
-    'Enter your full name',
-    'أدخل اسمك الكامل',
-  );
+  String get enterYourFullName =>
+      _text('Enter your full name', 'أدخل اسمك الكامل');
   String get enterYourAgeExample => _text('25', '25');
   String get contactExample => _text('+213 555 00 00 00', '+213 555 00 00 00');
   String get placeExample => cityCountry;
 
   String get setupProfile => _text('Setup Profile', 'إعداد الملف');
-  String get employerProfileTitle => _text(
-    'Employer Profile',
-    'ملف صاحب العمل',
-  );
-  String get addEmployerInformation => _text(
-    'Add employer information',
-    'أضف معلومات صاحب العمل',
-  );
-  String get updateEmployerInformation => _text(
-    'Update employer information',
-    'تحديث معلومات صاحب العمل',
-  );
+  String get employerProfileTitle =>
+      _text('Employer Profile', 'ملف صاحب العمل');
+  String get addEmployerInformation =>
+      _text('Add employer information', 'أضف معلومات صاحب العمل');
+  String get updateEmployerInformation =>
+      _text('Update employer information', 'تحديث معلومات صاحب العمل');
   String get tellUsAboutCompany => _text(
     'Tell us a bit about your company to get started.',
     'أخبرنا قليلا عن شركتك للبدء.',
@@ -482,7 +395,8 @@ class AppStrings {
   String get employerName => _text('Employer name', 'اسم صاحب العمل');
   String get contactEmail => _text('Contact email', 'بريد التواصل');
   String get companyName => _text('Company name', 'اسم الشركة');
-  String get legalEntityName => _text('Legal entity name', 'اسم الكيان القانوني');
+  String get legalEntityName =>
+      _text('Legal entity name', 'اسم الكيان القانوني');
   String get domain => _text('Domain', 'المجال');
   String get selectIndustry => _text('Select industry', 'اختر المجال');
   String get updateLater => _text(
@@ -506,39 +420,29 @@ class AppStrings {
     'Choose up to 5 services you want to be matched with',
     'اختر حتى 5 خدمات تريد أن تتم مطابقتك معها',
   );
-  String selectedCountLabel(int selected, int max) => _text(
-    '$selected / $max selected',
-    '$selected / $max محدد',
-  );
+  String selectedCountLabel(int selected, int max) =>
+      _text('$selected / $max selected', '$selected / $max محدد');
   String get selectUpToFiveOnly => _text(
     'You can select up to 5 categories only',
     'يمكنك اختيار 5 فئات كحد أقصى',
   );
 
   String get workerCv => _text('Worker CV', 'سيرة العامل');
-  String get addCvOptional => _text(
-    'Add your CV (optional)',
-    'أضف سيرتك الذاتية (اختياري)',
-  );
+  String get addCvOptional =>
+      _text('Add your CV (optional)', 'أضف سيرتك الذاتية (اختياري)');
   String get manageCv => _text('Manage CV', 'إدارة السيرة الذاتية');
   String get uploadPdf => _text('Upload PDF', 'رفع PDF');
   String get uploadCv => _text('Upload CV', 'رفع السيرة الذاتية');
   String get replaceCv => _text('Replace CV', 'استبدال السيرة الذاتية');
   String get deleteCv => _text('Delete CV', 'حذف السيرة الذاتية');
   String get pdfFileName => _text('PDF file name', 'اسم ملف PDF');
-  String get validPdfRequired => _text(
-    'Please enter a valid PDF file',
-    'يرجى إدخال ملف PDF صالح',
-  );
+  String get validPdfRequired =>
+      _text('Please enter a valid PDF file', 'يرجى إدخال ملف PDF صالح');
   String get tapToUploadPdf => _text('Tap to upload PDF', 'اضغط لرفع PDF');
-  String get saveCvAndContinue => _text(
-    'Save CV and continue',
-    'حفظ السيرة والمتابعة',
-  );
-  String get noCvUploadedYet => _text(
-    'No CV uploaded yet.',
-    'لم يتم رفع سيرة ذاتية بعد.',
-  );
+  String get saveCvAndContinue =>
+      _text('Save CV and continue', 'حفظ السيرة والمتابعة');
+  String get noCvUploadedYet =>
+      _text('No CV uploaded yet.', 'لم يتم رفع سيرة ذاتية بعد.');
   String get cvUploadedToStorage => _text(
     'CV uploaded to Firebase Storage.',
     'تم رفع السيرة الذاتية إلى Firebase Storage.',
@@ -550,18 +454,16 @@ class AppStrings {
   String get addNav => _text('Add', 'إضافة');
   String get profileNav => _text('Profile', 'الملف');
 
-  String get employerProfileSubtitle => _text(
-    'Employer profile',
-    'ملف صاحب العمل',
-  );
+  String get employerProfileSubtitle =>
+      _text('Employer profile', 'ملف صاحب العمل');
   String get workerProfileSubtitle => _text('Worker profile', 'ملف العامل');
   String get posts => _text('Posts', 'المنشورات');
+  String get noWorkersToShowYet =>
+      _text('No worker accounts to show yet.', 'لا توجد حسابات عمال لعرضها بعد.');
   String get work => _text('Work', 'الأعمال');
   String get reviews => _text('Reviews', 'التقييمات');
-  String get noPostsToShowYet => _text(
-    'No posts to show yet.',
-    'لا توجد منشورات لعرضها بعد.',
-  );
+  String get noPostsToShowYet =>
+      _text('No posts to show yet.', 'لا توجد منشورات لعرضها بعد.');
 
   String get commentSampleQuestion => _text(
     'Is transport provided for this job?',
@@ -591,14 +493,10 @@ class AppStrings {
     'Unable to open this conversation right now.',
     'تعذر فتح هذه المحادثة الآن.',
   );
-  String get unableLogoutNow => _text(
-    'Unable to log out right now.',
-    'تعذر تسجيل الخروج الآن.',
-  );
-  String get unableUploadImagesNow => _text(
-    'Unable to upload images right now.',
-    'تعذر رفع الصور الآن.',
-  );
+  String get unableLogoutNow =>
+      _text('Unable to log out right now.', 'تعذر تسجيل الخروج الآن.');
+  String get unableUploadImagesNow =>
+      _text('Unable to upload images right now.', 'تعذر رفع الصور الآن.');
   String get unableUploadProfilePictureNow => _text(
     'Unable to upload the profile picture right now.',
     'تعذر رفع الصورة الشخصية الآن.',
@@ -607,10 +505,8 @@ class AppStrings {
     'Unable to upload the CV right now.',
     'تعذر رفع السيرة الذاتية الآن.',
   );
-  String get unableSaveProfileNow => _text(
-    'Unable to save your profile right now.',
-    'تعذر حفظ ملفك الآن.',
-  );
+  String get unableSaveProfileNow =>
+      _text('Unable to save your profile right now.', 'تعذر حفظ ملفك الآن.');
   String get unableSaveEmployerInfoNow => _text(
     'Unable to save employer information right now.',
     'تعذر حفظ معلومات صاحب العمل الآن.',
@@ -747,6 +643,10 @@ class AppStrings {
         return _text('New rating', 'تقييم جديد');
       case 'New match':
         return _text('New match', 'تطابق جديد');
+      case 'Application update':
+        return _text('Application update', 'تحديث الطلب');
+      case 'New application':
+        return _text('New application', 'طلب جديد');
       case 'site ops':
         return _text('Site Ops', 'عمليات الموقع');
       case 'welding':
@@ -763,6 +663,56 @@ class AppStrings {
   }
 
   String translateNotificationSubtitle(String value) {
+    final newMessageWithPreview = RegExp(r'^(.+?):\s(.+)$').firstMatch(
+      value.trim(),
+    );
+    if (newMessageWithPreview != null) {
+      final sender = newMessageWithPreview.group(1)!.trim();
+      final preview = newMessageWithPreview.group(2)!.trim();
+      return _text(
+        '$sender: $preview',
+        'رسالة من $sender: $preview',
+      );
+    }
+
+    final newMessageNoPreview = RegExp(
+      r'^(.+?) sent you a message\.$',
+    ).firstMatch(value.trim());
+    if (newMessageNoPreview != null) {
+      final sender = newMessageNoPreview.group(1)!.trim();
+      return _text(
+        '$sender sent you a message.',
+        'أرسل لك $sender رسالة.',
+      );
+    }
+
+    final newApplication = RegExp(
+      r'^(.+?) applied for "(.+)"\.$',
+    ).firstMatch(value.trim());
+    if (newApplication != null) {
+      final applicant = newApplication.group(1)!.trim();
+      final offerTitle = newApplication.group(2)!.trim();
+      return _text(
+        '$applicant applied for "$offerTitle".',
+        'تقدم $applicant إلى "$offerTitle".',
+      );
+    }
+
+    final applicationStatus = RegExp(
+      r'^(.+?) marked "(.+)" as (accepted|completed)\.$',
+    ).firstMatch(value.trim());
+    if (applicationStatus != null) {
+      final employer = applicationStatus.group(1)!.trim();
+      final offerTitle = applicationStatus.group(2)!.trim();
+      final status = applicationStatus.group(3)!.trim() == 'accepted'
+          ? acceptedStatus
+          : completedStatus;
+      return _text(
+        '$employer marked "$offerTitle" as ${applicationStatus.group(3)!.trim()}.',
+        'قام $employer بتحديث "$offerTitle" إلى $status.',
+      );
+    }
+
     switch (value.trim()) {
       case 'Atlas Build sent you a project update.':
         return _text(
@@ -870,6 +820,122 @@ class AppStrings {
         return newest;
       case 'Budget':
         return budget;
+      case 'Adrar':
+        return _text('Adrar', 'أدرار');
+      case 'Chlef':
+        return _text('Chlef', 'الشلف');
+      case 'Laghouat':
+        return _text('Laghouat', 'الأغواط');
+      case 'Oum El Bouaghi':
+        return _text('Oum El Bouaghi', 'أم البواقي');
+      case 'Batna':
+        return _text('Batna', 'باتنة');
+      case 'Béjaïa':
+        return _text('Béjaïa', 'بجاية');
+      case 'Biskra':
+        return _text('Biskra', 'بسكرة');
+      case 'Béchar':
+        return _text('Béchar', 'بشار');
+      case 'Blida':
+        return _text('Blida', 'البليدة');
+      case 'Bouira':
+        return _text('Bouira', 'البويرة');
+      case 'Tamanrasset':
+        return _text('Tamanrasset', 'تمنراست');
+      case 'Tébessa':
+        return _text('Tébessa', 'تبسة');
+      case 'Tlemcen':
+        return _text('Tlemcen', 'تلمسان');
+      case 'Tiaret':
+        return _text('Tiaret', 'تيارت');
+      case 'Tizi Ouzou':
+        return _text('Tizi Ouzou', 'تيزي وزو');
+      case 'Algiers':
+        return _text('Algiers', 'الجزائر');
+      case 'Djelfa':
+        return _text('Djelfa', 'الجلفة');
+      case 'Jijel':
+        return _text('Jijel', 'جيجل');
+      case 'Sétif':
+        return _text('Sétif', 'سطيف');
+      case 'Saïda':
+        return _text('Saïda', 'سعيدة');
+      case 'Skikda':
+        return _text('Skikda', 'سكيكدة');
+      case 'Sidi Bel Abbès':
+        return _text('Sidi Bel Abbès', 'سيدي بلعباس');
+      case 'Annaba':
+        return _text('Annaba', 'عنابة');
+      case 'Guelma':
+        return _text('Guelma', 'قالمة');
+      case 'Constantine':
+        return _text('Constantine', 'قسنطينة');
+      case 'Médéa':
+        return _text('Médéa', 'المدية');
+      case 'Mostaganem':
+        return _text('Mostaganem', 'مستغانم');
+      case "M'Sila":
+        return _text("M'Sila", 'المسيلة');
+      case 'Mascara':
+        return _text('Mascara', 'معسكر');
+      case 'Ouargla':
+        return _text('Ouargla', 'ورقلة');
+      case 'El Bayadh':
+        return _text('El Bayadh', 'البيض');
+      case 'Illizi':
+        return _text('Illizi', 'إليزي');
+      case 'Bordj Bou Arréridj':
+        return _text('Bordj Bou Arréridj', 'برج بوعريريج');
+      case 'Boumerdès':
+        return _text('Boumerdès', 'بومرداس');
+      case 'El Tarf':
+        return _text('El Tarf', 'الطارف');
+      case 'Tindouf':
+        return _text('Tindouf', 'تندوف');
+      case 'Tissemsilt':
+        return _text('Tissemsilt', 'تيسمسيلت');
+      case 'El Oued':
+        return _text('El Oued', 'الوادي');
+      case 'Khenchela':
+        return _text('Khenchela', 'خنشلة');
+      case 'Souk Ahras':
+        return _text('Souk Ahras', 'سوق أهراس');
+      case 'Tipaza':
+        return _text('Tipaza', 'تيبازة');
+      case 'Mila':
+        return _text('Mila', 'ميلة');
+      case 'Aïn Defla':
+        return _text('Aïn Defla', 'عين الدفلى');
+      case 'Naâma':
+        return _text('Naâma', 'النعامة');
+      case 'Aïn Témouchent':
+        return _text('Aïn Témouchent', 'عين تموشنت');
+      case 'Ghardaïa':
+        return _text('Ghardaïa', 'غرداية');
+      case 'Relizane':
+        return _text('Relizane', 'غليزان');
+      case "El M'Ghair":
+        return _text("El M'Ghair", 'المغير');
+      case 'El Meniaa':
+        return _text('El Meniaa', 'المنيعة');
+      case 'Ouled Djellal':
+        return _text('Ouled Djellal', 'أولاد جلال');
+      case 'Boughezoul':
+        return _text('Boughezoul', 'بوقزول');
+      case 'Béni Abbès':
+        return _text('Béni Abbès', 'بني عباس');
+      case 'Timimoun':
+        return _text('Timimoun', 'تيميمون');
+      case 'Bordj Badji Mokhtar':
+        return _text('Bordj Badji Mokhtar', 'برج باجي مختار');
+      case 'In Salah':
+        return _text('In Salah', 'إن صالح');
+      case 'In Guezzam':
+        return _text('In Guezzam', 'إن قزام');
+      case 'Touggourt':
+        return _text('Touggourt', 'تقرت');
+      case 'Djanet':
+        return _text('Djanet', 'جانت');
       default:
         return value;
     }

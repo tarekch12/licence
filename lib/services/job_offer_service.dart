@@ -22,9 +22,31 @@ class JobOfferService {
       FirebaseFirestore.instance.collection('offres');
 
   Future<List<JobPost>> fetchOffers() async {
-    final snapshot = await _offres.orderBy('createdAtMs', descending: true).get();
+    final snapshot = await _offres
+        .orderBy('createdAtMs', descending: true)
+        .get();
     return snapshot.docs
         .map(FirestoreJobOffer.fromSnapshot)
+        .map((offer) => offer.toJobPost())
+        .toList(growable: false);
+  }
+
+  Future<List<JobPost>> fetchOffersByLocation(String location) async {
+    if (location.trim().isEmpty) {
+      return fetchOffers();
+    }
+
+    final normalizedLocation = _normalizeLocation(location);
+    final snapshot = await _offres
+        .orderBy('createdAtMs', descending: true)
+        .get();
+    return snapshot.docs
+        .map(FirestoreJobOffer.fromSnapshot)
+        .where(
+          (offer) =>
+              _normalizeLocation(offer.location).toLowerCase() ==
+              normalizedLocation.toLowerCase(),
+        )
         .map((offer) => offer.toJobPost())
         .toList(growable: false);
   }
@@ -33,7 +55,7 @@ class JobOfferService {
     required String title,
     required String description,
     required String category,
-    required String skills,
+    required List<String> skills,
     required String location,
     required String salary,
     required String images,
@@ -42,7 +64,7 @@ class JobOfferService {
     final normalizedDescription = description.trim();
     final normalizedCategory = category.trim();
     final normalizedLocation = location.trim();
-    final normalizedSkills = _splitCsv(skills);
+    final normalizedSkills = _normalizeSkills(skills);
     final normalizedImages = _splitCsv(images);
     final normalizedSalary = salary.trim();
 
@@ -58,7 +80,9 @@ class JobOfferService {
       throw const JobOfferValidationException('Select a category.');
     }
     if (normalizedSkills.isEmpty) {
-      throw const JobOfferValidationException('Add at least one required skill.');
+      throw const JobOfferValidationException(
+        'Add at least one required skill.',
+      );
     }
     if (PlacesService.instance.looksLikeCoordinates(normalizedLocation)) {
       throw const JobOfferValidationException('Enter the job location.');
@@ -84,16 +108,13 @@ class JobOfferService {
     required String title,
     required String description,
     required String category,
-    required String skills,
+    required List<String> skills,
     required String location,
     required String salary,
     required String images,
   }) async {
     final normalizedLocation = await PlacesService.instance
-        .normalizeLocationForStorage(
-      value: location,
-      languageCode: 'en',
-    );
+        .normalizeLocationForStorage(value: location, languageCode: 'en');
 
     validateDraft(
       title: title,
@@ -105,10 +126,10 @@ class JobOfferService {
       images: images,
     );
 
-    final skillList = <String>[
+    final skillList = <String>{
       category.trim(),
-      ..._splitCsv(skills),
-    ].toSet().toList(growable: false);
+      ..._normalizeSkills(skills),
+    }.toList(growable: false);
     final imageUrls = _splitCsv(images);
     final createdAtMs = DateTime.now().millisecondsSinceEpoch;
     final doc = _offres.doc();
@@ -145,6 +166,18 @@ class JobOfferService {
         .map((item) => item.trim())
         .where((item) => item.isNotEmpty)
         .toList(growable: false);
+  }
+
+  List<String> _normalizeSkills(List<String> values) {
+    return values
+        .map((item) => item.trim())
+        .where((item) => item.isNotEmpty)
+        .toSet()
+        .toList(growable: false);
+  }
+
+  String _normalizeLocation(String location) {
+    return location.trim().replaceAll(RegExp(r'\s+'), ' ');
   }
 
   bool _isSupportedUrl(String value) {

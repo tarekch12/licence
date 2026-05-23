@@ -4,7 +4,7 @@ import 'package:licence/models/social_models.dart';
 import 'package:licence/providers/language_providers.dart';
 import 'package:licence/screens/chat_screen.dart';
 import 'package:licence/services/conversation_service.dart';
-import 'package:licence/theme/dz_theme.dart';
+import 'package:licence/theme/app_theme.dart';
 
 class MessagesScreen extends StatefulWidget {
   const MessagesScreen({

@@ -15,6 +15,8 @@ class AppUser {
     required this.averageRating,
     required this.ratingCount,
     required this.completedJobs,
+    this.likes = 0,
+    this.dislikes = 0,
     this.categories = const [],
     this.cvFile,
     this.email = '',
@@ -35,6 +37,8 @@ class AppUser {
   final double averageRating;
   final int ratingCount;
   final int completedJobs;
+  final int likes;
+  final int dislikes;
   final List<String> categories;
   final String? cvFile;
   final String email;
@@ -54,6 +58,8 @@ class AppUser {
     double? averageRating,
     int? ratingCount,
     int? completedJobs,
+    int? likes,
+    int? dislikes,
     List<String>? categories,
     String? cvFile,
     String? email,
@@ -81,6 +87,8 @@ class AppUser {
       companyName: companyName ?? this.companyName,
       contactName: contactName ?? this.contactName,
       domain: domain ?? this.domain,
+      likes: likes ?? this.likes,
+      dislikes: dislikes ?? this.dislikes,
     );
   }
 }
@@ -141,7 +149,7 @@ class JobPost {
   }
 }
 
-enum NotificationType { message, like, comment, rating, jobMatch }
+enum NotificationType { message, like, comment, rating, jobMatch, application }
 
 class AppNotificationItem {
   const AppNotificationItem({
@@ -238,12 +246,12 @@ class RatingReview {
 
 class SearchResultItem {
   const SearchResultItem.job(this.post)
-      : user = null,
-        type = SearchResultType.job;
+    : user = null,
+      type = SearchResultType.job;
 
   const SearchResultItem.worker(this.user)
-      : post = null,
-        type = SearchResultType.worker;
+    : post = null,
+      type = SearchResultType.worker;
 
   final SearchResultType type;
   final JobPost? post;
@@ -281,9 +289,11 @@ class MockSocialData {
     skills: const ['Electrical', 'Maintenance', 'Delivery'],
     experience: '4 years experience',
     age: 25,
-    averageRating: 4.9,
-    ratingCount: 48,
-    completedJobs: 86,
+    averageRating: 0,
+    ratingCount: 0,
+    completedJobs: 0,
+    likes: 0,
+    dislikes: 0,
     categories: const ['Maintenance', 'Livraison', 'Transport'],
     email: 'yasmine@example.com',
     phone: '+213 555 00 00 00',
@@ -403,10 +413,12 @@ class MockSocialData {
       avatarUrl: avatarUrl == null || avatarUrl.trim().isEmpty
           ? currentEmployer.avatarUrl
           : avatarUrl.trim(),
-      location:
-          location.trim().isEmpty ? currentEmployer.location : location.trim(),
-      skills:
-          domain.trim().isEmpty ? currentEmployer.skills : <String>[domain.trim()],
+      location: location.trim().isEmpty
+          ? currentEmployer.location
+          : location.trim(),
+      skills: domain.trim().isEmpty
+          ? currentEmployer.skills
+          : <String>[domain.trim()],
       email: email ?? currentEmployer.email,
       companyName: companyName ?? currentEmployer.companyName,
       contactName: contactName ?? currentEmployer.contactName,
@@ -427,8 +439,8 @@ class MockSocialData {
             : profile.displayName,
         avatarUrl: profile.avatarUrl.isEmpty
             ? (fallbackAvatarUrl.trim().isEmpty
-                ? currentEmployer.avatarUrl
-                : fallbackAvatarUrl.trim())
+                  ? currentEmployer.avatarUrl
+                  : fallbackAvatarUrl.trim())
             : profile.avatarUrl,
         location: profile.location.isEmpty
             ? currentEmployer.location
@@ -443,30 +455,38 @@ class MockSocialData {
         contactName: profile.contactName.isEmpty
             ? currentEmployer.contactName
             : profile.contactName,
-        domain: profile.domain.isEmpty ? currentEmployer.domain : profile.domain,
+        domain: profile.domain.isEmpty
+            ? currentEmployer.domain
+            : profile.domain,
       );
       employers[0] = currentEmployer;
       return;
     }
 
-      currentWorker = currentWorker.copyWith(
+    currentWorker = currentWorker.copyWith(
       id: profile.uid,
       name: profile.displayName.isEmpty
           ? currentWorker.name
           : profile.displayName,
       avatarUrl: profile.avatarUrl.isEmpty
           ? (fallbackAvatarUrl.trim().isEmpty
-              ? currentWorker.avatarUrl
-              : fallbackAvatarUrl.trim())
+                ? currentWorker.avatarUrl
+                : fallbackAvatarUrl.trim())
           : profile.avatarUrl,
-      location:
-          profile.location.isEmpty ? currentWorker.location : profile.location,
+      location: profile.location.isEmpty
+          ? currentWorker.location
+          : profile.location,
       age: profile.age,
       phone: profile.phone.isEmpty ? currentWorker.phone : profile.phone,
       email: profile.email.isEmpty ? currentWorker.email : profile.email,
       experience: profile.experience.isEmpty
           ? currentWorker.experience
           : profile.experience,
+      averageRating: profile.averageRating,
+      ratingCount: profile.ratingCount,
+      completedJobs: profile.completedJobs,
+      likes: profile.likes,
+      dislikes: profile.dislikes,
       categories: profile.categories.isEmpty
           ? currentWorker.categories
           : List<String>.unmodifiable(profile.categories),
@@ -490,7 +510,7 @@ class MockSocialData {
         <String>[
           'https://picsum.photos/seed/dzservice1/900/700',
           'https://picsum.photos/seed/dzservice2/900/700',
-        ]
+        ],
       ),
       (
         employers[2],
@@ -499,7 +519,7 @@ class MockSocialData {
         ['Hospitality', 'Events', 'Teamwork'],
         'Algiers',
         null,
-        <String>['https://picsum.photos/seed/dzservice3/900/700']
+        <String>['https://picsum.photos/seed/dzservice3/900/700'],
       ),
       (
         currentEmployer,
@@ -512,7 +532,7 @@ class MockSocialData {
           'https://picsum.photos/seed/dzservice4/900/700',
           'https://picsum.photos/seed/dzservice5/900/700',
           'https://picsum.photos/seed/dzservice6/900/700',
-        ]
+        ],
       ),
     ];
 
@@ -647,6 +667,8 @@ class MockSocialData {
         return Icons.star_border_rounded;
       case NotificationType.jobMatch:
         return Icons.work_outline_rounded;
+      case NotificationType.application:
+        return Icons.assignment_turned_in_outlined;
     }
   }
 }

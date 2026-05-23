@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:licence/models/app_flow.dart';
+import 'package:licence/models/firebase_user_profile.dart';
 import 'package:licence/models/job_application.dart';
 import 'package:licence/models/social_models.dart';
 import 'package:licence/providers/language_providers.dart';
@@ -9,28 +12,26 @@ import 'package:licence/screens/current_user_profile_screen.dart';
 import 'package:licence/screens/home_feed_screen.dart';
 import 'package:licence/screens/messages_screen.dart';
 import 'package:licence/screens/notifications_screen.dart';
+import 'package:licence/screens/post_detail_screen.dart';
 import 'package:licence/screens/public_profile_screen.dart';
-import 'package:licence/services/auth_service.dart';
 import 'package:licence/services/application_service.dart';
+import 'package:licence/services/auth_service.dart';
 import 'package:licence/services/conversation_service.dart';
 import 'package:licence/services/job_offer_service.dart';
+import 'package:licence/services/notification_service.dart';
 import 'package:licence/services/storage_service.dart';
-import 'package:licence/theme/dz_theme.dart';
-import 'package:licence/widgets/app_scaffold.dart';
+import 'package:licence/services/user_profile_service.dart';
+import 'package:licence/theme/app_theme.dart';
 import 'package:licence/widgets/app_text_field.dart';
 import 'package:licence/widgets/bottom_navbar.dart';
 import 'package:licence/widgets/chat_item.dart';
 import 'package:licence/widgets/location_autocomplete_field.dart';
 import 'package:licence/widgets/map_location_link.dart';
-import 'package:licence/widgets/notification_icon.dart';
 import 'package:licence/widgets/profile_header.dart';
 import 'package:licence/widgets/rating_stars.dart';
 
 class AppShellScreen extends StatefulWidget {
-  const AppShellScreen({
-    super.key,
-    required this.accountType,
-  });
+  const AppShellScreen({super.key, required this.accountType});
 
   final AccountType accountType;
 
@@ -45,12 +46,15 @@ class _AppShellScreenState extends State<AppShellScreen> {
   late AppUser _currentUser;
   late List<JobPost> _posts;
   late List<JobApplication> _applications;
+  late List<AppUser> _workerAccounts;
   late List<AppNotificationItem> _notifications;
   late List<RatingReview> _reviews;
+  StreamSubscription<List<AppNotificationItem>>? _notificationsSubscription;
 
   int _currentIndex = 0;
   bool _isLoadingPosts = true;
   bool _isLoadingApplications = true;
+  bool _isLoadingWorkers = true;
   bool _isLoadingMorePosts = false;
 
   @override
@@ -61,14 +65,30 @@ class _AppShellScreenState extends State<AppShellScreen> {
         : MockSocialData.currentWorker;
     _posts = [];
     _applications = [];
-    _notifications = MockSocialData.buildNotifications();
+    _workerAccounts = [];
+    _notifications = [];
     _reviews = MockSocialData.buildReviews();
+    _notificationsSubscription = NotificationService.instance
+        .watchNotifications(_currentUser.id)
+        .listen((notifications) {
+          if (!mounted) {
+            return;
+          }
+          setState(() => _notifications = notifications);
+        });
     _loadPosts();
+    _loadApplications();
     if (widget.accountType == AccountType.poster) {
-      _loadApplications();
+      _loadWorkerAccounts();
     } else {
-      _isLoadingApplications = false;
+      _isLoadingWorkers = false;
     }
+  }
+
+  @override
+  void dispose() {
+    _notificationsSubscription?.cancel();
+    super.dispose();
   }
 
   void _showMessage(String message) {
@@ -114,15 +134,14 @@ class _AppShellScreenState extends State<AppShellScreen> {
   }
 
   Future<void> _loadApplications() async {
-    if (widget.accountType != AccountType.poster) {
-      return;
-    }
-
     try {
-      final applications =
-          await ApplicationService.instance.fetchEmployerApplications(
-        _currentUser.id,
-      );
+      final applications = widget.accountType == AccountType.poster
+          ? await ApplicationService.instance.fetchEmployerApplications(
+              _currentUser.id,
+            )
+          : await ApplicationService.instance.fetchApplicantApplications(
+              _currentUser.id,
+            );
       if (!mounted) {
         return;
       }
@@ -130,6 +149,7 @@ class _AppShellScreenState extends State<AppShellScreen> {
         _applications = applications;
         _isLoadingApplications = false;
       });
+      await _refreshCurrentUserProfile();
     } catch (_) {
       if (!mounted) {
         return;
@@ -139,10 +159,99 @@ class _AppShellScreenState extends State<AppShellScreen> {
     }
   }
 
+  AppUser _mapCandidateProfileToUser(
+    FirebaseUserProfile profile, {
+    String fallbackAvatarUrl = '',
+  }) {
+    final avatarUrl = profile.avatarUrl.trim().isEmpty
+        ? fallbackAvatarUrl.trim()
+        : profile.avatarUrl.trim();
+    final categories = List<String>.unmodifiable(profile.categories);
+    return AppUser(
+      id: profile.uid,
+      name: profile.displayName.trim().isEmpty
+          ? appStringsOf(context).worker
+          : profile.displayName.trim(),
+      role: AccountType.candidate,
+      avatarUrl: avatarUrl,
+      location: profile.location,
+      skills: categories,
+      experience: profile.experience.trim().isEmpty
+          ? appStringsOf(context).professional
+          : profile.experience.trim(),
+      age: profile.age ?? 0,
+      averageRating: profile.averageRating,
+      ratingCount: profile.ratingCount,
+      completedJobs: profile.completedJobs,
+      likes: profile.likes,
+      dislikes: profile.dislikes,
+      categories: categories,
+      cvFile: profile.cvFile,
+      email: profile.email,
+      phone: profile.phone,
+    );
+  }
+
+  Future<void> _loadWorkerAccounts() async {
+    if (widget.accountType != AccountType.poster) {
+      return;
+    }
+
+    try {
+      final profiles = await UserProfileService.instance
+          .fetchCandidateProfiles();
+      if (!mounted) {
+        return;
+      }
+
+      final workers = profiles
+          .map(_mapCandidateProfileToUser)
+          .toList(growable: false);
+
+      setState(() {
+        _workerAccounts = workers;
+        _isLoadingWorkers = false;
+      });
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _isLoadingWorkers = false);
+    }
+  }
+
+  Future<void> _refreshCurrentUserProfile() async {
+    final authUser = AuthService.instance.currentUser;
+    if (authUser == null) {
+      return;
+    }
+
+    final profile = await UserProfileService.instance.fetchProfile(
+      authUser.uid,
+    );
+    if (!mounted || profile == null) {
+      return;
+    }
+
+    MockSocialData.syncFromFirebaseProfile(
+      profile,
+      fallbackAvatarUrl: authUser.photoURL ?? '',
+    );
+    final syncedUser = widget.accountType == AccountType.poster
+        ? MockSocialData.currentEmployer
+        : MockSocialData.currentWorker;
+
+    setState(() {
+      _currentUser = syncedUser;
+      _posts = _mergeCurrentUserIntoOwnPosts(_posts);
+    });
+  }
+
   Future<void> _refreshPosts() async {
     await _loadPosts();
+    await _loadApplications();
     if (widget.accountType == AccountType.poster) {
-      await _loadApplications();
+      await _loadWorkerAccounts();
     }
   }
 
@@ -152,7 +261,7 @@ class _AppShellScreenState extends State<AppShellScreen> {
     required String title,
     required String description,
     required String category,
-    required String skills,
+    required List<String> skills,
     required String location,
     required String salary,
     required String images,
@@ -236,10 +345,7 @@ class _AppShellScreenState extends State<AppShellScreen> {
   }
 
   Future<void> _openNotifications() async {
-    setState(() {
-      _notifications =
-          _notifications.map((item) => item.copyWith(isRead: true)).toList();
-    });
+    await NotificationService.instance.markAllRead(_currentUser.id);
 
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -302,17 +408,85 @@ class _AppShellScreenState extends State<AppShellScreen> {
     }
 
     final canMessage =
-        widget.accountType == AccountType.candidate && user.id != _currentUser.id;
+        widget.accountType == AccountType.candidate &&
+        user.id != _currentUser.id;
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => PublicProfileScreen(
           user: user,
-          posts:
-              _posts.where((post) => post.employer.id == user.id).toList(),
+          posts: _posts.where((post) => post.employer.id == user.id).toList(),
           reviews: _reviews,
-          onMessageTap: canMessage ? () => _openConversationWithUser(user) : null,
+          onMessageTap: canMessage
+              ? () => _openConversationWithUser(user)
+              : null,
         ),
       ),
+    );
+  }
+
+  Future<void> _acceptApplicant(JobApplication application) async {
+    try {
+      await ApplicationService.instance.acceptApplication(application);
+      if (!mounted) {
+        return;
+      }
+      _showMessage(appStringsOf(context).applicationAccepted);
+      await _loadApplications();
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      _showMessage(appStringsOf(context).unableLoadApplicationsNow);
+    }
+  }
+
+  Future<void> _endWorkForApplicant(JobApplication application) async {
+    final strings = appStringsOf(context);
+    final recommended = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text(strings.recommendWorker),
+          content: Text(strings.recommendWorkerSubtitle),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(strings.doNotRecommend),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(strings.recommend),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (recommended == null) {
+      return;
+    }
+
+    try {
+      await ApplicationService.instance.completeApplication(
+        application: application,
+        recommended: recommended,
+      );
+      if (!mounted) {
+        return;
+      }
+      _showMessage(strings.applicationCompleted);
+      await _loadApplications();
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      _showMessage(strings.unableLoadApplicationsNow);
+    }
+  }
+
+  void _openPostDetail(JobPost post) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => PostDetailScreen(post: post)),
     );
   }
 
@@ -371,10 +545,8 @@ class _AppShellScreenState extends State<AppShellScreen> {
 
   Future<void> _openConversationWithUser(AppUser user) async {
     try {
-      final conversationId = await ConversationService.instance.ensureConversation(
-        currentUser: _currentUser,
-        peer: user,
-      );
+      final conversationId = await ConversationService.instance
+          .ensureConversation(currentUser: _currentUser, peer: user);
       if (!mounted) {
         return;
       }
@@ -411,6 +583,7 @@ class _AppShellScreenState extends State<AppShellScreen> {
         post: post,
         applicant: _currentUser,
       );
+      await _loadApplications();
       final conversationId = await ConversationService.instance
           .ensureConversation(currentUser: _currentUser, peer: post.employer);
       final strings = appStringsOf(context);
@@ -444,18 +617,15 @@ class _AppShellScreenState extends State<AppShellScreen> {
   }
 
   List<Widget> get _pages {
-    final notification = NotificationIcon(
-      unreadCount: _unreadNotifications,
-      onTap: _openNotifications,
-    );
-
     final pages = <Widget>[
       HomeFeedScreen(
         key: _homeKey,
         posts: _posts,
+        workerAccounts: _workerAccounts,
         applications: _applications,
         isLoading: _isLoadingPosts,
         isLoadingApplications: _isLoadingApplications,
+        isLoadingWorkers: _isLoadingWorkers,
         isLoadingMore: _isLoadingMorePosts,
         unreadCount: _unreadNotifications,
         currentUserId: _currentUser.id,
@@ -471,10 +641,10 @@ class _AppShellScreenState extends State<AppShellScreen> {
         onEmployerTap: (post) => _openPublicProfile(post.employer),
         onApplicantTap: _openPublicProfile,
         onApplicantMessageTap: _openConversationWithUser,
+        onAcceptApplication: _acceptApplicant,
+        onCompleteApplication: _endWorkForApplicant,
       ),
-      MessagesScreen(
-        currentUser: _currentUser,
-      ),
+      MessagesScreen(currentUser: _currentUser),
     ];
 
     if (widget.accountType == AccountType.poster) {
@@ -490,13 +660,16 @@ class _AppShellScreenState extends State<AppShellScreen> {
       CurrentUserProfileScreen(
         user: _currentUser,
         isEmployer: widget.accountType == AccountType.poster,
-        posts: _posts.where((post) => post.employer.id == _currentUser.id).toList(),
+        posts: _posts
+            .where((post) => post.employer.id == _currentUser.id)
+            .toList(),
         savedPosts: _savedPosts,
         reviews: _reviews,
         onUserChanged: _updateCurrentUser,
         onLogoutTap: () {
           _logoutToSignUp();
         },
+        onSavedPostTap: _openPostDetail,
       ),
     );
 
@@ -505,7 +678,7 @@ class _AppShellScreenState extends State<AppShellScreen> {
 
   void _handleNavTap(int index) {
     setState(() => _currentIndex = index);
-    if (widget.accountType == AccountType.poster && index == 0) {
+    if (index == 0) {
       _loadApplications();
     }
   }
@@ -522,17 +695,18 @@ class _AppShellScreenState extends State<AppShellScreen> {
       if (!mounted) {
         return;
       }
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        AppRoutes.sessionGate,
-        (route) => false,
-      );
+      Navigator.of(
+        context,
+      ).pushNamedAndRemoveUntil(AppRoutes.sessionGate, (route) => false);
     } catch (_) {
       if (!mounted) {
         return;
       }
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(appStringsOf(context).unableLogoutNow)));
+        ..showSnackBar(
+          SnackBar(content: Text(appStringsOf(context).unableLogoutNow)),
+        );
     }
   }
 
@@ -540,10 +714,7 @@ class _AppShellScreenState extends State<AppShellScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true,
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _pages,
-      ),
+      body: IndexedStack(index: _currentIndex, children: _pages),
       bottomNavigationBar: BottomNavbar(
         items: _navItems,
         currentIndex: _currentIndex,
@@ -555,10 +726,7 @@ class _AppShellScreenState extends State<AppShellScreen> {
 }
 
 class _MessagesTab extends StatelessWidget {
-  const _MessagesTab({
-    required this.conversations,
-    required this.onOpenChat,
-  });
+  const _MessagesTab({required this.conversations, required this.onOpenChat});
 
   final List<ConversationItem> conversations;
   final ValueChanged<ConversationItem> onOpenChat;
@@ -590,20 +758,18 @@ class _MessagesTab extends StatelessWidget {
 }
 
 class _CreatePostTab extends StatefulWidget {
-  const _CreatePostTab({
-    required this.onCreate,
-    required this.onBack,
-  });
+  const _CreatePostTab({required this.onCreate, required this.onBack});
 
   final Future<bool> Function({
     required String title,
     required String description,
     required String category,
-    required String skills,
+    required List<String> skills,
     required String location,
     required String salary,
     required String images,
-  }) onCreate;
+  })
+  onCreate;
   final VoidCallback onBack;
 
   @override
@@ -622,13 +788,37 @@ class _CreatePostTabState extends State<_CreatePostTab> {
     'Other',
   ];
 
+  static const Map<String, List<String>> _skillOptionsByCategory = {
+    'Construction': [
+      'Electrical',
+      'Safety',
+      'Welding',
+      'Painting',
+      'Finishing',
+      'Repair',
+    ],
+    'Maintenance': [
+      'Maintenance',
+      'Repair',
+      'Troubleshooting',
+      'Electrical',
+      'Plumbing',
+    ],
+    'Cleaning': ['Cleaning', 'Housekeeping', 'Laundry', 'Customer Service'],
+    'Delivery': ['Delivery', 'Transport', 'Customer Service', 'Teamwork'],
+    'Security': ['Security', 'Safety', 'Teamwork', 'Site Ops'],
+    'Hospitality': ['Hospitality', 'Events', 'Customer Service', 'Teamwork'],
+    'Technology': ['Technology', 'Design', 'Marketing', 'Troubleshooting'],
+    'Other': ['Customer Service', 'Teamwork', 'Transport', 'Design'],
+  };
+
   late final TextEditingController _titleController;
   late final TextEditingController _descriptionController;
-  late final TextEditingController _skillsController;
   late final TextEditingController _locationController;
   late final TextEditingController _salaryController;
   late final TextEditingController _imagesController;
   String? _selectedCategory;
+  final Set<String> _selectedSkills = <String>{};
   bool _isSubmitting = false;
   bool _isUploadingImages = false;
 
@@ -637,7 +827,6 @@ class _CreatePostTabState extends State<_CreatePostTab> {
     super.initState();
     _titleController = TextEditingController();
     _descriptionController = TextEditingController();
-    _skillsController = TextEditingController();
     _locationController = TextEditingController();
     _salaryController = TextEditingController();
     _imagesController = TextEditingController();
@@ -647,7 +836,6 @@ class _CreatePostTabState extends State<_CreatePostTab> {
   void dispose() {
     _titleController.dispose();
     _descriptionController.dispose();
-    _skillsController.dispose();
     _locationController.dispose();
     _salaryController.dispose();
     _imagesController.dispose();
@@ -659,17 +847,13 @@ class _CreatePostTabState extends State<_CreatePostTab> {
       return;
     }
 
-    final skills = <String>[
-      _skillsController.text.trim(),
-    ].where((value) => value.isNotEmpty).join(', ');
-
     setState(() => _isSubmitting = true);
 
     final isCreated = await widget.onCreate(
       title: _titleController.text.trim(),
       description: _descriptionController.text.trim(),
       category: (_selectedCategory ?? '').trim(),
-      skills: skills,
+      skills: _selectedSkills.toList(growable: false),
       location: _locationController.text.trim(),
       salary: _salaryController.text.trim(),
       images: _imagesController.text.trim(),
@@ -682,12 +866,12 @@ class _CreatePostTabState extends State<_CreatePostTab> {
     if (isCreated) {
       _titleController.clear();
       _descriptionController.clear();
-      _skillsController.clear();
       _locationController.clear();
       _salaryController.clear();
       _imagesController.clear();
       setState(() {
         _selectedCategory = null;
+        _selectedSkills.clear();
         _isSubmitting = false;
       });
       return;
@@ -741,7 +925,9 @@ class _CreatePostTabState extends State<_CreatePostTab> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(content: Text(strings.translateStorageMessage(error.message))),
+          SnackBar(
+            content: Text(strings.translateStorageMessage(error.message)),
+          ),
         );
     } catch (_) {
       if (!mounted) {
@@ -763,15 +949,16 @@ class _CreatePostTabState extends State<_CreatePostTab> {
       .where((value) => value.isNotEmpty)
       .length;
 
+  List<String> get _skillOptions {
+    return _skillOptionsByCategory[_selectedCategory] ?? const <String>[];
+  }
+
   InputDecoration _fieldDecoration(String hintText) {
     return InputDecoration(
       hintText: hintText,
       filled: true,
       fillColor: const Color(0xFFF3F6FB),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 16,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide.none,
@@ -782,15 +969,9 @@ class _CreatePostTabState extends State<_CreatePostTab> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(
-          color: DzColors.primary,
-          width: 1.3,
-        ),
+        borderSide: const BorderSide(color: DzColors.primary, width: 1.3),
       ),
-      hintStyle: const TextStyle(
-        color: Color(0xFFB3BAC7),
-        fontSize: 15,
-      ),
+      hintStyle: const TextStyle(color: Color(0xFFB3BAC7), fontSize: 15),
     );
   }
 
@@ -897,8 +1078,10 @@ class _CreatePostTabState extends State<_CreatePostTab> {
                                 label: strings.category,
                                 icon: Icons.category_outlined,
                                 child: DropdownButtonFormField<String>(
-                                  value: _selectedCategory,
-                                  decoration: _fieldDecoration(strings.chooseCategory),
+                                  initialValue: _selectedCategory,
+                                  decoration: _fieldDecoration(
+                                    strings.chooseCategory,
+                                  ),
                                   icon: const Icon(
                                     Icons.keyboard_arrow_down_rounded,
                                     color: Color(0xFF667085),
@@ -922,7 +1105,10 @@ class _CreatePostTabState extends State<_CreatePostTab> {
                                       )
                                       .toList(),
                                   onChanged: (value) {
-                                    setState(() => _selectedCategory = value);
+                                    setState(() {
+                                      _selectedCategory = value;
+                                      _selectedSkills.clear();
+                                    });
                                   },
                                 ),
                               ),
@@ -930,11 +1116,81 @@ class _CreatePostTabState extends State<_CreatePostTab> {
                               _CreatePostSection(
                                 label: strings.requiredSkills,
                                 icon: Icons.workspace_premium_outlined,
-                                child: TextField(
-                                  controller: _skillsController,
-                                  decoration: _fieldDecoration(
-                                    strings.requiredSkillsHint,
-                                  ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      strings.selectedCountLabel(
+                                        _selectedSkills.length,
+                                        5,
+                                      ),
+                                      style: const TextStyle(
+                                        color: Color(0xFF7E8798),
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    if (_selectedCategory == null)
+                                      Container(
+                                        width: double.infinity,
+                                        padding: const EdgeInsets.all(16),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFF3F6FB),
+                                          borderRadius: BorderRadius.circular(
+                                            16,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          strings.chooseCategory,
+                                          style: const TextStyle(
+                                            color: Color(0xFFB3BAC7),
+                                            fontSize: 15,
+                                          ),
+                                        ),
+                                      )
+                                    else
+                                      Wrap(
+                                        spacing: 10,
+                                        runSpacing: 10,
+                                        children: _skillOptions.map((skill) {
+                                          final isSelected = _selectedSkills
+                                              .contains(skill);
+                                          return FilterChip(
+                                            label: Text(
+                                              strings.translateCanonicalValue(
+                                                skill,
+                                              ),
+                                            ),
+                                            selected: isSelected,
+                                            onSelected: (selected) {
+                                              setState(() {
+                                                if (selected) {
+                                                  if (_selectedSkills.length >=
+                                                      5) {
+                                                    ScaffoldMessenger.of(
+                                                        context,
+                                                      )
+                                                      ..hideCurrentSnackBar()
+                                                      ..showSnackBar(
+                                                        SnackBar(
+                                                          content: Text(
+                                                            strings
+                                                                .selectUpToFiveOnly,
+                                                          ),
+                                                        ),
+                                                      );
+                                                    return;
+                                                  }
+                                                  _selectedSkills.add(skill);
+                                                } else {
+                                                  _selectedSkills.remove(skill);
+                                                }
+                                              });
+                                            },
+                                          );
+                                        }).toList(),
+                                      ),
+                                  ],
                                 ),
                               ),
                               const SizedBox(height: 16),
@@ -989,8 +1245,8 @@ class _CreatePostTabState extends State<_CreatePostTab> {
                                           strokeWidth: 2.2,
                                           valueColor:
                                               AlwaysStoppedAnimation<Color>(
-                                            Colors.white,
-                                          ),
+                                                Colors.white,
+                                              ),
                                         ),
                                       )
                                     : Text(
@@ -1011,35 +1267,11 @@ class _CreatePostTabState extends State<_CreatePostTab> {
                                   ),
                                 ),
                               ],
-                              const SizedBox(height: 14),
-                              Center(
-                                child: Text.rich(
-                                  TextSpan(
-                                    text: strings.employerTermsPrefix,
-                                    style: const TextStyle(
-                                      color: Color(0xFF7E8798),
-                                      fontSize: 13,
-                                      height: 1.4,
-                                    ),
-                                    children: [
-                                      TextSpan(
-                                        text: strings.employerTermsLink,
-                                        style: const TextStyle(
-                                          color: DzColors.primary,
-                                          fontWeight: FontWeight.w500,
-                                          decoration: TextDecoration.underline,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                              ),
                             ],
                           ),
                         ),
-                        const SizedBox(height: 24),
-                        const _EmployerTipCard(),
+                        // const SizedBox(height: 24),
+                        // const _EmployerTipCard(),
                       ],
                     ),
                   ),
@@ -1071,11 +1303,7 @@ class _CreatePostSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(
-              icon,
-              size: 18,
-              color: const Color(0xFF2D3442),
-            ),
+            Icon(icon, size: 18, color: const Color(0xFF2D3442)),
             const SizedBox(width: 10),
             Text(
               label,
@@ -1154,8 +1382,8 @@ class _UploadVisualsCard extends StatelessWidget {
                 isUploading
                     ? strings.uploadingImages
                     : imageCount == 0
-                        ? strings.clickToUploadImages
-                        : strings.addMoreImages,
+                    ? strings.clickToUploadImages
+                    : strings.addMoreImages,
                 style: const TextStyle(
                   color: Color(0xFF202532),
                   fontSize: 17,
@@ -1166,10 +1394,7 @@ class _UploadVisualsCard extends StatelessWidget {
               Text(
                 subtitle,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Color(0xFF8B94A7),
-                  fontSize: 13,
-                ),
+                style: const TextStyle(color: Color(0xFF8B94A7), fontSize: 13),
               ),
             ],
           ),
@@ -1316,7 +1541,8 @@ class _SearchTabState extends State<_SearchTab>
       final matchesSkill =
           _skill == 'All' || normalized.contains(_skill.toLowerCase());
       final matchesExperience =
-          _experience == 'All' || normalized.contains(_experience.toLowerCase());
+          _experience == 'All' ||
+          normalized.contains(_experience.toLowerCase());
       final matchesLocation =
           _location == 'All' || normalized.contains(_location.toLowerCase());
 
@@ -1354,7 +1580,7 @@ class _SearchTabState extends State<_SearchTab>
                   'Electrical',
                   'Repair',
                   'Events',
-                  'Cleaning'
+                  'Cleaning',
                 ],
                 onChanged: (value) => setState(() => _skill = value),
               ),
@@ -1373,7 +1599,13 @@ class _SearchTabState extends State<_SearchTab>
               child: _FilterDropdown(
                 label: 'Location',
                 value: _location,
-                options: const ['All', 'Algiers', 'Oran', 'Constantine', 'Setif'],
+                options: const [
+                  'All',
+                  'Algiers',
+                  'Oran',
+                  'Constantine',
+                  'Setif',
+                ],
                 onChanged: (value) => setState(() => _location = value),
               ),
             ),
@@ -1432,8 +1664,9 @@ class _SearchTabState extends State<_SearchTab>
                               children: [
                                 CircleAvatar(
                                   radius: 25,
-                                  backgroundImage:
-                                      NetworkImage(result.user!.avatarUrl),
+                                  backgroundImage: NetworkImage(
+                                    result.user!.avatarUrl,
+                                  ),
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
@@ -1461,7 +1694,10 @@ class _SearchTabState extends State<_SearchTab>
                                         spacing: 8,
                                         runSpacing: 8,
                                         children: result.user!.skills
-                                            .map((skill) => Chip(label: Text(skill)))
+                                            .map(
+                                              (skill) =>
+                                                  Chip(label: Text(skill)),
+                                            )
                                             .toList(),
                                       ),
                                     ],
@@ -1620,10 +1856,7 @@ class _ProfileTab extends StatelessWidget {
                 const SizedBox(height: 10),
                 Text(
                   review.comment,
-                  style: const TextStyle(
-                    color: DzColors.muted,
-                    height: 1.4,
-                  ),
+                  style: const TextStyle(color: DzColors.muted, height: 1.4),
                 ),
               ],
             ),
@@ -1719,10 +1952,7 @@ class _RatingComposerState extends State<_RatingComposer> {
         children: [
           const Text(
             'Rate recent work',
-            style: TextStyle(
-              color: DzColors.text,
-              fontWeight: FontWeight.w700,
-            ),
+            style: TextStyle(color: DzColors.text, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
           RatingStars(
@@ -1762,7 +1992,7 @@ class _FilterDropdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DropdownButtonFormField<String>(
-      value: value,
+      initialValue: value,
       decoration: InputDecoration(labelText: label),
       items: options
           .map(
@@ -1782,10 +2012,7 @@ class _FilterDropdown extends StatelessWidget {
 }
 
 class _CommentRow extends StatelessWidget {
-  const _CommentRow({
-    required this.name,
-    required this.text,
-  });
+  const _CommentRow({required this.name, required this.text});
 
   final String name;
   final String text;
@@ -1833,10 +2060,7 @@ class _EmptyCard extends StatelessWidget {
       ),
       child: Text(
         message,
-        style: const TextStyle(
-          color: DzColors.muted,
-          fontSize: 14,
-        ),
+        style: const TextStyle(color: DzColors.muted, fontSize: 14),
       ),
     );
   }

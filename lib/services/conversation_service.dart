@@ -3,6 +3,7 @@ import 'package:licence/models/app_flow.dart';
 import 'package:licence/models/firebase_user_profile.dart';
 import 'package:licence/models/firestore_conversation.dart';
 import 'package:licence/models/social_models.dart';
+import 'package:licence/services/notification_service.dart';
 import 'package:licence/services/user_profile_service.dart';
 
 class ConversationService {
@@ -189,6 +190,12 @@ class ConversationService {
       'unreadCounts.${currentUser.id}': 0,
       'unreadCounts.${peer.id}': FieldValue.increment(1),
     });
+
+    await NotificationService.instance.createMessageNotification(
+      receiverId: peer.id,
+      senderName: currentUser.name,
+      messagePreview: normalizedText,
+    );
   }
 
   Future<void> markConversationRead({

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:licence/models/social_models.dart';
 import 'package:licence/providers/language_providers.dart';
 import 'package:licence/services/conversation_service.dart';
-import 'package:licence/theme/dz_theme.dart';
+import 'package:licence/theme/app_theme.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({

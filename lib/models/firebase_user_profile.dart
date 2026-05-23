@@ -18,6 +18,11 @@ class FirebaseUserProfile {
     this.age,
     this.categories = const [],
     this.cvFile = '',
+    this.averageRating = 0,
+    this.ratingCount = 0,
+    this.completedJobs = 0,
+    this.likes = 0,
+    this.dislikes = 0,
   });
 
   final String uid;
@@ -36,6 +41,11 @@ class FirebaseUserProfile {
   final int? age;
   final List<String> categories;
   final String cvFile;
+  final double averageRating;
+  final int ratingCount;
+  final int completedJobs;
+  final int likes;
+  final int dislikes;
 
   factory FirebaseUserProfile.fromMap(
     String uid,
@@ -65,6 +75,11 @@ class FirebaseUserProfile {
           .where((value) => value.isNotEmpty)
           .toList(growable: false)),
       cvFile: (data['cvFile'] as String? ?? '').trim(),
+      averageRating: (data['averageRating'] as num?)?.toDouble() ?? 0,
+      ratingCount: (data['ratingCount'] as num?)?.toInt() ?? 0,
+      completedJobs: (data['completedJobs'] as num?)?.toInt() ?? 0,
+      likes: (data['likes'] as num?)?.toInt() ?? 0,
+      dislikes: (data['dislikes'] as num?)?.toInt() ?? 0,
     );
   }
 }

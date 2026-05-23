@@ -3,17 +3,20 @@ import 'package:licence/models/app_flow.dart';
 import 'package:licence/models/job_application.dart';
 import 'package:licence/models/social_models.dart';
 import 'package:licence/providers/language_providers.dart';
-import 'package:licence/theme/dz_theme.dart';
+import 'package:licence/theme/app_theme.dart';
 import 'package:licence/widgets/map_location_link.dart';
+import 'package:licence/widgets/notification_icon.dart';
 import 'package:licence/widgets/post_card.dart';
 
 class HomeFeedScreen extends StatefulWidget {
   const HomeFeedScreen({
     super.key,
     required this.posts,
+    this.workerAccounts = const <AppUser>[],
     this.applications = const <JobApplication>[],
     required this.isLoading,
     this.isLoadingApplications = false,
+    this.isLoadingWorkers = false,
     required this.isLoadingMore,
     required this.unreadCount,
     required this.onNotificationTap,
@@ -27,14 +30,18 @@ class HomeFeedScreen extends StatefulWidget {
     required this.onEmployerTap,
     this.onApplicantTap,
     this.onApplicantMessageTap,
+    this.onAcceptApplication,
+    this.onCompleteApplication,
     required this.currentUserId,
     required this.currentUserRole,
   });
 
   final List<JobPost> posts;
+  final List<AppUser> workerAccounts;
   final List<JobApplication> applications;
   final bool isLoading;
   final bool isLoadingApplications;
+  final bool isLoadingWorkers;
   final bool isLoadingMore;
   final int unreadCount;
   final VoidCallback onNotificationTap;
@@ -48,6 +55,8 @@ class HomeFeedScreen extends StatefulWidget {
   final ValueChanged<JobPost> onEmployerTap;
   final ValueChanged<AppUser>? onApplicantTap;
   final ValueChanged<AppUser>? onApplicantMessageTap;
+  final Future<void> Function(JobApplication)? onAcceptApplication;
+  final Future<void> Function(JobApplication)? onCompleteApplication;
   final String currentUserId;
   final AccountType currentUserRole;
 
@@ -78,6 +87,7 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
   String _selectedLocation = 'All';
   String _sortMode = 'Newest';
   int _employerTabIndex = 0;
+  _EmployerBrowseTarget _employerBrowseTarget = _EmployerBrowseTarget.posts;
 
   @override
   void initState() {
@@ -105,27 +115,85 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
     return widget.onRefresh();
   }
 
+  String _normalizeLocation(String location) {
+    return location.trim().replaceAll(RegExp(r'\s+'), ' ');
+  }
+
+  String _provinceFromLocation(String location) {
+    final normalized = _normalizeLocation(location);
+    return normalized.split(',').first.trim();
+  }
+
+  static const List<String> _algerianProvinces = [
+    'Adrar',
+    'Chlef',
+    'Laghouat',
+    'Oum El Bouaghi',
+    'Batna',
+    'Béjaïa',
+    'Biskra',
+    'Béchar',
+    'Blida',
+    'Bouira',
+    'Tamanrasset',
+    'Tébessa',
+    'Tlemcen',
+    'Tiaret',
+    'Tizi Ouzou',
+    'Algiers',
+    'Djelfa',
+    'Jijel',
+    'Sétif',
+    'Saïda',
+    'Skikda',
+    'Sidi Bel Abbès',
+    'Annaba',
+    'Guelma',
+    'Constantine',
+    'Médéa',
+    'Mostaganem',
+    "M'Sila",
+    'Mascara',
+    'Ouargla',
+    'El Bayadh',
+    'Illizi',
+    'Bordj Bou Arréridj',
+    'Boumerdès',
+    'El Tarf',
+    'Tindouf',
+    'Tissemsilt',
+    'El Oued',
+    'Khenchela',
+    'Souk Ahras',
+    'Tipaza',
+    'Mila',
+    'Aïn Defla',
+    'Naâma',
+    'Aïn Témouchent',
+    'Ghardaïa',
+    'Relizane',
+    "El M'Ghair",
+    'El Meniaa',
+    'Ouled Djellal',
+    'Boughezoul',
+    'Béni Abbès',
+    'Timimoun',
+    'Bordj Badji Mokhtar',
+    'In Salah',
+    'In Guezzam',
+    'Touggourt',
+    'Djanet',
+  ];
+
   List<String> get _locations {
-    if (widget.posts.isEmpty) {
-      return const <String>['All'];
-    }
-    final items = <String>{'All'};
-    for (final post in widget.posts) {
-      final location = post.location.trim();
-      if (location.isNotEmpty) {
-        items.add(location);
-      }
-    }
-    return items.toList(growable: false);
+    final locationsList = <String>['All'];
+    locationsList.addAll(_algerianProvinces);
+    return locationsList;
   }
 
   List<JobPost> get _visiblePosts {
     final query = _queryController.text.trim().toLowerCase();
-    final sourcePosts = widget.currentUserRole == AccountType.poster
-        ? widget.posts
-              .where((post) => post.employer.id == widget.currentUserId)
-              .toList(growable: false)
-        : widget.posts;
+    final sourcePosts = widget.posts;
 
     final posts = sourcePosts
         .where((post) {
@@ -140,9 +208,15 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                 (skill) =>
                     skill.toLowerCase() == _selectedCategory.toLowerCase(),
               );
+          final normalizedPostProvince = _provinceFromLocation(
+            post.location,
+          ).toLowerCase();
+          final normalizedSelectedLocation = _normalizeLocation(
+            _selectedLocation,
+          ).toLowerCase();
           final matchesLocation =
               _selectedLocation == 'All' ||
-              post.location.toLowerCase() == _selectedLocation.toLowerCase();
+              normalizedPostProvince == normalizedSelectedLocation;
           return matchesQuery && matchesCategory && matchesLocation;
         })
         .toList(growable: false);
@@ -154,6 +228,37 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
     }
 
     return posts;
+  }
+
+  List<AppUser> get _visibleWorkers {
+    final query = _queryController.text.trim().toLowerCase();
+
+    return widget.workerAccounts.where((worker) {
+      final matchesQuery =
+          query.isEmpty ||
+          '${worker.name} ${worker.location} ${worker.categories.join(' ')} ${worker.skills.join(' ')}'
+              .toLowerCase()
+              .contains(query);
+      final matchesCategory =
+          _selectedCategory == 'All' ||
+          worker.categories.any(
+            (category) =>
+                category.toLowerCase() == _selectedCategory.toLowerCase(),
+          ) ||
+          worker.skills.any(
+            (skill) => skill.toLowerCase() == _selectedCategory.toLowerCase(),
+          );
+      final normalizedWorkerProvince = _provinceFromLocation(
+        worker.location,
+      ).toLowerCase();
+      final normalizedSelectedLocation = _normalizeLocation(
+        _selectedLocation,
+      ).toLowerCase();
+      final matchesLocation =
+          _selectedLocation == 'All' ||
+          normalizedWorkerProvince == normalizedSelectedLocation;
+      return matchesQuery && matchesCategory && matchesLocation;
+    }).toList(growable: false);
   }
 
   List<_ApplicationGroup> get _applicationGroups {
@@ -201,8 +306,22 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
     return results;
   }
 
+  Map<String, JobApplication> get _applicationsByOfferId {
+    if (widget.currentUserRole != AccountType.candidate) {
+      return const <String, JobApplication>{};
+    }
+
+    final applicationsByOfferId = <String, JobApplication>{};
+    for (final application in widget.applications) {
+      applicationsByOfferId[application.offerId] = application;
+    }
+    return applicationsByOfferId;
+  }
+
   bool get _hasActiveFilters {
-    return _selectedCategory != 'All' ||
+    return (widget.currentUserRole == AccountType.poster &&
+            _employerBrowseTarget == _EmployerBrowseTarget.workers) ||
+        _selectedCategory != 'All' ||
         _selectedLocation != 'All' ||
         _sortMode != 'Newest';
   }
@@ -217,6 +336,8 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
 
   Future<void> _openFiltersSheet() async {
     final strings = appStringsOf(context);
+    var draftBrowseTarget = _employerBrowseTarget;
+    var draftCategory = _selectedCategory;
     var draftLocation = _selectedLocation;
     var draftSort = _sortMode;
 
@@ -273,6 +394,38 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                         ),
                       ),
                       const SizedBox(height: 16),
+                      if (widget.currentUserRole == AccountType.poster &&
+                          _employerTabIndex == 0) ...[
+                        _HomeFilterDropdown(
+                          label: strings.filterWhat,
+                          value: draftBrowseTarget ==
+                                  _EmployerBrowseTarget.posts
+                              ? 'posts'
+                              : 'workers',
+                          options: const ['posts', 'workers'],
+                          onChanged: (value) {
+                            setSheetState(() {
+                              draftBrowseTarget = value == 'workers'
+                                  ? _EmployerBrowseTarget.workers
+                                  : _EmployerBrowseTarget.posts;
+                            });
+                          },
+                          optionLabelBuilder: (value) => value == 'workers'
+                              ? strings.showWorkers
+                              : strings.showPosts,
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      _HomeFilterDropdown(
+                        label: strings.category,
+                        value: draftCategory,
+                        options: _builtInCategories,
+                        onChanged: (value) {
+                          setSheetState(() => draftCategory = value);
+                        },
+                        optionLabelBuilder: strings.translateCanonicalValue,
+                      ),
+                      const SizedBox(height: 12),
                       _HomeFilterDropdown(
                         label: strings.location,
                         value: draftLocation,
@@ -280,16 +433,21 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                         onChanged: (value) {
                           setSheetState(() => draftLocation = value);
                         },
+                        optionLabelBuilder: strings.translateCanonicalValue,
                       ),
-                      const SizedBox(height: 12),
-                      _HomeFilterDropdown(
-                        label: strings.sort,
-                        value: draftSort,
-                        options: const ['Newest', 'Budget'],
-                        onChanged: (value) {
-                          setSheetState(() => draftSort = value);
-                        },
-                      ),
+                      if (!(widget.currentUserRole == AccountType.poster &&
+                          draftBrowseTarget == _EmployerBrowseTarget.workers)) ...[
+                        const SizedBox(height: 12),
+                        _HomeFilterDropdown(
+                          label: strings.sort,
+                          value: draftSort,
+                          options: const ['Newest', 'Budget'],
+                          onChanged: (value) {
+                            setSheetState(() => draftSort = value);
+                          },
+                          optionLabelBuilder: strings.translateCanonicalValue,
+                        ),
+                      ],
                       const SizedBox(height: 18),
                       Row(
                         children: [
@@ -297,6 +455,8 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                             child: OutlinedButton(
                               onPressed: () {
                                 setState(() {
+                                  _employerBrowseTarget =
+                                      _EmployerBrowseTarget.posts;
                                   _selectedCategory = 'All';
                                   _selectedLocation = 'All';
                                   _sortMode = 'Newest';
@@ -320,6 +480,8 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                             child: FilledButton(
                               onPressed: () {
                                 setState(() {
+                                  _employerBrowseTarget = draftBrowseTarget;
+                                  _selectedCategory = draftCategory;
                                   _selectedLocation = draftLocation;
                                   _sortMode = draftSort;
                                 });
@@ -352,8 +514,14 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
   Widget build(BuildContext context) {
     super.build(context);
     final visiblePosts = _visiblePosts;
+    final visibleWorkers = _visibleWorkers;
     final applicationGroups = _applicationGroups;
+    final applicationsByOfferId = _applicationsByOfferId;
     final strings = appStringsOf(context);
+    final showingEmployerWorkers =
+        widget.currentUserRole == AccountType.poster &&
+        _employerTabIndex == 0 &&
+        _employerBrowseTarget == _EmployerBrowseTarget.workers;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FC),
@@ -430,10 +598,10 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                           ],
                         ),
                       ),
-                      // NotificationIcon(
-                      //   unreadCount: widget.unreadCount,
-                      //   onTap: widget.onNotificationTap,
-                      // ),
+                      NotificationIcon(
+                        unreadCount: widget.unreadCount,
+                        onTap: widget.onNotificationTap,
+                      ),
                     ],
                   ),
                   const SizedBox(height: 18),
@@ -568,9 +736,45 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                           group: group,
                           onApplicantTap: widget.onApplicantTap,
                           onApplicantMessageTap: widget.onApplicantMessageTap,
+                          onAcceptApplication: widget.onAcceptApplication,
+                          onCompleteApplication: widget.onCompleteApplication,
                         ),
                       ),
                     ],
+                  ] else if (showingEmployerWorkers &&
+                      widget.isLoadingWorkers &&
+                      widget.workerAccounts.isEmpty) ...[
+                    const SizedBox(height: 24),
+                    const _HomeSectionHeader(sortMode: 'Newest'),
+                    const SizedBox(height: 14),
+                    const _HomeCardSkeleton(),
+                  ] else if (showingEmployerWorkers &&
+                      visibleWorkers.isNotEmpty) ...[
+                    const SizedBox(height: 24),
+                    _HomeSectionHeader(
+                      sortMode: _sortMode,
+                      title: strings.workerAccounts,
+                    ),
+                    const SizedBox(height: 14),
+                    ...visibleWorkers.map(
+                      (worker) => _WorkerAccountCard(
+                        worker: worker,
+                        onViewProfile: widget.onApplicantTap == null
+                            ? null
+                            : () => widget.onApplicantTap!(worker),
+                        onMessage: widget.onApplicantMessageTap == null
+                            ? null
+                            : () => widget.onApplicantMessageTap!(worker),
+                      ),
+                    ),
+                  ] else if (showingEmployerWorkers) ...[
+                    const SizedBox(height: 24),
+                    _HomeSectionHeader(
+                      sortMode: _sortMode,
+                      title: strings.workerAccounts,
+                    ),
+                    const SizedBox(height: 14),
+                    _EmptyStateCard(message: strings.noWorkersToShowYet),
                   ] else if (widget.isLoading && widget.posts.isEmpty) ...[
                     const SizedBox(height: 24),
                     const _HomeSectionHeader(sortMode: 'Newest'),
@@ -587,6 +791,8 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                         post: post,
                         viewerId: widget.currentUserId,
                         viewerRole: widget.currentUserRole,
+                        viewerApplicationStatus:
+                            applicationsByOfferId[post.id]?.applicationStatus,
                         onLike: () => widget.onLike(post),
                         onSave: () => widget.onSave(post),
                         onApplyTap: () => widget.onApplyTap(post),
@@ -625,27 +831,13 @@ class _HomeSectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = appStringsOf(context);
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            title ?? strings.latestOpportunities,
-            style: TextStyle(
-              color: Color(0xFF171C23),
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-        Text(
-          strings.sortBy(sortMode),
-          style: const TextStyle(
-            color: Color(0xFF7A8395),
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ],
+    return Text(
+      title ?? strings.latestOpportunities,
+      style: const TextStyle(
+        color: Color(0xFF171C23),
+        fontSize: 18,
+        fontWeight: FontWeight.w800,
+      ),
     );
   }
 }
@@ -708,16 +900,22 @@ class _ApplicationGroup {
   final List<JobApplication> applications;
 }
 
+enum _EmployerBrowseTarget { posts, workers }
+
 class _ApplicationGroupCard extends StatelessWidget {
   const _ApplicationGroupCard({
     required this.group,
     required this.onApplicantTap,
     required this.onApplicantMessageTap,
+    this.onAcceptApplication,
+    this.onCompleteApplication,
   });
 
   final _ApplicationGroup group;
   final ValueChanged<AppUser>? onApplicantTap;
   final ValueChanged<AppUser>? onApplicantMessageTap;
+  final Future<void> Function(JobApplication)? onAcceptApplication;
+  final Future<void> Function(JobApplication)? onCompleteApplication;
 
   String _cvLabel(BuildContext context, String? value) {
     final strings = appStringsOf(context);
@@ -851,17 +1049,60 @@ class _ApplicationGroupCard extends StatelessWidget {
                     runSpacing: 8,
                     children: [
                       _MiniInfoChip(
-                        icon: Icons.work_history_outlined,
-                        label: strings.translateCanonicalValue(
-                          applicant.experience,
+                        icon: Icons.star_outline_rounded,
+                        label: strings.ratingSummary(
+                          applicant.averageRating,
+                          applicant.ratingCount,
+                        ),
+                      ),
+                      _MiniInfoChip(
+                        icon: Icons.assignment_turned_in_outlined,
+                        label: strings.completedJobsValue(
+                          applicant.completedJobs,
                         ),
                       ),
                       _MiniInfoChip(
                         icon: Icons.picture_as_pdf_outlined,
                         label: _cvLabel(context, applicant.cvFile),
                       ),
+                      _MiniInfoChip(
+                        icon: Icons.info_outline,
+                        label:
+                            application.applicationStatus ==
+                                ApplicationStatus.completed
+                            ? strings.completedStatus
+                            : application.applicationStatus ==
+                                  ApplicationStatus.accepted
+                            ? strings.acceptedStatus
+                            : strings.pendingStatus,
+                      ),
                     ],
                   ),
+                  const SizedBox(height: 10),
+                  if (application.applicationStatus ==
+                      ApplicationStatus.pending)
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: onAcceptApplication == null
+                            ? null
+                            : () => onAcceptApplication!(application),
+                        child: Text(strings.accept),
+                      ),
+                    )
+                  else if (application.applicationStatus ==
+                      ApplicationStatus.accepted)
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: onCompleteApplication == null
+                            ? null
+                            : () => onCompleteApplication!(application),
+                        child: Text(strings.endWork),
+                      ),
+                    )
+                  else
+                    const SizedBox.shrink(),
                   const SizedBox(height: 12),
                   if (isArabic)
                     Column(
@@ -976,6 +1217,197 @@ class _MiniInfoChip extends StatelessWidget {
   }
 }
 
+class _WorkerAccountCard extends StatelessWidget {
+  const _WorkerAccountCard({
+    required this.worker,
+    this.onViewProfile,
+    this.onMessage,
+  });
+
+  final AppUser worker;
+  final VoidCallback? onViewProfile;
+  final VoidCallback? onMessage;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = appStringsOf(context);
+    final displayTags = (worker.categories.isNotEmpty
+            ? worker.categories
+            : worker.skills)
+        .take(4)
+        .toList(growable: false);
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x120F172A),
+            blurRadius: 24,
+            offset: Offset(0, 12),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 26,
+                backgroundColor: const Color(0xFFEAF2FF),
+                foregroundImage: worker.avatarUrl.trim().isNotEmpty
+                    ? NetworkImage(worker.avatarUrl)
+                    : null,
+                child: worker.avatarUrl.trim().isEmpty
+                    ? const Icon(
+                        Icons.person_rounded,
+                        color: DzColors.primary,
+                      )
+                    : null,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      worker.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF171C23),
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    MapLocationLink(
+                      location: worker.location,
+                      mainAxisSize: MainAxisSize.max,
+                      maxWidth: double.infinity,
+                      textStyle: const TextStyle(
+                        color: Color(0xFF7A8395),
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: _MiniInfoChip(
+                  icon: Icons.star_outline_rounded,
+                  label: strings.ratingSummary(
+                    worker.averageRating,
+                    worker.ratingCount,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _MiniInfoChip(
+                  icon: Icons.work_history_outlined,
+                  label: strings.completedJobsValue(worker.completedJobs),
+                ),
+              ),
+            ],
+          ),
+          if (displayTags.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: displayTags
+                  .map(
+                    (tag) => Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF2F7FF),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        strings.translateCanonicalValue(tag),
+                        style: const TextStyle(
+                          color: DzColors.primary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
+          ],
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: onViewProfile,
+                  child: Text(strings.viewProfile),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: FilledButton(
+                  onPressed: onMessage,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: DzColors.primary,
+                  ),
+                  child: Text(strings.sendMessage),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyStateCard extends StatelessWidget {
+  const _EmptyStateCard({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x120F172A),
+            blurRadius: 20,
+            offset: Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Text(
+        message,
+        style: const TextStyle(
+          color: Color(0xFF7A8395),
+          fontSize: 14,
+        ),
+      ),
+    );
+  }
+}
+
 class _HomeCardSkeleton extends StatelessWidget {
   const _HomeCardSkeleton();
 
@@ -1050,8 +1482,8 @@ class _CategoryChip extends StatelessWidget {
   }
 }
 
-class _HomeFilterDropdown extends StatelessWidget {
-  const _HomeFilterDropdown({
+class _HomeFilterAutocomplete extends StatelessWidget {
+  const _HomeFilterAutocomplete({
     required this.label,
     required this.value,
     required this.options,
@@ -1062,6 +1494,102 @@ class _HomeFilterDropdown extends StatelessWidget {
   final String value;
   final List<String> options;
   final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = appStringsOf(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x120F172A),
+            blurRadius: 18,
+            offset: Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Autocomplete<String>(
+        initialValue: TextEditingValue(text: value),
+        optionsBuilder: (TextEditingValue textEditingValue) {
+          final query = textEditingValue.text.trim().toLowerCase();
+          if (query.isEmpty) {
+            return options;
+          }
+          return options.where(
+            (option) => option.toLowerCase().contains(query),
+          );
+        },
+        displayStringForOption: (option) => option,
+        onSelected: onChanged,
+        fieldViewBuilder:
+            (context, textEditingController, focusNode, onFieldSubmitted) {
+              if (textEditingController.text != value) {
+                textEditingController.text = value;
+              }
+              return TextField(
+                controller: textEditingController,
+                focusNode: focusNode,
+                onChanged: onChanged,
+                decoration: InputDecoration(
+                  labelText: label,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                ),
+              );
+            },
+        optionsViewBuilder: (context, onSelected, options) {
+          return Material(
+            borderRadius: BorderRadius.circular(18),
+            elevation: 8,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 200),
+              child: ListView.builder(
+                padding: EdgeInsets.zero,
+                itemCount: options.length,
+                itemBuilder: (context, index) {
+                  final option = options.elementAt(index);
+                  return InkWell(
+                    onTap: () => onSelected(option),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                      child: Text(
+                        strings.translateCanonicalValue(option),
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _HomeFilterDropdown extends StatelessWidget {
+  const _HomeFilterDropdown({
+    required this.label,
+    required this.value,
+    required this.options,
+    required this.onChanged,
+    this.optionLabelBuilder,
+  });
+
+  final String label;
+  final String value;
+  final List<String> options;
+  final ValueChanged<String> onChanged;
+  final String Function(String value)? optionLabelBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -1094,7 +1622,8 @@ class _HomeFilterDropdown extends StatelessWidget {
               (item) => DropdownMenuItem<String>(
                 value: item,
                 child: Text(
-                  strings.translateCanonicalValue(item),
+                  optionLabelBuilder?.call(item) ??
+                      strings.translateCanonicalValue(item),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),

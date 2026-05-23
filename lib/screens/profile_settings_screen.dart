@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:licence/models/social_models.dart';
 import 'package:licence/providers/language_providers.dart';
-import 'package:licence/theme/dz_theme.dart';
+import 'package:licence/providers/theme_providers.dart';
+import 'package:licence/theme/app_theme.dart';
 import 'package:licence/widgets/language_toggle_button.dart';
 
 class ProfileSettingsScreen extends ConsumerStatefulWidget {
@@ -71,10 +72,15 @@ class _ProfileSettingsScreenState
   @override
   Widget build(BuildContext context) {
     final strings = ref.watch(appStringsProvider);
+    final themeMode = ref.watch(appThemeModeProvider);
+    final isDarkTheme =
+        themeMode == ThemeMode.dark ||
+        (themeMode == ThemeMode.system &&
+            MediaQuery.platformBrightnessOf(context) == Brightness.dark);
     final bottom = MediaQuery.of(context).padding.bottom + 24;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F7FC),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SingleChildScrollView(
         padding: EdgeInsets.only(bottom: bottom),
         child: Stack(
@@ -179,6 +185,20 @@ class _ProfileSettingsScreenState
                       onChanged: (value) {
                         setState(() => _availableNow = value);
                         widget.onAvailableNowChanged(value);
+                      },
+                    ),
+                    const SizedBox(height: 20),
+                    _SwitchRow(
+                      icon: Icons.dark_mode_rounded,
+                      iconBackground: const Color(0xFFE1E7F5),
+                      iconColor: const Color(0xFF334155),
+                      title: strings.darkMode,
+                      subtitle: strings.darkModeSubtitle,
+                      value: isDarkTheme,
+                      onChanged: (value) {
+                        ref
+                            .read(appThemeModeProvider.notifier)
+                            .setDarkMode(value);
                       },
                     ),
                   ]),

@@ -73,6 +73,20 @@ class UserProfileService {
     return FirebaseUserProfile.fromMap(snapshot.id, data);
   }
 
+  Future<List<FirebaseUserProfile>> fetchCandidateProfiles() async {
+    final snapshot = await _users
+        .where(
+          'accountType',
+          isEqualTo: accountTypeToStorage(AccountType.candidate),
+        )
+        .where('onboardingComplete', isEqualTo: true)
+        .get();
+
+    return snapshot.docs
+        .map((doc) => FirebaseUserProfile.fromMap(doc.id, doc.data()))
+        .toList(growable: false);
+  }
+
   void _validateCandidateFields({
     required String name,
     required String ageValue,
@@ -253,6 +267,11 @@ class UserProfileService {
 
     if (!existingUserDoc.exists) {
       userData['createdAt'] = FieldValue.serverTimestamp();
+      userData['averageRating'] = 0.0;
+      userData['ratingCount'] = 0;
+      userData['completedJobs'] = 0;
+      userData['likes'] = 0;
+      userData['dislikes'] = 0;
     }
 
     await userDoc.set(userData, SetOptions(merge: true));

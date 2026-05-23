@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:licence/theme/dz_theme.dart';
+import 'package:licence/theme/app_theme.dart';
 
 class BottomNavbarItem {
   const BottomNavbarItem({

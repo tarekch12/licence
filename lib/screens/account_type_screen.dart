@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:licence/models/app_flow.dart';
 import 'package:licence/providers/language_providers.dart';
 import 'package:licence/routes/app_routes.dart';
+import 'package:licence/services/auth_service.dart';
 
 class AccountTypeScreen extends StatefulWidget {
   const AccountTypeScreen({super.key, required this.flowData});
@@ -108,10 +109,30 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
         : strings.continueLabel;
   }
 
+  void _handleBack() async {
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+      return;
+    }
+
+    await AuthService.instance.signOut();
+    if (!mounted) {
+      return;
+    }
+
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      AppRoutes.authChoice,
+      (route) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final content = _content;
-    final canPop = Navigator.of(context).canPop();
+    final canPop =
+        Navigator.of(context).canPop() ||
+        widget.flowData.mode == AuthMode.signUp;
     final strings = appStringsOf(context);
 
     return Scaffold(
@@ -130,7 +151,11 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
                 padding: const EdgeInsets.fromLTRB(18, 8, 18, 10),
                 child: Column(
                   children: [
-                    _TopBar(title: _title, canPop: canPop),
+                    _TopBar(
+                      title: _title,
+                      canPop: canPop,
+                      onBack: canPop ? _handleBack : null,
+                    ),
                     const SizedBox(height: 18),
                     Container(
                       width: 74,
@@ -316,10 +341,11 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.title, required this.canPop});
+  const _TopBar({required this.title, required this.canPop, this.onBack});
 
   final String title;
   final bool canPop;
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -330,7 +356,7 @@ class _TopBar extends StatelessWidget {
           height: 36,
           child: canPop
               ? IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
+                  onPressed: onBack,
                   icon: const Icon(
                     Icons.arrow_back_rounded,
                     color: Colors.white,

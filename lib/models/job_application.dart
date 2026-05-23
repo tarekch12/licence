@@ -2,6 +2,30 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:licence/models/app_flow.dart';
 import 'package:licence/models/social_models.dart';
 
+enum ApplicationStatus { pending, accepted, completed }
+
+String applicationStatusToString(ApplicationStatus status) {
+  switch (status) {
+    case ApplicationStatus.pending:
+      return 'pending';
+    case ApplicationStatus.accepted:
+      return 'accepted';
+    case ApplicationStatus.completed:
+      return 'completed';
+  }
+}
+
+ApplicationStatus applicationStatusFromString(String? value) {
+  switch (value) {
+    case 'accepted':
+      return ApplicationStatus.accepted;
+    case 'completed':
+      return ApplicationStatus.completed;
+    default:
+      return ApplicationStatus.pending;
+  }
+}
+
 class JobApplication {
   const JobApplication({
     required this.id,
@@ -10,6 +34,8 @@ class JobApplication {
     required this.employerId,
     required this.applicant,
     required this.createdAtMs,
+    this.applicationStatus = ApplicationStatus.pending,
+    this.employerRecommended,
   });
 
   final String id;
@@ -18,12 +44,15 @@ class JobApplication {
   final String employerId;
   final AppUser applicant;
   final int createdAtMs;
+  final ApplicationStatus applicationStatus;
+  final bool? employerRecommended;
 
   factory JobApplication.fromSnapshot(
     DocumentSnapshot<Map<String, dynamic>> snapshot,
   ) {
     final data = snapshot.data() ?? const <String, dynamic>{};
-    final createdAtMs = (data['createdAtMs'] as num?)?.toInt() ??
+    final createdAtMs =
+        (data['createdAtMs'] as num?)?.toInt() ??
         ((data['createdAt'] as Timestamp?)?.millisecondsSinceEpoch ??
             DateTime.now().millisecondsSinceEpoch);
     final applicantCategories = _readStringList(data['applicantCategories']);
@@ -35,6 +64,10 @@ class JobApplication {
       offerTitle: (data['offerTitle'] as String? ?? '').trim(),
       employerId: (data['employerId'] as String? ?? '').trim(),
       createdAtMs: createdAtMs,
+      applicationStatus: applicationStatusFromString(
+        (data['applicationStatus'] as String?)?.trim(),
+      ),
+      employerRecommended: data['employerRecommended'] as bool?,
       applicant: AppUser(
         id: (data['applicantId'] as String? ?? '').trim(),
         name: (data['applicantName'] as String? ?? '').trim(),
@@ -44,9 +77,12 @@ class JobApplication {
         skills: applicantSkills.isEmpty ? applicantCategories : applicantSkills,
         experience: (data['applicantExperience'] as String? ?? '').trim(),
         age: (data['applicantAge'] as num?)?.toInt() ?? 0,
-        averageRating: (data['applicantAverageRating'] as num?)?.toDouble() ?? 0,
+        averageRating:
+            (data['applicantAverageRating'] as num?)?.toDouble() ?? 0,
         ratingCount: (data['applicantRatingCount'] as num?)?.toInt() ?? 0,
         completedJobs: (data['applicantCompletedJobs'] as num?)?.toInt() ?? 0,
+        likes: (data['applicantLikes'] as num?)?.toInt() ?? 0,
+        dislikes: (data['applicantDislikes'] as num?)?.toInt() ?? 0,
         categories: applicantCategories,
         cvFile: (data['applicantCvFile'] as String? ?? '').trim(),
         email: (data['applicantEmail'] as String? ?? '').trim(),
@@ -60,6 +96,8 @@ class JobApplication {
       'offerId': offerId,
       'offerTitle': offerTitle,
       'employerId': employerId,
+      'applicationStatus': applicationStatusToString(applicationStatus),
+      'employerRecommended': employerRecommended,
       'applicantId': applicant.id,
       'applicantName': applicant.name,
       'applicantAvatarUrl': applicant.avatarUrl,
@@ -70,6 +108,8 @@ class JobApplication {
       'applicantAverageRating': applicant.averageRating,
       'applicantRatingCount': applicant.ratingCount,
       'applicantCompletedJobs': applicant.completedJobs,
+      'applicantLikes': applicant.likes,
+      'applicantDislikes': applicant.dislikes,
       'applicantCategories': List<String>.unmodifiable(applicant.categories),
       'applicantCvFile': (applicant.cvFile ?? '').trim(),
       'applicantEmail': applicant.email,

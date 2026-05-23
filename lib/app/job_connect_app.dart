@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:licence/app/session_gate.dart';
 import 'package:licence/models/app_flow.dart';
 import 'package:licence/providers/language_providers.dart';
+import 'package:licence/providers/theme_providers.dart';
 import 'package:licence/routes/app_routes.dart';
 import 'package:licence/screens/app_shell_screen.dart';
 import 'package:licence/screens/account_type_screen.dart';
@@ -14,7 +15,7 @@ import 'package:licence/screens/poster_profile_screen.dart';
 import 'package:licence/screens/verify_email_screen.dart';
 import 'package:licence/screens/worker_category_selection_screen.dart';
 import 'package:licence/screens/worker_cv_screen.dart';
-import 'package:licence/theme/dz_theme.dart';
+import 'package:licence/theme/app_theme.dart';
 
 class JobConnectApp extends ConsumerWidget {
   const JobConnectApp({super.key});
@@ -23,6 +24,7 @@ class JobConnectApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final locale = ref.watch(appLocaleProvider);
     final strings = ref.watch(appStringsProvider);
+    final themeMode = ref.watch(appThemeModeProvider);
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -35,6 +37,11 @@ class JobConnectApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       theme: buildDzTheme(locale: locale),
+      darkTheme: buildDzTheme(
+        locale: locale,
+        brightness: Brightness.dark,
+      ),
+      themeMode: themeMode,
       initialRoute: AppRoutes.sessionGate,
       onGenerateRoute: (settings) {
         switch (settings.name) {

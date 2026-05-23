@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:licence/models/social_models.dart';
-import 'package:licence/theme/dz_theme.dart';
+import 'package:licence/theme/app_theme.dart';
 
 class ChatItem extends StatelessWidget {
   const ChatItem({
