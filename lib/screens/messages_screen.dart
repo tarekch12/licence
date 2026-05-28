@@ -7,10 +7,7 @@ import 'package:licence/services/conversation_service.dart';
 import 'package:licence/theme/app_theme.dart';
 
 class MessagesScreen extends StatefulWidget {
-  const MessagesScreen({
-    super.key,
-    required this.currentUser,
-  });
+  const MessagesScreen({super.key, required this.currentUser});
 
   final AppUser currentUser;
 
@@ -41,12 +38,14 @@ class _MessagesScreenState extends State<MessagesScreen> {
       return conversations;
     }
 
-    return conversations.where((conversation) {
-      final haystack =
-          '${conversation.peer.name} ${conversation.lastMessage} ${conversation.peer.location}'
-              .toLowerCase();
-      return haystack.contains(query);
-    }).toList(growable: false);
+    return conversations
+        .where((conversation) {
+          final haystack =
+              '${conversation.peer.name} ${conversation.lastMessage} ${conversation.peer.location}'
+                  .toLowerCase();
+          return haystack.contains(query);
+        })
+        .toList(growable: false);
   }
 
   void _openConversation(FirestoreConversation conversation) {
@@ -64,17 +63,27 @@ class _MessagesScreenState extends State<MessagesScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = appStringsOf(context);
+    final theme = Theme.of(context);
+    final textColor = theme.textTheme.bodyLarge?.color ?? DzColors.text;
+    final secondaryColor = theme.textTheme.bodyMedium?.color ?? DzColors.muted;
+    final surfaceColor = theme.cardColor;
+    final searchBackground = theme.colorScheme.surfaceContainerHighest;
+    final onPrimary = theme.colorScheme.onPrimary;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F7FC),
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: Stack(
         children: [
           Container(
             height: 210,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFF155DE9), Color(0xFF1263E7)],
+                colors: [
+                  theme.colorScheme.primary,
+                  theme.colorScheme.primaryContainer,
+                ],
               ),
             ),
           ),
@@ -100,7 +109,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                         child: Text(
                           strings.messages,
                           style: TextStyle(
-                            color: Colors.white,
+                            color: onPrimary,
                             fontSize: 26,
                             fontWeight: FontWeight.w800,
                           ),
@@ -110,12 +119,12 @@ class _MessagesScreenState extends State<MessagesScreen> {
                         width: 52,
                         height: 52,
                         decoration: BoxDecoration(
-                          color: const Color(0x19FFFFFF),
+                          color: onPrimary.withOpacity(0.12),
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.search_rounded,
-                          color: Colors.white,
+                          color: onPrimary,
                           size: 30,
                         ),
                       ),
@@ -126,9 +135,9 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 Expanded(
                   child: Container(
                     width: double.infinity,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.vertical(
+                    decoration: BoxDecoration(
+                      color: surfaceColor,
+                      borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(40),
                       ),
                     ),
@@ -138,7 +147,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                         children: [
                           Container(
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF2F5FA),
+                              color: searchBackground,
                               borderRadius: BorderRadius.circular(24),
                             ),
                             child: TextField(
@@ -146,19 +155,19 @@ class _MessagesScreenState extends State<MessagesScreen> {
                               onChanged: (_) => setState(() {}),
                               decoration: InputDecoration(
                                 hintText: strings.searchConversations,
-                                hintStyle: const TextStyle(
-                                  color: Color(0xFFB0B8C7),
+                                hintStyle: TextStyle(
+                                  color: secondaryColor,
                                   fontSize: 16,
                                 ),
-                                prefixIcon: const Icon(
+                                prefixIcon: Icon(
                                   Icons.search_rounded,
-                                  color: Color(0xFF7B8293),
+                                  color: secondaryColor,
                                   size: 30,
                                 ),
                                 border: InputBorder.none,
                                 enabledBorder: InputBorder.none,
                                 focusedBorder: InputBorder.none,
-                                contentPadding: EdgeInsets.symmetric(
+                                contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 18,
                                   vertical: 20,
                                 ),
@@ -172,7 +181,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
                                   .watchConversations(widget.currentUser.id),
                               builder: (context, snapshot) {
                                 final items = _filterConversations(
-                                  snapshot.data ?? const <FirestoreConversation>[],
+                                  snapshot.data ??
+                                      const <FirestoreConversation>[],
                                 );
 
                                 if (items.isEmpty) {
@@ -187,10 +197,11 @@ class _MessagesScreenState extends State<MessagesScreen> {
                                   separatorBuilder: (_, __) =>
                                       const SizedBox(height: 28),
                                   itemBuilder: (context, index) {
-                                        final conversation = items[index];
-                                        return _ConversationRow(
-                                          conversation: conversation,
-                                          onTap: () => _openConversation(conversation),
+                                    final conversation = items[index];
+                                    return _ConversationRow(
+                                      conversation: conversation,
+                                      onTap: () =>
+                                          _openConversation(conversation),
                                     );
                                   },
                                 );
@@ -212,16 +223,15 @@ class _MessagesScreenState extends State<MessagesScreen> {
 }
 
 class _ConversationRow extends StatelessWidget {
-  const _ConversationRow({
-    required this.conversation,
-    required this.onTap,
-  });
+  const _ConversationRow({required this.conversation, required this.onTap});
 
   final FirestoreConversation conversation;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final strings = appStringsOf(context);
     final hasUnread = conversation.unreadCount > 0;
     final messageStyle = TextStyle(
@@ -254,8 +264,10 @@ class _ConversationRow extends StatelessWidget {
                         conversation.peer.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF151922),
+                        style: TextStyle(
+                          color:
+                              theme.textTheme.titleMedium?.color ??
+                              theme.textTheme.bodyLarge?.color,
                           fontSize: 19,
                           fontWeight: FontWeight.w500,
                         ),
@@ -266,8 +278,8 @@ class _ConversationRow extends StatelessWidget {
                         strings.translateTimeLabel(conversation.timeLabel),
                         style: TextStyle(
                           color: hasUnread
-                              ? DzColors.primary
-                              : const Color(0xFF8F97A8),
+                              ? theme.colorScheme.primary
+                              : theme.textTheme.bodyMedium?.color,
                           fontSize: 17,
                           fontWeight: FontWeight.w400,
                         ),
@@ -291,14 +303,14 @@ class _ConversationRow extends StatelessWidget {
                         width: 34,
                         height: 34,
                         alignment: Alignment.center,
-                        decoration: const BoxDecoration(
-                          color: DzColors.primary,
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary,
                           shape: BoxShape.circle,
                         ),
                         child: Text(
                           '${conversation.unreadCount}',
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: theme.colorScheme.onPrimary,
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
                           ),

@@ -13,8 +13,24 @@ class PostDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = appStringsOf(context);
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final titleColor =
+        theme.textTheme.headlineSmall?.color ??
+        (isDark ? DzColors.textDark : DzColors.text);
+    final secondaryColor =
+        theme.textTheme.bodyMedium?.color ??
+        (isDark ? DzColors.mutedDark : DzColors.muted);
+    final primaryTextColor =
+        theme.textTheme.bodyLarge?.color ??
+        (isDark ? DzColors.textDark : DzColors.text);
+    final surfaceColor = theme.cardColor;
+    final badgeColor = theme.colorScheme.primary.withOpacity(0.14);
+    final skillChipColor = theme.colorScheme.primary.withOpacity(0.14);
+    final borderColor = theme.dividerColor;
+
     return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(title: Text(strings.jobDescription)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -27,18 +43,18 @@ class PostDetailScreen extends StatelessWidget {
             ],
             Text(
               post.title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF121828),
+                color: titleColor,
               ),
             ),
             const SizedBox(height: 10),
             Text(
               post.employer.name,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
-                color: Color(0xFF667085),
+                color: secondaryColor,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -63,8 +79,8 @@ class PostDetailScreen extends StatelessWidget {
                 children: [
                   Text(
                     strings.budget,
-                    style: const TextStyle(
-                      color: Color(0xFF667085),
+                    style: TextStyle(
+                      color: secondaryColor,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
@@ -72,10 +88,10 @@ class PostDetailScreen extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     post.salary!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF111827),
+                      color: primaryTextColor,
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -83,8 +99,8 @@ class PostDetailScreen extends StatelessWidget {
               ),
             Text(
               strings.jobDescription,
-              style: const TextStyle(
-                color: Color(0xFF101828),
+              style: TextStyle(
+                color: primaryTextColor,
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
               ),
@@ -93,7 +109,7 @@ class PostDetailScreen extends StatelessWidget {
             Text(
               post.description,
               style: TextStyle(
-                color: const Color(0xFF475467),
+                color: secondaryColor,
                 fontSize: 15,
                 height: 1.6,
               ),
@@ -102,8 +118,8 @@ class PostDetailScreen extends StatelessWidget {
             if (post.skills.isNotEmpty) ...[
               Text(
                 strings.skills,
-                style: const TextStyle(
-                  color: Color(0xFF101828),
+                style: TextStyle(
+                  color: primaryTextColor,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),
@@ -120,13 +136,13 @@ class PostDetailScreen extends StatelessWidget {
                           vertical: 10,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF2F6FF),
+                          color: skillChipColor,
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Text(
                           strings.translateCanonicalValue(skill),
-                          style: const TextStyle(
-                            color: DzColors.primary,
+                          style: TextStyle(
+                            color: theme.colorScheme.primary,
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
@@ -142,17 +158,17 @@ class PostDetailScreen extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFD),
+                color: surfaceColor,
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: const Color(0xFFE2E8F2)),
+                border: Border.all(color: borderColor),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Employer',
                     style: TextStyle(
-                      color: Color(0xFF667085),
+                      color: secondaryColor,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
@@ -171,10 +187,10 @@ class PostDetailScreen extends StatelessWidget {
                           children: [
                             Text(
                               post.employer.name,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF101828),
+                                color: titleColor,
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -182,8 +198,8 @@ class PostDetailScreen extends StatelessWidget {
                               post.employer.location,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Color(0xFF475467),
+                              style: TextStyle(
+                                color: secondaryColor,
                                 fontSize: 13,
                               ),
                             ),
@@ -200,8 +216,8 @@ class PostDetailScreen extends StatelessWidget {
               location: post.location,
               mainAxisSize: MainAxisSize.max,
               maxWidth: double.infinity,
-              textStyle: const TextStyle(
-                color: Color(0xFF334155),
+              textStyle: TextStyle(
+                color: theme.textTheme.bodyLarge?.color ?? primaryTextColor,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
@@ -221,21 +237,27 @@ class _DetailBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final badgeTextColor =
+        theme.textTheme.bodyMedium?.color ??
+        (isDark ? DzColors.textDark : DzColors.text);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F7FF),
+        color: theme.colorScheme.primary.withOpacity(0.14),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 18, color: DzColors.primary),
+          Icon(icon, size: 18, color: theme.colorScheme.primary),
           const SizedBox(width: 8),
           Text(
             label,
-            style: const TextStyle(
-              color: Color(0xFF1E293B),
+            style: TextStyle(
+              color: badgeTextColor,
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),

@@ -82,6 +82,12 @@ class PublicProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = appStringsOf(context);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
+    final surfaceColor = theme.cardColor;
+    final softFillColor = colorScheme.surfaceContainerHighest;
+    final borderColor = theme.dividerColor;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final visiblePosts = posts
         .where((post) => post.employer.id == user.id)
@@ -90,7 +96,7 @@ class PublicProfileScreen extends StatelessWidget {
     final profileTags = _profileTags;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F6FB),
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
@@ -193,7 +199,7 @@ class PublicProfileScreen extends StatelessWidget {
                       width: double.infinity,
                       padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: surfaceColor,
                         borderRadius: BorderRadius.circular(28),
                         boxShadow: const [
                           BoxShadow(
@@ -365,6 +371,7 @@ class _AvatarBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final avatarUrl = user.avatarUrl.trim();
     final hasValidAvatar =
         avatarUrl.isNotEmpty &&
@@ -376,10 +383,13 @@ class _AvatarBadge extends StatelessWidget {
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: const Color(0x99FFFFFF), width: 2),
+        border: Border.all(
+          color: theme.colorScheme.onPrimary.withOpacity(0.24),
+          width: 2,
+        ),
       ),
       child: CircleAvatar(
-        backgroundColor: Colors.white,
+        backgroundColor: theme.colorScheme.surface,
         foregroundImage: hasValidAvatar ? NetworkImage(avatarUrl) : null,
         onForegroundImageError: (exception, stackTrace) {},
         child: !hasValidAvatar
@@ -420,10 +430,14 @@ class _MetricTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF4F7FC),
+        color: colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
@@ -431,11 +445,17 @@ class _MetricTile extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
-              color: Color(0xFF7A8395),
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
+            style:
+                textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ) ??
+                TextStyle(
+                  color: colorScheme.onSurfaceVariant,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
           ),
           const SizedBox(height: 6),
           Text(
@@ -461,12 +481,16 @@ class _TagChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
-        color: const Color(0xFFF0F5FF),
+        color: colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFD8E5FF)),
+        border: Border.all(color: theme.dividerColor),
       ),
       child: Text(
         label,
@@ -493,12 +517,16 @@ class _InfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFD),
+        color: colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2E8F2)),
+        border: Border.all(color: theme.dividerColor),
       ),
       child: Row(
         children: [
@@ -506,7 +534,7 @@ class _InfoCard extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: const Color(0xFFEAF2FF),
+              color: DzColors.primary.withOpacity(0.16),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, color: DzColors.primary, size: 20),
@@ -518,22 +546,34 @@ class _InfoCard extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(
-                    color: Color(0xFF7A8395),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style:
+                      textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ) ??
+                      TextStyle(
+                        color: colorScheme.onSurfaceVariant,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   value,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xFF171C23),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style:
+                      textTheme.bodyLarge?.copyWith(
+                        color: colorScheme.onSurface,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ) ??
+                      TextStyle(
+                        color: colorScheme.onSurface,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
                 ),
               ],
             ),
@@ -561,6 +601,10 @@ class _InfoActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -569,9 +613,9 @@ class _InfoActionCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: const Color(0xFFF8FAFD),
+            color: colorScheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE2E8F2)),
+            border: Border.all(color: theme.dividerColor),
           ),
           child: Row(
             children: [
@@ -579,7 +623,7 @@ class _InfoActionCard extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEAF2FF),
+                  color: DzColors.primary.withOpacity(0.16),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(icon, color: DzColors.primary, size: 20),
@@ -614,11 +658,17 @@ class _InfoActionCard extends StatelessWidget {
               const SizedBox(width: 12),
               Text(
                 actionLabel,
-                style: const TextStyle(
-                  color: DzColors.primary,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
+                style:
+                    textTheme.bodySmall?.copyWith(
+                      color: DzColors.primary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ) ??
+                    const TextStyle(
+                      color: DzColors.primary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
               ),
             ],
           ),
@@ -636,12 +686,16 @@ class _PublicPostCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = appStringsOf(context);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFD),
+        color: colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2E8F2)),
+        border: Border.all(color: theme.dividerColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -650,22 +704,34 @@ class _PublicPostCard extends StatelessWidget {
             post.title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Color(0xFF171C23),
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-            ),
+            style:
+                textTheme.titleMedium?.copyWith(
+                  color: colorScheme.onSurface,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                ) ??
+                TextStyle(
+                  color: colorScheme.onSurface,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                ),
           ),
           const SizedBox(height: 10),
           MapLocationLink(
             location: post.location,
             mainAxisSize: MainAxisSize.max,
             maxWidth: double.infinity,
-            textStyle: const TextStyle(
-              color: Color(0xFF667085),
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-            ),
+            textStyle:
+                textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ) ??
+                TextStyle(
+                  color: colorScheme.onSurfaceVariant,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
           ),
           if (post.skills.isNotEmpty) ...[
             const SizedBox(height: 12),

@@ -13,10 +13,7 @@ class VerifyEmailScreen extends ConsumerWidget {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _refreshVerification(
-    BuildContext context,
-    WidgetRef ref,
-  ) async {
+  Future<void> _refreshVerification(BuildContext context, WidgetRef ref) async {
     final strings = ref.read(appStringsProvider);
     final actionNotifier = ref.read(verifyEmailActionProvider.notifier);
     if (ref.read(verifyEmailActionProvider) != null) {
@@ -47,20 +44,14 @@ class VerifyEmailScreen extends ConsumerWidget {
     } catch (error) {
       if (context.mounted) {
         final message = ref.read(authServiceProvider).mapException(error);
-        _showMessage(
-          context,
-          strings.translateAuthMessage(message),
-        );
+        _showMessage(context, strings.translateAuthMessage(message));
       }
     } finally {
       actionNotifier.state = null;
     }
   }
 
-  Future<void> _resendVerification(
-    BuildContext context,
-    WidgetRef ref,
-  ) async {
+  Future<void> _resendVerification(BuildContext context, WidgetRef ref) async {
     final strings = ref.read(appStringsProvider);
     final actionNotifier = ref.read(verifyEmailActionProvider.notifier);
     if (ref.read(verifyEmailActionProvider) != null) {
@@ -77,20 +68,14 @@ class VerifyEmailScreen extends ConsumerWidget {
     } catch (error) {
       if (context.mounted) {
         final message = ref.read(authServiceProvider).mapException(error);
-        _showMessage(
-          context,
-          strings.translateAuthMessage(message),
-        );
+        _showMessage(context, strings.translateAuthMessage(message));
       }
     } finally {
       actionNotifier.state = null;
     }
   }
 
-  Future<void> _signOut(
-    BuildContext context,
-    WidgetRef ref,
-  ) async {
+  Future<void> _signOut(BuildContext context, WidgetRef ref) async {
     final strings = ref.read(appStringsProvider);
     final actionNotifier = ref.read(verifyEmailActionProvider.notifier);
     if (ref.read(verifyEmailActionProvider) != null) {
@@ -112,10 +97,7 @@ class VerifyEmailScreen extends ConsumerWidget {
     } catch (error) {
       if (context.mounted) {
         final message = ref.read(authServiceProvider).mapException(error);
-        _showMessage(
-          context,
-          strings.translateAuthMessage(message),
-        );
+        _showMessage(context, strings.translateAuthMessage(message));
       }
     } finally {
       actionNotifier.state = null;
@@ -131,20 +113,23 @@ class VerifyEmailScreen extends ConsumerWidget {
     final isSending = currentAction == VerifyEmailAction.resend;
     final isSigningOut = currentAction == VerifyEmailAction.signOut;
 
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F5FB),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: const Color(0xFF155DE8),
-        foregroundColor: Colors.white,
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         centerTitle: true,
         title: Text(
           strings.verifyEmail,
-          style: TextStyle(
-            fontSize: 19,
+          style: theme.textTheme.titleLarge?.copyWith(
+            color: colorScheme.onPrimary,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -153,8 +138,8 @@ class VerifyEmailScreen extends ConsumerWidget {
             onPressed: isSigningOut ? null : () => _signOut(context, ref),
             child: Text(
               isSigningOut ? '...' : strings.signOut,
-              style: const TextStyle(
-                color: Colors.white,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onPrimary,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -170,13 +155,13 @@ class VerifyEmailScreen extends ConsumerWidget {
             child: Container(
               padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: theme.cardColor,
                 borderRadius: BorderRadius.circular(28),
-                boxShadow: const [
+                boxShadow: [
                   BoxShadow(
-                    color: Color(0x120B1E44),
+                    color: theme.shadowColor.withOpacity(0.12),
                     blurRadius: 24,
-                    offset: Offset(0, 12),
+                    offset: const Offset(0, 12),
                   ),
                 ],
               ),
@@ -188,42 +173,40 @@ class VerifyEmailScreen extends ConsumerWidget {
                     height: 78,
                     margin: const EdgeInsets.only(bottom: 18),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE8F0FF),
+                      color: colorScheme.primaryContainer,
                       borderRadius: BorderRadius.circular(22),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.mark_email_unread_rounded,
-                      color: Color(0xFF155DE8),
+                      color: colorScheme.primary,
                       size: 36,
                     ),
                   ),
                   Text(
                     strings.checkInbox,
-                    style: TextStyle(
-                      color: Color(0xFF171C23),
-                      fontSize: 24,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: theme.textTheme.headlineSmall?.color,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   const SizedBox(height: 10),
                   Text(
                     strings.verificationLinkSentTo(currentUser?.email),
-                    style: const TextStyle(
-                      color: Color(0xFF545E73),
-                      fontSize: 15,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.textTheme.bodyMedium?.color,
                       height: 1.4,
                     ),
                   ),
                   const SizedBox(height: 22),
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      color: const Color(0xFF175BEA),
+                      color: colorScheme.primary,
                       borderRadius: BorderRadius.circular(22),
-                      boxShadow: const [
+                      boxShadow: [
                         BoxShadow(
-                          color: Color(0x26175BEA),
+                          color: colorScheme.primary.withOpacity(0.16),
                           blurRadius: 20,
-                          offset: Offset(0, 10),
+                          offset: const Offset(0, 10),
                         ),
                       ],
                     ),
@@ -240,21 +223,20 @@ class VerifyEmailScreen extends ConsumerWidget {
                         ),
                       ),
                       child: isRefreshing
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 22,
                               height: 22,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2.2,
                                 valueColor: AlwaysStoppedAnimation<Color>(
-                                  Colors.white,
+                                  colorScheme.onPrimary,
                                 ),
                               ),
                             )
                           : Text(
                               strings.verifiedMyEmail,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: colorScheme.onPrimary,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -270,9 +252,7 @@ class VerifyEmailScreen extends ConsumerWidget {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      side: const BorderSide(
-                        color: Color(0xFFD0DAEF),
-                      ),
+                      side: BorderSide(color: theme.dividerColor),
                     ),
                     child: isSending
                         ? const SizedBox(
@@ -282,9 +262,8 @@ class VerifyEmailScreen extends ConsumerWidget {
                           )
                         : Text(
                             strings.resendVerificationEmail,
-                            style: TextStyle(
-                              color: Color(0xFF175BEA),
-                              fontSize: 15,
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              color: colorScheme.primary,
                               fontWeight: FontWeight.w600,
                             ),
                           ),

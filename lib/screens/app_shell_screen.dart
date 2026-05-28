@@ -348,9 +348,7 @@ class _AppShellScreenState extends State<AppShellScreen> {
     await NotificationService.instance.markAllRead(_currentUser.id);
 
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => NotificationsScreen(notifications: _notifications),
-      ),
+      MaterialPageRoute<void>(builder: (_) => const NotificationsScreen()),
     );
   }
 
@@ -954,10 +952,14 @@ class _CreatePostTabState extends State<_CreatePostTab> {
   }
 
   InputDecoration _fieldDecoration(String hintText) {
+    final theme = Theme.of(context);
+    final fillColor = theme.colorScheme.surfaceContainerHighest;
+    final hintColor = theme.textTheme.bodyMedium?.color ?? DzColors.muted;
+
     return InputDecoration(
       hintText: hintText,
       filled: true,
-      fillColor: const Color(0xFFF3F6FB),
+      fillColor: fillColor,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
@@ -969,9 +971,9 @@ class _CreatePostTabState extends State<_CreatePostTab> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: DzColors.primary, width: 1.3),
+        borderSide: BorderSide(color: theme.colorScheme.primary, width: 1.3),
       ),
-      hintStyle: const TextStyle(color: Color(0xFFB3BAC7), fontSize: 15),
+      hintStyle: TextStyle(color: hintColor, fontSize: 15),
     );
   }
 
@@ -979,15 +981,23 @@ class _CreatePostTabState extends State<_CreatePostTab> {
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.of(context).padding.bottom + 108;
     final strings = appStringsOf(context);
+    final theme = Theme.of(context);
+    final scaffoldBg = theme.scaffoldBackgroundColor;
+    final topGradientStart = theme.colorScheme.primary;
+    final topGradientEnd = theme.colorScheme.primaryContainer;
+    final cardColor = theme.cardColor;
+    final cardBorder = theme.dividerColor;
+    final titleColor =
+        theme.textTheme.titleLarge?.color ?? theme.textTheme.bodyLarge?.color;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F7FC),
+      backgroundColor: scaffoldBg,
       body: Column(
         children: [
           SafeArea(
             bottom: false,
             child: Container(
-              color: Colors.white,
+              color: cardColor,
               padding: const EdgeInsets.fromLTRB(8, 10, 20, 10),
               child: Row(
                 children: [
@@ -1003,7 +1013,7 @@ class _CreatePostTabState extends State<_CreatePostTab> {
                     child: Text(
                       strings.postAJob,
                       style: TextStyle(
-                        color: Color(0xFF161B24),
+                        color: titleColor,
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                       ),
@@ -1021,11 +1031,11 @@ class _CreatePostTabState extends State<_CreatePostTab> {
                 children: [
                   Container(
                     height: 184,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [Color(0xFF155EEA), Color(0xFF1BB7F0)],
+                        colors: [topGradientStart, topGradientEnd],
                       ),
                     ),
                   ),
@@ -1037,7 +1047,7 @@ class _CreatePostTabState extends State<_CreatePostTab> {
                           width: double.infinity,
                           padding: const EdgeInsets.fromLTRB(18, 22, 18, 20),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: cardColor,
                             borderRadius: BorderRadius.circular(30),
                             boxShadow: const [
                               BoxShadow(
@@ -1082,15 +1092,19 @@ class _CreatePostTabState extends State<_CreatePostTab> {
                                   decoration: _fieldDecoration(
                                     strings.chooseCategory,
                                   ),
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.keyboard_arrow_down_rounded,
-                                    color: Color(0xFF667085),
+                                    color:
+                                        theme.textTheme.bodyMedium?.color
+                                            ?.withOpacity(0.8) ??
+                                        DzColors.muted,
                                   ),
-                                  dropdownColor: Colors.white,
+                                  dropdownColor: cardColor,
                                   hint: Text(
                                     strings.chooseCategory,
-                                    style: const TextStyle(
-                                      color: Color(0xFFB3BAC7),
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: theme.textTheme.bodyMedium?.color
+                                          ?.withOpacity(0.7),
                                       fontSize: 15,
                                     ),
                                   ),
@@ -1124,10 +1138,15 @@ class _CreatePostTabState extends State<_CreatePostTab> {
                                         _selectedSkills.length,
                                         5,
                                       ),
-                                      style: const TextStyle(
-                                        color: Color(0xFF7E8798),
-                                        fontSize: 13,
-                                      ),
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                            color: theme
+                                                .textTheme
+                                                .bodySmall
+                                                ?.color
+                                                ?.withOpacity(0.8),
+                                            fontSize: 13,
+                                          ),
                                     ),
                                     const SizedBox(height: 10),
                                     if (_selectedCategory == null)
@@ -1135,17 +1154,24 @@ class _CreatePostTabState extends State<_CreatePostTab> {
                                         width: double.infinity,
                                         padding: const EdgeInsets.all(16),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFFF3F6FB),
+                                          color: theme
+                                              .colorScheme
+                                              .surfaceContainerHighest,
                                           borderRadius: BorderRadius.circular(
                                             16,
                                           ),
                                         ),
                                         child: Text(
                                           strings.chooseCategory,
-                                          style: const TextStyle(
-                                            color: Color(0xFFB3BAC7),
-                                            fontSize: 15,
-                                          ),
+                                          style: theme.textTheme.bodyMedium
+                                              ?.copyWith(
+                                                color: theme
+                                                    .textTheme
+                                                    .bodyMedium
+                                                    ?.color
+                                                    ?.withOpacity(0.7),
+                                                fontSize: 15,
+                                              ),
                                         ),
                                       )
                                     else
@@ -1231,38 +1257,42 @@ class _CreatePostTabState extends State<_CreatePostTab> {
                               FilledButton(
                                 onPressed: _isSubmitting ? null : _submit,
                                 style: FilledButton.styleFrom(
-                                  backgroundColor: DzColors.primary,
+                                  backgroundColor: theme.colorScheme.primary,
                                   minimumSize: const Size(double.infinity, 56),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(18),
                                   ),
                                 ),
                                 child: _isSubmitting
-                                    ? const SizedBox(
+                                    ? SizedBox(
                                         width: 22,
                                         height: 22,
                                         child: CircularProgressIndicator(
                                           strokeWidth: 2.2,
                                           valueColor:
                                               AlwaysStoppedAnimation<Color>(
-                                                Colors.white,
+                                                theme.colorScheme.onPrimary,
                                               ),
                                         ),
                                       )
                                     : Text(
                                         strings.publishJobPost,
-                                        style: TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w700,
-                                        ),
+                                        style: theme.textTheme.titleMedium
+                                            ?.copyWith(
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.w700,
+                                              color:
+                                                  theme.colorScheme.onPrimary,
+                                            ),
                                       ),
                               ),
                               if (_isSubmitting) ...[
                                 const SizedBox(height: 10),
                                 Text(
                                   strings.savingToFirebase,
-                                  style: const TextStyle(
-                                    color: Color(0xFF7E8798),
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.textTheme.bodySmall?.color
+                                        ?.withOpacity(0.7),
                                     fontSize: 13,
                                   ),
                                 ),
@@ -1298,17 +1328,18 @@ class _CreatePostSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Icon(icon, size: 18, color: const Color(0xFF2D3442)),
+            Icon(icon, size: 18, color: theme.iconTheme.color),
             const SizedBox(width: 10),
             Text(
               label,
-              style: const TextStyle(
-                color: Color(0xFF202532),
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: theme.textTheme.bodyLarge?.color,
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
               ),
@@ -1335,6 +1366,7 @@ class _UploadVisualsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final strings = appStringsOf(context);
     final subtitle = imageCount == 0
         ? strings.openFilesUploadImages
@@ -1344,12 +1376,12 @@ class _UploadVisualsCard extends StatelessWidget {
       onTap: isUploading ? null : onTap,
       borderRadius: BorderRadius.circular(20),
       child: CustomPaint(
-        painter: _DashedBorderPainter(),
+        painter: _DashedBorderPainter(borderColor: theme.dividerColor),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 28),
           decoration: BoxDecoration(
-            color: const Color(0xFFFBFDFF),
+            color: theme.colorScheme.surface,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Column(
@@ -1357,23 +1389,23 @@ class _UploadVisualsCard extends StatelessWidget {
               Container(
                 width: 52,
                 height: 52,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFE7EEFF),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primaryContainer,
                   shape: BoxShape.circle,
                 ),
                 child: isUploading
-                    ? const Padding(
-                        padding: EdgeInsets.all(12),
+                    ? Padding(
+                        padding: const EdgeInsets.all(12),
                         child: CircularProgressIndicator(
                           strokeWidth: 2.2,
                           valueColor: AlwaysStoppedAnimation<Color>(
-                            DzColors.primary,
+                            theme.colorScheme.primary,
                           ),
                         ),
                       )
-                    : const Icon(
+                    : Icon(
                         Icons.cloud_upload_rounded,
-                        color: DzColors.primary,
+                        color: theme.colorScheme.primary,
                         size: 26,
                       ),
               ),
@@ -1384,8 +1416,8 @@ class _UploadVisualsCard extends StatelessWidget {
                     : imageCount == 0
                     ? strings.clickToUploadImages
                     : strings.addMoreImages,
-                style: const TextStyle(
-                  color: Color(0xFF202532),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: theme.textTheme.titleMedium?.color,
                   fontSize: 17,
                   fontWeight: FontWeight.w600,
                 ),
@@ -1394,7 +1426,10 @@ class _UploadVisualsCard extends StatelessWidget {
               Text(
                 subtitle,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Color(0xFF8B94A7), fontSize: 13),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.textTheme.bodySmall?.color?.withOpacity(0.7),
+                  fontSize: 13,
+                ),
               ),
             ],
           ),
@@ -1409,14 +1444,15 @@ class _EmployerTipCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final strings = appStringsOf(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F6FF),
+        color: theme.colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFD4E0FF)),
+        border: Border.all(color: theme.dividerColor),
       ),
       child: Row(
         children: [
@@ -1424,12 +1460,12 @@ class _EmployerTipCard extends StatelessWidget {
             width: 52,
             height: 52,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: theme.colorScheme.surface,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.lightbulb_rounded,
-              color: DzColors.primary,
+              color: theme.colorScheme.primary,
               size: 26,
             ),
           ),
@@ -1440,17 +1476,17 @@ class _EmployerTipCard extends StatelessWidget {
               children: [
                 Text(
                   strings.employerTipTitle,
-                  style: TextStyle(
-                    color: DzColors.primary,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.primary,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
                   strings.employerTipBody,
-                  style: TextStyle(
-                    color: Color(0xFF495264),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.textTheme.bodyMedium?.color?.withOpacity(0.8),
                     fontSize: 14,
                     height: 1.45,
                   ),
@@ -1465,9 +1501,12 @@ class _EmployerTipCard extends StatelessWidget {
 }
 
 class _DashedBorderPainter extends CustomPainter {
+  const _DashedBorderPainter({required this.borderColor});
+
+  final Color borderColor;
+
   @override
   void paint(Canvas canvas, Size size) {
-    const borderColor = Color(0xFFB9CAF7);
     const strokeWidth = 1.4;
     const dashWidth = 7.0;
     const dashSpace = 5.0;

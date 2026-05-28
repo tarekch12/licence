@@ -41,20 +41,29 @@ class AuthScreenScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = appStringsOf(context);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final surfaceColor = theme.cardColor;
+    final surfaceTextColor = theme.textTheme.bodyLarge?.color;
+    final secondaryTextColor = theme.textTheme.bodySmall?.color?.withOpacity(
+      0.8,
+    );
+
     return Scaffold(
       body: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF1F66D6), Color(0xFF39A7F3)],
+            colors: [colorScheme.primary, colorScheme.primaryContainer],
           ),
         ),
         child: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final sheetMinHeight =
-                  constraints.maxHeight > 150 ? constraints.maxHeight - 150 : 0.0;
+              final sheetMinHeight = constraints.maxHeight > 150
+                  ? constraints.maxHeight - 150
+                  : 0.0;
 
               return SingleChildScrollView(
                 child: ConstrainedBox(
@@ -76,11 +85,13 @@ class AuthScreenScaffold extends StatelessWidget {
                           const _AuthHeader(),
                           const SizedBox(height: 16),
                           Container(
-                            constraints: BoxConstraints(minHeight: sheetMinHeight),
+                            constraints: BoxConstraints(
+                              minHeight: sheetMinHeight,
+                            ),
                             padding: const EdgeInsets.fromLTRB(24, 26, 24, 22),
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.vertical(
+                            decoration: BoxDecoration(
+                              color: surfaceColor,
+                              borderRadius: const BorderRadius.vertical(
                                 top: Radius.circular(42),
                               ),
                             ),
@@ -89,29 +100,31 @@ class AuthScreenScaffold extends StatelessWidget {
                               children: [
                                 Text(
                                   cardTitle,
-                                  style: const TextStyle(
-                                    color: Color(0xFF1B66F2),
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w800,
-                                  ),
+                                  style: theme.textTheme.headlineMedium
+                                      ?.copyWith(
+                                        color: colorScheme.primary,
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.w800,
+                                      ),
                                 ),
                                 if (headline != null) ...[
                                   const SizedBox(height: 6),
                                   Text(
                                     headline!,
-                                    style: const TextStyle(
-                                      color: Color(0xFF111111),
-                                      fontSize: 26,
-                                      fontWeight: FontWeight.w800,
-                                      height: 1.1,
-                                    ),
+                                    style: theme.textTheme.headlineMedium
+                                        ?.copyWith(
+                                          color: surfaceTextColor,
+                                          fontSize: 26,
+                                          fontWeight: FontWeight.w800,
+                                          height: 1.1,
+                                        ),
                                   ),
                                 ],
                                 const SizedBox(height: 10),
                                 Text(
                                   description,
-                                  style: const TextStyle(
-                                    color: Color(0xFF31384D),
+                                  style: theme.textTheme.bodyLarge?.copyWith(
+                                    color: surfaceTextColor,
                                     fontSize: 15,
                                     height: 1.45,
                                   ),
@@ -137,10 +150,14 @@ class AuthScreenScaffold extends StatelessWidget {
                                         strings.continueWithGoogle,
                                   ),
                                   style: OutlinedButton.styleFrom(
-                                    minimumSize: const Size(double.infinity, 62),
-                                    foregroundColor: const Color(0xFF101319),
-                                    side: const BorderSide(
-                                      color: Color(0xFFD4DAEA),
+                                    minimumSize: const Size(
+                                      double.infinity,
+                                      62,
+                                    ),
+                                    foregroundColor:
+                                        theme.textTheme.bodyLarge?.color,
+                                    side: BorderSide(
+                                      color: theme.dividerColor,
                                       width: 1.3,
                                     ),
                                     shape: RoundedRectangleBorder(
@@ -161,20 +178,22 @@ class AuthScreenScaffold extends StatelessWidget {
                                   children: [
                                     Text(
                                       switchPrompt,
-                                      style: const TextStyle(
-                                        color: Color(0xFF323849),
-                                        fontSize: 15,
-                                      ),
+                                      style: theme.textTheme.bodyLarge
+                                          ?.copyWith(
+                                            color: surfaceTextColor,
+                                            fontSize: 15,
+                                          ),
                                     ),
                                     InkWell(
                                       onTap: onSwitchTap,
                                       child: Text(
                                         switchActionLabel,
-                                        style: const TextStyle(
-                                          color: Color(0xFF1B66F2),
-                                          fontSize: 17,
-                                          fontWeight: FontWeight.w500,
-                                        ),
+                                        style: theme.textTheme.bodyLarge
+                                            ?.copyWith(
+                                              color: colorScheme.primary,
+                                              fontSize: 17,
+                                              fontWeight: FontWeight.w500,
+                                            ),
                                       ),
                                     ),
                                   ],
@@ -184,8 +203,8 @@ class AuthScreenScaffold extends StatelessWidget {
                                   Text(
                                     footerNote!,
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      color: Color(0xFFB3B7C3),
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: secondaryTextColor,
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
                                       letterSpacing: 1,
@@ -259,6 +278,11 @@ class _AuthInputFieldState extends State<AuthInputField> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final hintColor = theme.textTheme.bodyMedium?.color?.withOpacity(0.7);
+    final iconColor = theme.iconTheme.color?.withOpacity(0.7);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -267,8 +291,8 @@ class _AuthInputFieldState extends State<AuthInputField> {
             Expanded(
               child: Text(
                 widget.label,
-                style: const TextStyle(
-                  color: Color(0xFF14181F),
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: theme.textTheme.bodyLarge?.color,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
@@ -279,8 +303,8 @@ class _AuthInputFieldState extends State<AuthInputField> {
                 onTap: widget.onLabelActionTap,
                 child: Text(
                   widget.labelActionText!,
-                  style: const TextStyle(
-                    color: Color(0xFF1B66F2),
+                  style: theme.textTheme.bodyLarge?.copyWith(
+                    color: colorScheme.primary,
                     fontSize: 15,
                     fontWeight: FontWeight.w500,
                   ),
@@ -295,14 +319,11 @@ class _AuthInputFieldState extends State<AuthInputField> {
           keyboardType: widget.keyboardType,
           decoration: InputDecoration(
             hintText: widget.hint,
-            hintStyle: const TextStyle(
-              color: Color(0xFF707791),
+            hintStyle: theme.textTheme.bodyMedium?.copyWith(
+              color: hintColor,
               fontSize: 16,
             ),
-            prefixIcon: Icon(
-              widget.leading,
-              color: const Color(0xFF767C90),
-            ),
+            prefixIcon: Icon(widget.leading, color: iconColor),
             suffixIcon: widget.showVisibilityToggle
                 ? IconButton(
                     onPressed: () {
@@ -312,36 +333,27 @@ class _AuthInputFieldState extends State<AuthInputField> {
                       _isObscured
                           ? Icons.visibility_outlined
                           : Icons.visibility_off_outlined,
-                      color: const Color(0xFF767C90),
+                      color: iconColor,
                     ),
                   )
                 : null,
             filled: true,
-            fillColor: const Color(0xFFF5F6FA),
+            fillColor: theme.colorScheme.surfaceContainerHighest,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 18,
               vertical: 16,
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(20),
-              borderSide: const BorderSide(
-                color: Color(0xFFC6D0E8),
-                width: 1.2,
-              ),
+              borderSide: BorderSide(color: theme.dividerColor, width: 1.2),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(20),
-              borderSide: const BorderSide(
-                color: Color(0xFF1B66F2),
-                width: 1.4,
-              ),
+              borderSide: BorderSide(color: colorScheme.primary, width: 1.4),
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(20),
-              borderSide: const BorderSide(
-                color: Color(0xFFC6D0E8),
-                width: 1.2,
-              ),
+              borderSide: BorderSide(color: theme.dividerColor, width: 1.2),
             ),
           ),
         ),
@@ -356,6 +368,8 @@ class _AuthHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = appStringsOf(context);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Column(
       children: [
         Container(
@@ -363,27 +377,24 @@ class _AuthHeader extends StatelessWidget {
           height: 98,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.14),
+            color: colorScheme.onPrimary.withOpacity(0.14),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: Colors.white24,
+              color: colorScheme.onPrimary.withOpacity(0.24),
               width: 1.4,
             ),
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(14),
-            child: Image.asset(
-              'assets/logo/image.png',
-              fit: BoxFit.contain,
-            ),
+            child: Image.asset('assets/logo/image.png', fit: BoxFit.contain),
           ),
         ),
         const SizedBox(height: 12),
         Text(
           strings.appName,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: Colors.white,
+          style: theme.textTheme.headlineMedium?.copyWith(
+            color: colorScheme.onPrimary,
             fontSize: 24,
             fontWeight: FontWeight.w700,
           ),
@@ -406,15 +417,17 @@ class _PrimaryActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0xFF1B66F2),
+        color: colorScheme.primary,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Color(0x331B66F2),
+            color: colorScheme.primary.withOpacity(0.25),
             blurRadius: 24,
-            offset: Offset(0, 10),
+            offset: const Offset(0, 10),
           ),
         ],
       ),
@@ -424,24 +437,27 @@ class _PrimaryActionButton extends StatelessWidget {
           elevation: 0,
           backgroundColor: Colors.transparent,
           shadowColor: Colors.transparent,
-          foregroundColor: Colors.white,
+          foregroundColor: colorScheme.onPrimary,
           minimumSize: const Size(double.infinity, 62),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
         ),
         child: isLoading
-            ? const SizedBox(
+            ? SizedBox(
                 width: 24,
                 height: 24,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.4,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    colorScheme.onPrimary,
+                  ),
                 ),
               )
             : Text(
                 label,
-                style: const TextStyle(
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: colorScheme.onPrimary,
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
                 ),
@@ -458,32 +474,26 @@ class _AuthDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final secondaryTextColor = theme.textTheme.bodySmall?.color?.withOpacity(
+      0.8,
+    );
     return Row(
       children: [
-        const Expanded(
-          child: Divider(
-            color: Color(0xFFD4DAEA),
-            thickness: 1.2,
-          ),
-        ),
+        Expanded(child: Divider(color: theme.dividerColor, thickness: 1.2)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Text(
             label,
-            style: const TextStyle(
-              color: Color(0xFF787F97),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: secondaryTextColor,
               fontSize: 13,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.8,
             ),
           ),
         ),
-        const Expanded(
-          child: Divider(
-            color: Color(0xFFD4DAEA),
-            thickness: 1.2,
-          ),
-        ),
+        Expanded(child: Divider(color: theme.dividerColor, thickness: 1.2)),
       ],
     );
   }

@@ -499,160 +499,19 @@ class MockSocialData {
   }
 
   static List<JobPost> buildPosts() {
-    final seeds = [
-      (
-        employers[1],
-        'Electrician for villa renovation',
-        'Need an experienced electrician for a 3-day wiring and fixture setup project.',
-        ['Electrical', 'Safety', 'Troubleshooting'],
-        'Constantine',
-        '18k DZD',
-        <String>[
-          'https://picsum.photos/seed/dzservice1/900/700',
-          'https://picsum.photos/seed/dzservice2/900/700',
-        ],
-      ),
-      (
-        employers[2],
-        'Event crew for wedding weekend',
-        'Looking for reliable workers for setup, guest guidance, and post-event cleanup.',
-        ['Hospitality', 'Events', 'Teamwork'],
-        'Algiers',
-        null,
-        <String>['https://picsum.photos/seed/dzservice3/900/700'],
-      ),
-      (
-        currentEmployer,
-        'House painter needed this week',
-        'Two-bedroom apartment repaint with materials ready on site. Immediate start preferred.',
-        ['Painting', 'Finishing', 'Interior Work'],
-        'Oran',
-        '24k DZD',
-        <String>[
-          'https://picsum.photos/seed/dzservice4/900/700',
-          'https://picsum.photos/seed/dzservice5/900/700',
-          'https://picsum.photos/seed/dzservice6/900/700',
-        ],
-      ),
-    ];
-
-    return List<JobPost>.generate(12, (index) {
-      final seed = seeds[index % seeds.length];
-      return JobPost(
-        id: 'post-$index',
-        employer: seed.$1,
-        title: seed.$2,
-        description:
-            '${seed.$3} Candidate should be available quickly and comfortable with mobile coordination.',
-        skills: seed.$4,
-        location: seed.$5,
-        salary: seed.$6,
-        imageUrls: seed.$7,
-        postedAtLabel: '${index + 1}h',
-        commentCount: 3 + index,
-        likeCount: 18 + (index * 3),
-      );
-    });
+    return [];
   }
 
   static List<AppNotificationItem> buildNotifications() {
-    return const [
-      AppNotificationItem(
-        id: 'n1',
-        type: NotificationType.message,
-        title: 'New message',
-        subtitle: 'Atlas Build sent you a project update.',
-        timeLabel: '2m',
-      ),
-      AppNotificationItem(
-        id: 'n2',
-        type: NotificationType.like,
-        title: 'Post liked',
-        subtitle: 'Your job offer received a new like.',
-        timeLabel: '18m',
-      ),
-      AppNotificationItem(
-        id: 'n3',
-        type: NotificationType.comment,
-        title: 'New comment',
-        subtitle: 'A worker asked about working hours.',
-        timeLabel: '32m',
-      ),
-      AppNotificationItem(
-        id: 'n4',
-        type: NotificationType.rating,
-        title: 'New rating',
-        subtitle: 'You received a 5-star review after project completion.',
-        timeLabel: '1h',
-        isRead: true,
-      ),
-      AppNotificationItem(
-        id: 'n5',
-        type: NotificationType.jobMatch,
-        title: 'New match',
-        subtitle: 'A new plumbing job matches your skills.',
-        timeLabel: '3h',
-      ),
-    ];
+    return [];
   }
 
   static List<ConversationItem> buildConversations(AccountType role) {
-    final peers = role == AccountType.poster ? workers : employers;
-
-    return List<ConversationItem>.generate(peers.length, (index) {
-      final peer = peers[index];
-      return ConversationItem(
-        id: 'conv-$index',
-        peer: peer,
-        lastMessage: index.isEven
-            ? 'Sounds good, I can start tomorrow morning.'
-            : 'Can you share the exact location please?',
-        lastMessageTime: index.isEven ? '09:${index + 1}4' : 'Yesterday',
-        unreadCount: index == 0 ? 2 : 0,
-        messages: [
-          ChatMessage(
-            id: 'm-$index-a',
-            text: 'Hello, are you still available for this task?',
-            sentAt: DateTime.now().subtract(Duration(hours: 6 + index)),
-            isMine: role == AccountType.poster,
-          ),
-          ChatMessage(
-            id: 'm-$index-b',
-            text: index.isEven
-                ? 'Yes, I am available and nearby.'
-                : 'Yes, I can share my availability now.',
-            sentAt: DateTime.now().subtract(Duration(hours: 5 + index)),
-            isMine: role != AccountType.poster,
-          ),
-        ],
-      );
-    });
+    return [];
   }
 
   static List<RatingReview> buildReviews() {
-    return const [
-      RatingReview(
-        id: 'r1',
-        author: 'Atlas Build',
-        rating: 5,
-        comment: 'Arrived on time, finished cleanly, and communicated well.',
-        dateLabel: 'Apr 02',
-      ),
-      RatingReview(
-        id: 'r2',
-        author: 'Sahara Events',
-        rating: 4,
-        comment: 'Strong work ethic and very professional with guests.',
-        dateLabel: 'Mar 28',
-      ),
-      RatingReview(
-        id: 'r3',
-        author: 'DZ Service Studio',
-        rating: 5,
-        comment: 'Fast turnaround and great attention to detail.',
-        dateLabel: 'Mar 15',
-      ),
-    ];
+    return [];
   }
 
   static IconData notificationIcon(NotificationType type) {

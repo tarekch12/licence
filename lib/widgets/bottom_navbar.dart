@@ -37,7 +37,8 @@ class _BottomNavbarState extends State<BottomNavbar> {
   void _handleTap(int index) {
     final now = DateTime.now();
     final isCurrent = index == widget.currentIndex;
-    final isDoubleTap = isCurrent &&
+    final isDoubleTap =
+        isCurrent &&
         _lastTapTime != null &&
         now.difference(_lastTapTime!) < const Duration(milliseconds: 320);
 
@@ -53,15 +54,19 @@ class _BottomNavbarState extends State<BottomNavbar> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primaryColor = theme.colorScheme.primary;
+    final bodyColor = theme.textTheme.bodyMedium?.color ?? DzColors.muted;
+
     return SafeArea(
       top: false,
       child: Container(
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 14),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.96),
+          color: theme.cardColor,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: DzColors.border),
+          border: Border.all(color: theme.dividerColor),
           boxShadow: const [
             BoxShadow(
               color: Color(0x120F172A),
@@ -85,7 +90,7 @@ class _BottomNavbarState extends State<BottomNavbar> {
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? const Color(0x122563EB)
+                        ? primaryColor.withOpacity(0.12)
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(18),
                   ),
@@ -94,7 +99,7 @@ class _BottomNavbarState extends State<BottomNavbar> {
                     children: [
                       Icon(
                         isSelected ? item.activeIcon : item.icon,
-                        color: isSelected ? DzColors.primary : DzColors.muted,
+                        color: isSelected ? primaryColor : bodyColor,
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -103,7 +108,7 @@ class _BottomNavbarState extends State<BottomNavbar> {
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: isSelected ? DzColors.primary : DzColors.muted,
+                          color: isSelected ? primaryColor : bodyColor,
                         ),
                       ),
                     ],

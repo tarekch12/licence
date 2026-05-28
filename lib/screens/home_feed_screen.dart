@@ -233,32 +233,35 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
   List<AppUser> get _visibleWorkers {
     final query = _queryController.text.trim().toLowerCase();
 
-    return widget.workerAccounts.where((worker) {
-      final matchesQuery =
-          query.isEmpty ||
-          '${worker.name} ${worker.location} ${worker.categories.join(' ')} ${worker.skills.join(' ')}'
-              .toLowerCase()
-              .contains(query);
-      final matchesCategory =
-          _selectedCategory == 'All' ||
-          worker.categories.any(
-            (category) =>
-                category.toLowerCase() == _selectedCategory.toLowerCase(),
-          ) ||
-          worker.skills.any(
-            (skill) => skill.toLowerCase() == _selectedCategory.toLowerCase(),
-          );
-      final normalizedWorkerProvince = _provinceFromLocation(
-        worker.location,
-      ).toLowerCase();
-      final normalizedSelectedLocation = _normalizeLocation(
-        _selectedLocation,
-      ).toLowerCase();
-      final matchesLocation =
-          _selectedLocation == 'All' ||
-          normalizedWorkerProvince == normalizedSelectedLocation;
-      return matchesQuery && matchesCategory && matchesLocation;
-    }).toList(growable: false);
+    return widget.workerAccounts
+        .where((worker) {
+          final matchesQuery =
+              query.isEmpty ||
+              '${worker.name} ${worker.location} ${worker.categories.join(' ')} ${worker.skills.join(' ')}'
+                  .toLowerCase()
+                  .contains(query);
+          final matchesCategory =
+              _selectedCategory == 'All' ||
+              worker.categories.any(
+                (category) =>
+                    category.toLowerCase() == _selectedCategory.toLowerCase(),
+              ) ||
+              worker.skills.any(
+                (skill) =>
+                    skill.toLowerCase() == _selectedCategory.toLowerCase(),
+              );
+          final normalizedWorkerProvince = _provinceFromLocation(
+            worker.location,
+          ).toLowerCase();
+          final normalizedSelectedLocation = _normalizeLocation(
+            _selectedLocation,
+          ).toLowerCase();
+          final matchesLocation =
+              _selectedLocation == 'All' ||
+              normalizedWorkerProvince == normalizedSelectedLocation;
+          return matchesQuery && matchesCategory && matchesLocation;
+        })
+        .toList(growable: false);
   }
 
   List<_ApplicationGroup> get _applicationGroups {
@@ -336,6 +339,14 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
 
   Future<void> _openFiltersSheet() async {
     final strings = appStringsOf(context);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final surfaceColor = theme.cardColor;
+    final fillColor = isDark ? DzColors.softFillDark : DzColors.softFill;
+    final borderColor = isDark ? DzColors.borderDark : DzColors.border;
+    final textColor =
+        theme.textTheme.bodyLarge?.color ??
+        (isDark ? DzColors.textDark : DzColors.text);
     var draftBrowseTarget = _employerBrowseTarget;
     var draftCategory = _selectedCategory;
     var draftLocation = _selectedLocation;
@@ -360,7 +371,7 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: surfaceColor,
                     borderRadius: BorderRadius.circular(28),
                     boxShadow: const [
                       BoxShadow(
@@ -379,7 +390,7 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                           width: 42,
                           height: 4,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFD6DDEA),
+                            color: borderColor,
                             borderRadius: BorderRadius.circular(999),
                           ),
                         ),
@@ -388,7 +399,7 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                       Text(
                         strings.filters,
                         style: TextStyle(
-                          color: Color(0xFF171C23),
+                          color: textColor,
                           fontSize: 20,
                           fontWeight: FontWeight.w800,
                         ),
@@ -398,8 +409,8 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                           _employerTabIndex == 0) ...[
                         _HomeFilterDropdown(
                           label: strings.filterWhat,
-                          value: draftBrowseTarget ==
-                                  _EmployerBrowseTarget.posts
+                          value:
+                              draftBrowseTarget == _EmployerBrowseTarget.posts
                               ? 'posts'
                               : 'workers',
                           options: const ['posts', 'workers'],
@@ -436,7 +447,8 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                         optionLabelBuilder: strings.translateCanonicalValue,
                       ),
                       if (!(widget.currentUserRole == AccountType.poster &&
-                          draftBrowseTarget == _EmployerBrowseTarget.workers)) ...[
+                          draftBrowseTarget ==
+                              _EmployerBrowseTarget.workers)) ...[
                         const SizedBox(height: 12),
                         _HomeFilterDropdown(
                           label: strings.sort,
@@ -465,9 +477,7 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                               },
                               style: OutlinedButton.styleFrom(
                                 minimumSize: const Size(double.infinity, 52),
-                                side: const BorderSide(
-                                  color: Color(0xFFD8E0EE),
-                                ),
+                                side: BorderSide(color: borderColor),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(18),
                                 ),
@@ -518,13 +528,25 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
     final applicationGroups = _applicationGroups;
     final applicationsByOfferId = _applicationsByOfferId;
     final strings = appStringsOf(context);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final backgroundColor = theme.scaffoldBackgroundColor;
+    final surfaceColor = theme.cardColor;
+    final fillColor = isDark ? DzColors.softFillDark : DzColors.softFill;
+    final borderColor = isDark ? DzColors.borderDark : DzColors.border;
+    final textColor =
+        theme.textTheme.bodyLarge?.color ??
+        (isDark ? DzColors.textDark : DzColors.text);
+    final mutedColor =
+        theme.textTheme.bodyMedium?.color ??
+        (isDark ? DzColors.mutedDark : DzColors.muted);
     final showingEmployerWorkers =
         widget.currentUserRole == AccountType.poster &&
         _employerTabIndex == 0 &&
         _employerBrowseTarget == _EmployerBrowseTarget.workers;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FC),
+      backgroundColor: backgroundColor,
       body: Stack(
         children: [
           Positioned(
@@ -581,16 +603,16 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                             Text(
                               strings.appName,
                               style: TextStyle(
-                                color: Color(0xFF171C23),
+                                color: textColor,
                                 fontSize: 22,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                            SizedBox(height: 3),
+                            const SizedBox(height: 3),
                             Text(
                               strings.homeTagline,
                               style: TextStyle(
-                                color: Color(0xFF7A8395),
+                                color: mutedColor,
                                 fontSize: 13,
                                 height: 1.35,
                               ),
@@ -616,7 +638,7 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                           decoration: BoxDecoration(
                             color: _hasActiveFilters
                                 ? DzColors.primary
-                                : Colors.white,
+                                : surfaceColor,
                             borderRadius: BorderRadius.circular(22),
                             boxShadow: const [
                               BoxShadow(
@@ -630,7 +652,7 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                             Icons.tune_rounded,
                             color: _hasActiveFilters
                                 ? Colors.white
-                                : const Color(0xFF4D5668),
+                                : mutedColor,
                           ),
                         ),
                       ),
@@ -638,7 +660,7 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                       Expanded(
                         child: Container(
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: surfaceColor,
                             borderRadius: BorderRadius.circular(30),
                             boxShadow: const [
                               BoxShadow(
@@ -653,9 +675,9 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                             onChanged: (_) => setState(() {}),
                             decoration: InputDecoration(
                               hintText: strings.searchJobsServices,
-                              prefixIcon: const Icon(
+                              prefixIcon: Icon(
                                 Icons.search_rounded,
-                                color: Color(0xFF7A8395),
+                                color: mutedColor,
                               ),
                               border: InputBorder.none,
                               enabledBorder: InputBorder.none,
@@ -674,7 +696,7 @@ class HomeFeedScreenState extends State<HomeFeedScreen>
                     Container(
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEAF0FB),
+                        color: fillColor,
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Row(
@@ -831,10 +853,15 @@ class _HomeSectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = appStringsOf(context);
+    final textColor =
+        Theme.of(context).textTheme.bodyLarge?.color ??
+        (Theme.of(context).brightness == Brightness.dark
+            ? DzColors.textDark
+            : DzColors.text);
     return Text(
       title ?? strings.latestOpportunities,
-      style: const TextStyle(
-        color: Color(0xFF171C23),
+      style: TextStyle(
+        color: textColor,
         fontSize: 18,
         fontWeight: FontWeight.w800,
       ),
@@ -878,7 +905,10 @@ class _EmployerTabButton extends StatelessWidget {
           label,
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: selected ? Colors.white : const Color(0xFF3D4657),
+            color: selected
+                ? Colors.white
+                : Theme.of(context).textTheme.bodyMedium?.color ??
+                      DzColors.muted,
             fontSize: 14,
             fontWeight: FontWeight.w700,
           ),
@@ -940,6 +970,16 @@ class _ApplicationGroupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final surfaceColor = theme.cardColor;
+    final fillColor = isDark ? DzColors.softFillDark : DzColors.softFill;
+    final textColor =
+        theme.textTheme.bodyLarge?.color ??
+        (isDark ? DzColors.textDark : DzColors.text);
+    final mutedColor =
+        theme.textTheme.bodyMedium?.color ??
+        (isDark ? DzColors.mutedDark : DzColors.muted);
     final strings = appStringsOf(context);
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
@@ -947,7 +987,7 @@ class _ApplicationGroupCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: surfaceColor,
         borderRadius: BorderRadius.circular(28),
         boxShadow: const [
           BoxShadow(
@@ -962,8 +1002,8 @@ class _ApplicationGroupCard extends StatelessWidget {
         children: [
           Text(
             group.offerTitle,
-            style: const TextStyle(
-              color: Color(0xFF171C23),
+            style: TextStyle(
+              color: textColor,
               fontSize: 18,
               fontWeight: FontWeight.w800,
             ),
@@ -971,8 +1011,8 @@ class _ApplicationGroupCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             strings.applicantsCount(group.applications.length),
-            style: const TextStyle(
-              color: Color(0xFF7A8395),
+            style: TextStyle(
+              color: mutedColor,
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
@@ -989,7 +1029,7 @@ class _ApplicationGroupCard extends StatelessWidget {
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFFF5F7FC),
+                color: fillColor,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Column(
@@ -999,7 +1039,7 @@ class _ApplicationGroupCard extends StatelessWidget {
                     children: [
                       CircleAvatar(
                         radius: 22,
-                        backgroundColor: const Color(0xFFEAF2FF),
+                        backgroundColor: fillColor,
                         foregroundImage: hasApplicantAvatar
                             ? NetworkImage(applicantAvatarUrl)
                             : null,
@@ -1021,10 +1061,10 @@ class _ApplicationGroupCard extends StatelessWidget {
                               applicant.name,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF171C23),
+                                color: textColor,
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -1033,8 +1073,8 @@ class _ApplicationGroupCard extends StatelessWidget {
                               mainAxisSize: MainAxisSize.max,
                               maxWidth: double.infinity,
                               maxLines: isArabic ? 3 : 2,
-                              textStyle: const TextStyle(
-                                color: Color(0xFF7A8395),
+                              textStyle: TextStyle(
+                                color: mutedColor,
                                 fontSize: 13,
                               ),
                             ),
@@ -1185,12 +1225,19 @@ class _MiniInfoChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final surfaceColor = theme.cardColor;
+    final borderColor = isDark ? DzColors.borderDark : DzColors.border;
+    final mutedColor =
+        theme.textTheme.bodyMedium?.color ??
+        (isDark ? DzColors.mutedDark : DzColors.muted);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: surfaceColor,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE0E6F0)),
+        border: Border.all(color: borderColor),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1230,18 +1277,27 @@ class _WorkerAccountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final surfaceColor = theme.cardColor;
+    final fillColor = isDark ? DzColors.softFillDark : DzColors.softFill;
+    final textColor =
+        theme.textTheme.bodyLarge?.color ??
+        (isDark ? DzColors.textDark : DzColors.text);
+    final mutedColor =
+        theme.textTheme.bodyMedium?.color ??
+        (isDark ? DzColors.mutedDark : DzColors.muted);
     final strings = appStringsOf(context);
-    final displayTags = (worker.categories.isNotEmpty
-            ? worker.categories
-            : worker.skills)
-        .take(4)
-        .toList(growable: false);
+    final displayTags =
+        (worker.categories.isNotEmpty ? worker.categories : worker.skills)
+            .take(4)
+            .toList(growable: false);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: surfaceColor,
         borderRadius: BorderRadius.circular(28),
         boxShadow: const [
           BoxShadow(
@@ -1258,15 +1314,12 @@ class _WorkerAccountCard extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 26,
-                backgroundColor: const Color(0xFFEAF2FF),
+                backgroundColor: fillColor,
                 foregroundImage: worker.avatarUrl.trim().isNotEmpty
                     ? NetworkImage(worker.avatarUrl)
                     : null,
                 child: worker.avatarUrl.trim().isEmpty
-                    ? const Icon(
-                        Icons.person_rounded,
-                        color: DzColors.primary,
-                      )
+                    ? const Icon(Icons.person_rounded, color: DzColors.primary)
                     : null,
               ),
               const SizedBox(width: 12),
@@ -1278,8 +1331,8 @@ class _WorkerAccountCard extends StatelessWidget {
                       worker.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFF171C23),
+                      style: TextStyle(
+                        color: textColor,
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                       ),
@@ -1289,10 +1342,7 @@ class _WorkerAccountCard extends StatelessWidget {
                       location: worker.location,
                       mainAxisSize: MainAxisSize.max,
                       maxWidth: double.infinity,
-                      textStyle: const TextStyle(
-                        color: Color(0xFF7A8395),
-                        fontSize: 13,
-                      ),
+                      textStyle: TextStyle(color: mutedColor, fontSize: 13),
                     ),
                   ],
                 ),
@@ -1333,7 +1383,7 @@ class _WorkerAccountCard extends StatelessWidget {
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF2F7FF),
+                        color: fillColor,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -1383,11 +1433,17 @@ class _EmptyStateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final surfaceColor = theme.cardColor;
+    final mutedColor =
+        theme.textTheme.bodyMedium?.color ??
+        (isDark ? DzColors.mutedDark : DzColors.muted);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: surfaceColor,
         borderRadius: BorderRadius.circular(22),
         boxShadow: const [
           BoxShadow(
@@ -1397,13 +1453,7 @@ class _EmptyStateCard extends StatelessWidget {
           ),
         ],
       ),
-      child: Text(
-        message,
-        style: const TextStyle(
-          color: Color(0xFF7A8395),
-          fontSize: 14,
-        ),
-      ),
+      child: Text(message, style: TextStyle(color: mutedColor, fontSize: 14)),
     );
   }
 }
@@ -1413,10 +1463,12 @@ class _HomeCardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final surfaceColor = theme.cardColor;
     return Container(
       height: 360,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: surfaceColor,
         borderRadius: BorderRadius.circular(28),
         boxShadow: const [
           BoxShadow(
@@ -1443,6 +1495,13 @@ class _CategoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final surfaceColor = theme.cardColor;
+    final borderColor = isDark ? DzColors.borderDark : DzColors.border;
+    final mutedColor =
+        theme.textTheme.bodyMedium?.color ??
+        (isDark ? DzColors.mutedDark : DzColors.muted);
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -1453,10 +1512,10 @@ class _CategoryChip extends StatelessWidget {
           curve: Curves.easeOut,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           decoration: BoxDecoration(
-            color: selected ? DzColors.primary : Colors.white,
+            color: selected ? DzColors.primary : surfaceColor,
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color: selected ? DzColors.primary : const Color(0xFFE3E8F2),
+              color: selected ? DzColors.primary : borderColor,
             ),
             boxShadow: selected
                 ? const [
@@ -1471,7 +1530,7 @@ class _CategoryChip extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-              color: selected ? Colors.white : const Color(0xFF2C3340),
+              color: selected ? Colors.white : mutedColor,
               fontSize: 15,
               fontWeight: FontWeight.w600,
             ),
@@ -1498,10 +1557,12 @@ class _HomeFilterAutocomplete extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = appStringsOf(context);
+    final theme = Theme.of(context);
+    final surfaceColor = theme.cardColor;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: surfaceColor,
         borderRadius: BorderRadius.circular(22),
         boxShadow: const [
           BoxShadow(
@@ -1544,6 +1605,7 @@ class _HomeFilterAutocomplete extends StatelessWidget {
             },
         optionsViewBuilder: (context, onSelected, options) {
           return Material(
+            color: surfaceColor,
             borderRadius: BorderRadius.circular(18),
             elevation: 8,
             child: ConstrainedBox(
@@ -1562,7 +1624,10 @@ class _HomeFilterAutocomplete extends StatelessWidget {
                       ),
                       child: Text(
                         strings.translateCanonicalValue(option),
-                        style: const TextStyle(fontSize: 16),
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: Theme.of(context).textTheme.bodyLarge?.color,
+                        ),
                       ),
                     ),
                   );
@@ -1594,10 +1659,16 @@ class _HomeFilterDropdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = appStringsOf(context);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final surfaceColor = theme.cardColor;
+    final textColor =
+        theme.textTheme.bodyLarge?.color ??
+        (isDark ? DzColors.textDark : DzColors.text);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: surfaceColor,
         borderRadius: BorderRadius.circular(22),
         boxShadow: const [
           BoxShadow(
@@ -1608,6 +1679,7 @@ class _HomeFilterDropdown extends StatelessWidget {
         ],
       ),
       child: DropdownButtonFormField<String>(
+        dropdownColor: surfaceColor,
         initialValue: options.contains(value) ? value : options.first,
         decoration: InputDecoration(
           labelText: label,
@@ -1625,6 +1697,7 @@ class _HomeFilterDropdown extends StatelessWidget {
                   optionLabelBuilder?.call(item) ??
                       strings.translateCanonicalValue(item),
                   overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: textColor),
                 ),
               ),
             )

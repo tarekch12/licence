@@ -48,11 +48,12 @@ class PostCard extends StatelessWidget {
       context: context,
       backgroundColor: Colors.transparent,
       builder: (context) {
+        final sheetTheme = Theme.of(context);
         return Container(
           margin: const EdgeInsets.all(16),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: sheetTheme.cardColor,
             borderRadius: BorderRadius.circular(24),
           ),
           child: Column(
@@ -61,7 +62,12 @@ class PostCard extends StatelessWidget {
               if (canMessage)
                 ListTile(
                   leading: const Icon(Icons.send_rounded),
-                  title: Text(strings.sendMessage),
+                  title: Text(
+                    strings.sendMessage,
+                    style: TextStyle(
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
+                    ),
+                  ),
                   onTap: () => Navigator.pop(context, 'message'),
                 ),
               if (canSave)
@@ -71,7 +77,12 @@ class PostCard extends StatelessWidget {
                         ? Icons.bookmark_rounded
                         : Icons.bookmark_border_rounded,
                   ),
-                  title: Text(post.isSaved ? strings.saved : strings.savePost),
+                  title: Text(
+                    post.isSaved ? strings.saved : strings.savePost,
+                    style: TextStyle(
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
+                    ),
+                  ),
                   onTap: () => Navigator.pop(context, 'save'),
                 ),
               if (canLike)
@@ -84,6 +95,9 @@ class PostCard extends StatelessWidget {
                   ),
                   title: Text(
                     post.isLiked ? strings.interested : strings.markInterested,
+                    style: TextStyle(
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
+                    ),
                   ),
                   onTap: () => Navigator.pop(context, 'like'),
                 ),
@@ -119,6 +133,21 @@ class PostCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = appStringsOf(context);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final surfaceColor = theme.cardColor;
+    final textColor =
+        theme.textTheme.bodyLarge?.color ??
+        (isDark ? DzColors.textDark : DzColors.text);
+    final mutedColor =
+        theme.textTheme.bodyMedium?.color ??
+        (isDark ? DzColors.mutedDark : DzColors.muted);
+    final secondaryTextColor =
+        theme.textTheme.bodySmall?.color ??
+        (isDark ? DzColors.mutedDark : DzColors.muted);
+    final accentTagColor = theme.colorScheme.primary.withOpacity(0.16);
+    final infoBorderColor = theme.dividerColor;
+    final actionDisabledColor = theme.colorScheme.onSurface.withOpacity(0.12);
     final displayTags = post.skills.take(4).toList(growable: false);
     final isOwnPost =
         viewerId.trim().isNotEmpty && viewerId == post.employer.id;
@@ -140,7 +169,7 @@ class PostCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: surfaceColor,
         borderRadius: BorderRadius.circular(28),
         boxShadow: const [
           BoxShadow(
@@ -174,8 +203,8 @@ class PostCard extends StatelessWidget {
                         post.employer.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF171C23),
+                        style: TextStyle(
+                          color: textColor,
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                         ),
@@ -211,10 +240,7 @@ class PostCard extends StatelessWidget {
                     canSave: canSave,
                     canLike: canLike,
                   ),
-                  icon: const Icon(
-                    Icons.more_vert_rounded,
-                    color: Color(0xFF596172),
-                  ),
+                  icon: Icon(Icons.more_vert_rounded, color: mutedColor),
                 ),
               ],
             ],
@@ -222,8 +248,8 @@ class PostCard extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             post.title,
-            style: const TextStyle(
-              color: Color(0xFF161B24),
+            style: TextStyle(
+              color: textColor,
               fontSize: 18,
               fontWeight: FontWeight.w800,
             ),
@@ -231,18 +257,14 @@ class PostCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             post.description,
-            style: const TextStyle(
-              color: Color(0xFF4E5667),
-              fontSize: 15,
-              height: 1.45,
-            ),
+            style: TextStyle(color: mutedColor, fontSize: 15, height: 1.45),
           ),
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.symmetric(vertical: 14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: const Color(0xFFE6EAF1)),
+              border: Border.all(color: infoBorderColor),
             ),
             child: Row(
               children: [
@@ -287,13 +309,13 @@ class PostCard extends StatelessWidget {
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF0F5FF),
+                        color: accentTagColor,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         strings.translateCanonicalValue(tag),
-                        style: const TextStyle(
-                          color: DzColors.primary,
+                        style: TextStyle(
+                          color: theme.colorScheme.primary,
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
                         ),
@@ -313,16 +335,18 @@ class PostCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
-                color: const Color(0xFFF2F7FF),
+                color: theme.colorScheme.primary.withOpacity(0.12),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFD8E7FF)),
+                border: Border.all(
+                  color: theme.colorScheme.primary.withOpacity(0.24),
+                ),
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.verified_outlined,
                     size: 18,
-                    color: DzColors.primary,
+                    color: theme.colorScheme.primary,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -330,8 +354,8 @@ class PostCard extends StatelessWidget {
                       strings.applicationStatusLine(
                         _applicationStatusLabel(context),
                       ),
-                      style: const TextStyle(
-                        color: Color(0xFF20417C),
+                      style: TextStyle(
+                        color: theme.colorScheme.primary,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
@@ -350,19 +374,16 @@ class PostCard extends StatelessWidget {
                   onPressed: onCommentTap,
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(double.infinity, 52),
-                    side: const BorderSide(color: Color(0xFFBEC7D6)),
+                    side: BorderSide(color: infoBorderColor),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
-                  icon: const Icon(
-                    Icons.mode_comment_outlined,
-                    color: Color(0xFF3F4859),
-                  ),
+                  icon: Icon(Icons.mode_comment_outlined, color: mutedColor),
                   label: Text(
                     strings.comments,
-                    style: const TextStyle(
-                      color: Color(0xFF232936),
+                    style: TextStyle(
+                      color: textColor,
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                     ),
@@ -377,19 +398,19 @@ class PostCard extends StatelessWidget {
                       onPressed: onMessageTap,
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(double.infinity, 52),
-                        side: const BorderSide(color: Color(0xFFBEC7D6)),
+                        side: BorderSide(color: infoBorderColor),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
                       ),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.chat_bubble_outline_rounded,
-                        color: Color(0xFF3F4859),
+                        color: mutedColor,
                       ),
                       label: Text(
                         strings.sendMessage,
-                        style: const TextStyle(
-                          color: Color(0xFF232936),
+                        style: TextStyle(
+                          color: textColor,
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -403,19 +424,22 @@ class PostCard extends StatelessWidget {
                       style: FilledButton.styleFrom(
                         backgroundColor: canApply
                             ? DzColors.primary
-                            : const Color(0xFF9FA9BA),
+                            : actionDisabledColor,
                         minimumSize: const Size(double.infinity, 52),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
                       ),
-                      icon: const Icon(Icons.send_rounded, color: Colors.white),
+                      icon: Icon(
+                        Icons.send_rounded,
+                        color: theme.colorScheme.onPrimary,
+                      ),
                       label: Text(
                         hasApplicationStatus
                             ? _applicationStatusLabel(context)
                             : strings.applyNow,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: theme.colorScheme.onPrimary,
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
@@ -439,18 +463,30 @@ class _MetaText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final secondaryTextColor =
+        theme.textTheme.bodySmall?.color ??
+        (theme.brightness == Brightness.dark
+            ? DzColors.mutedDark
+            : DzColors.muted);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 16, color: const Color(0xFF7A8395)),
+        Icon(icon, size: 16, color: secondaryTextColor),
         const SizedBox(width: 4),
         Text(
           text,
-          style: const TextStyle(
-            color: Color(0xFF7A8395),
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-          ),
+          style:
+              theme.textTheme.bodySmall?.copyWith(
+                color: secondaryTextColor,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ) ??
+              TextStyle(
+                color: secondaryTextColor,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
         ),
       ],
     );
@@ -474,12 +510,26 @@ class _InfoCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final textTheme = theme.textTheme;
+    final borderColor = theme.dividerColor;
+    final secondaryTextColor =
+        textTheme.bodySmall?.color ??
+        (theme.brightness == Brightness.dark
+            ? DzColors.mutedDark
+            : DzColors.muted);
+    final primaryTextColor =
+        textTheme.bodyLarge?.color ??
+        (theme.brightness == Brightness.dark
+            ? DzColors.textDark
+            : DzColors.text);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
         border: showDivider
-            ? const Border(right: BorderSide(color: Color(0xFFE6EAF1)))
+            ? Border(right: BorderSide(color: borderColor))
             : null,
       ),
       child: Column(
@@ -487,18 +537,24 @@ class _InfoCell extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 18, color: DzColors.primary),
+              Icon(icon, size: 18, color: theme.colorScheme.primary),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   label,
                   maxLines: isArabic ? 2 : 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xFF7A8395),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style:
+                      textTheme.bodySmall?.copyWith(
+                        color: secondaryTextColor,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ) ??
+                      TextStyle(
+                        color: secondaryTextColor,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
                 ),
               ),
             ],
@@ -511,22 +567,34 @@ class _InfoCell extends StatelessWidget {
               mainAxisSize: MainAxisSize.max,
               maxWidth: double.infinity,
               maxLines: isArabic ? 3 : 2,
-              textStyle: const TextStyle(
-                color: Color(0xFF171C23),
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-              ),
+              textStyle:
+                  textTheme.bodyLarge?.copyWith(
+                    color: primaryTextColor,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ) ??
+                  TextStyle(
+                    color: primaryTextColor,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
             )
           else
             Text(
               value,
               maxLines: isArabic ? 2 : 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Color(0xFF171C23),
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-              ),
+              style:
+                  textTheme.bodyLarge?.copyWith(
+                    color: primaryTextColor,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ) ??
+                  TextStyle(
+                    color: primaryTextColor,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
             ),
         ],
       ),

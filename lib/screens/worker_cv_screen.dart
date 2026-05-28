@@ -180,11 +180,12 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = appStringsOf(context);
+    final colorScheme = ColorScheme.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F5FB),
+      backgroundColor: colorScheme.surface,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: const Color(0xFF155DE8),
+        backgroundColor: colorScheme.primary,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
@@ -203,10 +204,10 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
         title: Text(
           strings.completeProfile,
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: Colors.white,
-                fontSize: 19,
-                fontWeight: FontWeight.w700,
-              ),
+            color: Colors.white,
+            fontSize: 19,
+            fontWeight: FontWeight.w700,
+          ),
         ),
         actions: const [SizedBox(width: 56)],
       ),
@@ -216,7 +217,7 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: colorScheme.surfaceContainer,
             borderRadius: BorderRadius.circular(28),
             boxShadow: const [
               BoxShadow(
@@ -232,7 +233,7 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
                 strings.workerCv,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Color(0xFF171C23),
+                  color: colorScheme.onSurface,
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
                 ),
@@ -242,7 +243,7 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
                 strings.addCvOptional,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Color(0xFF545E73),
+                  color: colorScheme.onSurfaceVariant,
                   fontSize: 15,
                   height: 1.35,
                 ),
@@ -261,10 +262,10 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
                         width: 186,
                         height: 186,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF4F7FF),
+                          color: colorScheme.surfaceContainerHighest,
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: const Color(0xFFAAC4FA),
+                            color: colorScheme.primary.withValues(alpha: 0.3),
                             width: 3,
                           ),
                         ),
@@ -274,20 +275,20 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
                             Container(
                               width: 74,
                               height: 74,
-                              decoration: const BoxDecoration(
-                                color: Colors.white,
+                              decoration: BoxDecoration(
+                                color: colorScheme.surfaceContainer,
                                 shape: BoxShape.circle,
                                 boxShadow: [
                                   BoxShadow(
-                                   color: Color(0x14000000),
-                                     blurRadius: 16,
-                                    offset: Offset(0, 8),
+                                    color: Colors.black.withValues(alpha: 0.08),
+                                    blurRadius: 16,
+                                    offset: const Offset(0, 8),
                                   ),
                                 ],
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.picture_as_pdf_rounded,
-                                color: Color(0xFF175BEA),
+                                color: colorScheme.primary,
                                 size: 34,
                               ),
                             ),
@@ -303,8 +304,8 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   color: _selectedCvFile == null
-                                      ? const Color(0xFF175BEA)
-                                      : const Color(0xFF171C23),
+                                      ? colorScheme.primary
+                                      : colorScheme.onSurface,
                                   fontSize: 14,
                                   fontWeight: _selectedCvFile == null
                                       ? FontWeight.w500
@@ -321,14 +322,16 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
                         child: Container(
                           width: 60,
                           height: 60,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF175BEA),
+                          decoration: BoxDecoration(
+                            color: colorScheme.primary,
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: Color(0x33175BEA),
+                                color: colorScheme.primary.withValues(
+                                  alpha: 0.2,
+                                ),
                                 blurRadius: 18,
-                                offset: Offset(0, 10),
+                                offset: const Offset(0, 10),
                               ),
                             ],
                           ),
@@ -338,8 +341,7 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
                                   height: 24,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2.2,
-                                    valueColor:
-                                        AlwaysStoppedAnimation<Color>(
+                                    valueColor: AlwaysStoppedAnimation<Color>(
                                       Colors.white,
                                     ),
                                   ),
@@ -358,13 +360,13 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
               const SizedBox(height: 14),
               DecoratedBox(
                 decoration: BoxDecoration(
-                  color: const Color(0xFF175BEA),
+                  color: colorScheme.primary,
                   borderRadius: BorderRadius.circular(22),
-                  boxShadow: const [
+                  boxShadow: [
                     BoxShadow(
-                      color: Color(0x26175BEA),
+                      color: colorScheme.primary.withValues(alpha: 0.15),
                       blurRadius: 20,
-                      offset: Offset(0, 10),
+                      offset: const Offset(0, 10),
                     ),
                   ],
                 ),
@@ -391,7 +393,7 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
                         )
                       : Text(
                           strings.saveCvAndContinue,
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -405,7 +407,7 @@ class _WorkerCvScreenState extends State<WorkerCvScreen> {
                 child: Text(
                   strings.skip,
                   style: TextStyle(
-                    color: Color(0xFF175BEA),
+                    color: colorScheme.primary,
                     fontSize: 15,
                     fontWeight: FontWeight.w500,
                   ),

@@ -8,10 +8,7 @@ import 'package:licence/services/user_profile_service.dart';
 import 'package:licence/widgets/location_autocomplete_field.dart';
 
 class CandidateProfileScreen extends StatefulWidget {
-  const CandidateProfileScreen({
-    super.key,
-    required this.flowData,
-  });
+  const CandidateProfileScreen({super.key, required this.flowData});
 
   final OnboardingFlowData flowData;
 
@@ -111,11 +108,7 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
 
     try {
       UserProfileService.instance.validateCandidateDraft(nextFlowData);
-      Navigator.pushNamed(
-        context,
-        AppRoutes.workerCv,
-        arguments: nextFlowData,
-      );
+      Navigator.pushNamed(context, AppRoutes.workerCv, arguments: nextFlowData);
     } on ProfileValidationException catch (error) {
       _showMessage(strings.translateProfileValidationMessage(error.message));
     }
@@ -125,9 +118,10 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final strings = appStringsOf(context);
+    final colorScheme = ColorScheme.of(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F5FB),
+      backgroundColor: colorScheme.surface,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.only(bottom: bottomInset + 20),
@@ -195,16 +189,6 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Center(
-                        child: Text(
-                          strings.step2Of3,
-                          style: TextStyle(
-                            color: Color(0xD9F5F9FF),
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
                     ],
                   ),
                 ),
@@ -215,7 +199,7 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: colorScheme.surfaceContainer,
                     borderRadius: BorderRadius.circular(32),
                     boxShadow: const [
                       BoxShadow(
@@ -231,7 +215,7 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
                       Text(
                         strings.addYourInformation,
                         style: TextStyle(
-                          color: Color(0xFF171C23),
+                          color: colorScheme.onSurface,
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
                         ),
@@ -240,7 +224,7 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
                       Text(
                         strings.fillBasicDetails,
                         style: TextStyle(
-                          color: Color(0xFF5C6474),
+                          color: colorScheme.onSurfaceVariant,
                           fontSize: 15,
                           height: 1.35,
                         ),
@@ -300,13 +284,15 @@ class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
                       const SizedBox(height: 22),
                       DecoratedBox(
                         decoration: BoxDecoration(
-                          color: const Color(0xFF175BEA),
+                          color: colorScheme.primary,
                           borderRadius: BorderRadius.circular(22),
-                          boxShadow: const [
+                          boxShadow: [
                             BoxShadow(
-                              color: Color(0x26175BEA),
+                              color: colorScheme.primary.withValues(
+                                alpha: 0.15,
+                              ),
                               blurRadius: 18,
-                              offset: Offset(0, 8),
+                              offset: const Offset(0, 8),
                             ),
                           ],
                         ),
@@ -367,13 +353,14 @@ class _CandidateAvatarField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = appStringsOf(context);
+    final colorScheme = ColorScheme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           strings.profilePicture,
-          style: const TextStyle(
-            color: Color(0xFF222835),
+          style: TextStyle(
+            color: colorScheme.onSurface,
             fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
@@ -385,11 +372,12 @@ class _CandidateAvatarField extends StatelessWidget {
               valueListenable: controller,
               builder: (context, value, _) {
                 final imageUrl = value.text.trim();
+                final colorScheme = ColorScheme.of(context);
                 return Container(
                   width: 58,
                   height: 58,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF3F6FB),
+                    color: colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: ClipRRect(
@@ -398,15 +386,15 @@ class _CandidateAvatarField extends StatelessWidget {
                         ? Image.network(
                             imageUrl,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => const Icon(
+                            errorBuilder: (_, __, ___) => Icon(
                               Icons.add_a_photo_outlined,
-                              color: Color(0xFF7C8395),
+                              color: colorScheme.onSurfaceVariant,
                               size: 24,
                             ),
                           )
-                        : const Icon(
+                        : Icon(
                             Icons.add_a_photo_outlined,
-                            color: Color(0xFF7C8395),
+                            color: colorScheme.onSurfaceVariant,
                             size: 24,
                           ),
                   ),
@@ -421,7 +409,7 @@ class _CandidateAvatarField extends StatelessWidget {
                   FilledButton.icon(
                     onPressed: isUploading ? null : onPickTap,
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF175BEA),
+                      backgroundColor: colorScheme.primary,
                       minimumSize: const Size(double.infinity, 50),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(18),
@@ -448,8 +436,8 @@ class _CandidateAvatarField extends StatelessWidget {
                     controller.text.trim().isEmpty
                         ? strings.openFilesUploadProfilePhoto
                         : strings.imageUploadedToStorage,
-                    style: const TextStyle(
-                      color: Color(0xFF7A8395),
+                    style: TextStyle(
+                      color: colorScheme.onSurfaceVariant,
                       fontSize: 13,
                       height: 1.35,
                     ),
@@ -485,13 +473,14 @@ class _ProfileInputField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = ColorScheme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: Color(0xFF222835),
+          style: TextStyle(
+            color: colorScheme.onSurface,
             fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
@@ -504,7 +493,7 @@ class _ProfileInputField extends StatelessWidget {
             hintText: hint,
             prefixIcon: Icon(
               icon,
-              color: const Color(0xFF7D8595),
+              color: colorScheme.onSurfaceVariant,
               size: 22,
             ),
             suffixIcon: suffixIcon == null
@@ -513,12 +502,12 @@ class _ProfileInputField extends StatelessWidget {
                     onPressed: onSuffixTap,
                     icon: Icon(
                       suffixIcon,
-                      color: const Color(0xFF175BEA),
+                      color: colorScheme.primary,
                       size: 22,
                     ),
                   ),
             filled: true,
-            fillColor: const Color(0xFFF3F6FB),
+            fillColor: colorScheme.surfaceContainerHighest,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
               vertical: 16,
@@ -533,13 +522,10 @@ class _ProfileInputField extends StatelessWidget {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18),
-              borderSide: const BorderSide(
-                color: Color(0xFF175BEA),
-                width: 1.4,
-              ),
+              borderSide: BorderSide(color: colorScheme.primary, width: 1.4),
             ),
-            hintStyle: const TextStyle(
-              color: Color(0xFF9CA5B4),
+            hintStyle: TextStyle(
+              color: colorScheme.onSurfaceVariant,
               fontSize: 15,
             ),
           ),

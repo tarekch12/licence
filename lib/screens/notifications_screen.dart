@@ -4,15 +4,22 @@ import 'package:licence/providers/language_providers.dart';
 import 'package:licence/theme/app_theme.dart';
 
 class NotificationsScreen extends StatelessWidget {
-  const NotificationsScreen({
-    super.key,
-    required this.notifications,
-  });
+  const NotificationsScreen({super.key, this.notifications = const []});
 
   final List<AppNotificationItem> notifications;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final surfaceColor = theme.cardColor;
+    final borderColor = isDark ? DzColors.borderDark : DzColors.border;
+    final mutedColor =
+        theme.textTheme.bodyMedium?.color ??
+        (isDark ? DzColors.mutedDark : DzColors.muted);
+    final textColor =
+        theme.textTheme.bodyLarge?.color ??
+        (isDark ? DzColors.textDark : DzColors.text);
     final strings = appStringsOf(context);
     return Scaffold(
       appBar: AppBar(title: Text(strings.notificationsTitle)),
@@ -23,10 +30,7 @@ class NotificationsScreen extends StatelessWidget {
               ? Center(
                   child: Text(
                     strings.noNotificationsYet,
-                    style: const TextStyle(
-                      color: DzColors.muted,
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: mutedColor, fontSize: 14),
                   ),
                 )
               : ListView.separated(
@@ -39,10 +43,10 @@ class NotificationsScreen extends StatelessWidget {
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: item.isRead
-                            ? Colors.white.withOpacity(0.88)
-                            : const Color(0x142563EB),
+                            ? surfaceColor
+                            : DzColors.primary.withOpacity(0.08),
                         borderRadius: BorderRadius.circular(22),
-                        border: Border.all(color: DzColors.border),
+                        border: Border.all(color: borderColor),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,10 +55,12 @@ class NotificationsScreen extends StatelessWidget {
                             width: 42,
                             height: 42,
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: surfaceColor,
                               borderRadius: BorderRadius.circular(14),
                             ),
-                            child: Icon(MockSocialData.notificationIcon(item.type)),
+                            child: Icon(
+                              MockSocialData.notificationIcon(item.type),
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -62,9 +68,11 @@ class NotificationsScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  strings.translateNotificationTitle(item.title),
-                                  style: const TextStyle(
-                                    color: DzColors.text,
+                                  strings.translateNotificationTitle(
+                                    item.title,
+                                  ),
+                                  style: TextStyle(
+                                    color: textColor,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -73,8 +81,8 @@ class NotificationsScreen extends StatelessWidget {
                                   strings.translateNotificationSubtitle(
                                     item.subtitle,
                                   ),
-                                  style: const TextStyle(
-                                    color: DzColors.muted,
+                                  style: TextStyle(
+                                    color: mutedColor,
                                     fontSize: 13,
                                     height: 1.4,
                                   ),
@@ -85,10 +93,7 @@ class NotificationsScreen extends StatelessWidget {
                           const SizedBox(width: 12),
                           Text(
                             strings.translateTimeLabel(item.timeLabel),
-                            style: const TextStyle(
-                              color: DzColors.muted,
-                              fontSize: 12,
-                            ),
+                            style: TextStyle(color: mutedColor, fontSize: 12),
                           ),
                         ],
                       ),

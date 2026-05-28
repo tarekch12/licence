@@ -4,10 +4,7 @@ import 'package:licence/providers/language_providers.dart';
 import 'package:licence/routes/app_routes.dart';
 
 class WorkerCategorySelectionScreen extends StatefulWidget {
-  const WorkerCategorySelectionScreen({
-    super.key,
-    required this.flowData,
-  });
+  const WorkerCategorySelectionScreen({super.key, required this.flowData});
 
   final OnboardingFlowData flowData;
 
@@ -88,21 +85,24 @@ class _WorkerCategorySelectionScreenState
     final selectedCount = _selectedCategories.length;
     final strings = appStringsOf(context);
 
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: Column(
           children: [
             Container(
               width: double.infinity,
               margin: const EdgeInsets.only(bottom: 8),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFF1560E8), Color(0xFF29B9EA)],
+                  colors: [colorScheme.primary, colorScheme.primaryContainer],
                 ),
-                borderRadius: BorderRadius.vertical(
+                borderRadius: const BorderRadius.vertical(
                   bottom: Radius.circular(34),
                 ),
               ),
@@ -114,9 +114,9 @@ class _WorkerCategorySelectionScreenState
                       children: [
                         IconButton(
                           onPressed: () => Navigator.maybePop(context),
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.arrow_back_ios_new_rounded,
-                            color: Colors.white,
+                            color: colorScheme.onPrimary,
                             size: 22,
                           ),
                         ),
@@ -124,14 +124,11 @@ class _WorkerCategorySelectionScreenState
                         Expanded(
                           child: Text(
                             strings.selectCategories,
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineMedium
-                                ?.copyWith(
-                                  color: Colors.white,
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w800,
-                                ),
+                            style: theme.textTheme.headlineMedium?.copyWith(
+                              color: colorScheme.onPrimary,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                         ),
                       ],
@@ -144,9 +141,8 @@ class _WorkerCategorySelectionScreenState
                       children: [
                         Text(
                           strings.chooseUpToFiveServices,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 15,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.onPrimary.withOpacity(0.88),
                             height: 1.35,
                             fontWeight: FontWeight.w400,
                           ),
@@ -158,9 +154,11 @@ class _WorkerCategorySelectionScreenState
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.20),
+                            color: colorScheme.onPrimary.withOpacity(0.12),
                             borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: Colors.white24),
+                            border: Border.all(
+                              color: colorScheme.onPrimary.withOpacity(0.20),
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -168,13 +166,13 @@ class _WorkerCategorySelectionScreenState
                               Container(
                                 width: 24,
                                 height: 24,
-                                decoration: const BoxDecoration(
-                                  color: Colors.white,
+                                decoration: BoxDecoration(
+                                  color: colorScheme.onPrimary,
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.check_rounded,
-                                  color: Color(0xFF1560E8),
+                                  color: colorScheme.primary,
                                   size: 16,
                                 ),
                               ),
@@ -184,9 +182,8 @@ class _WorkerCategorySelectionScreenState
                                   selectedCount,
                                   _maxSelection,
                                 ),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 13,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onPrimary,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -230,14 +227,14 @@ class _WorkerCategorySelectionScreenState
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: selectedCount == 0
-                      ? const Color(0xFF9CB9F5)
-                      : const Color(0xFF175BEA),
+                      ? colorScheme.surfaceContainerHighest
+                      : colorScheme.primary,
                   borderRadius: BorderRadius.circular(22),
-                  boxShadow: const [
+                  boxShadow: [
                     BoxShadow(
-                      color: Color(0x26175BEA),
+                      color: colorScheme.primary.withOpacity(0.20),
                       blurRadius: 18,
-                      offset: Offset(0, 8),
+                      offset: const Offset(0, 8),
                     ),
                   ],
                 ),
@@ -257,16 +254,20 @@ class _WorkerCategorySelectionScreenState
                     children: [
                       Text(
                         strings.continueLabel,
-                        style: TextStyle(
-                          color: Colors.white,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: selectedCount == 0
+                              ? theme.textTheme.bodyLarge?.color
+                              : colorScheme.onPrimary,
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      SizedBox(width: 10),
+                      const SizedBox(width: 10),
                       Icon(
                         Icons.arrow_forward_rounded,
-                        color: Colors.white,
+                        color: selectedCount == 0
+                            ? theme.textTheme.bodyLarge?.color
+                            : colorScheme.onPrimary,
                         size: 24,
                       ),
                     ],
@@ -341,6 +342,8 @@ class _CategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(24),
@@ -348,17 +351,17 @@ class _CategoryCard extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: selected ? colorScheme.surface : theme.cardColor,
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: selected ? const Color(0xFF175BEA) : Colors.transparent,
+            color: selected ? colorScheme.primary : Colors.transparent,
             width: 1.6,
           ),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
-              color: Color(0x120E1726),
+              color: theme.shadowColor.withOpacity(0.10),
               blurRadius: 22,
-              offset: Offset(0, 10),
+              offset: const Offset(0, 10),
             ),
           ],
         ),
@@ -370,23 +373,18 @@ class _CategoryCard extends StatelessWidget {
               height: 52,
               decoration: BoxDecoration(
                 color: selected
-                    ? const Color(0xFFDCE8FF)
-                    : const Color(0xFFF0F5FF),
+                    ? colorScheme.primaryContainer
+                    : colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: Icon(
-                icon,
-                color: const Color(0xFF175BEA),
-                size: 26,
-              ),
+              child: Icon(icon, color: colorScheme.primary, size: 26),
             ),
             const SizedBox(height: 14),
             Text(
               label,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Color(0xFF171C23),
-                fontSize: 15,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: theme.colorScheme.onSurface,
                 fontWeight: FontWeight.w500,
               ),
             ),

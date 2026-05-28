@@ -9,10 +9,7 @@ import 'package:licence/services/user_profile_service.dart';
 import 'package:licence/widgets/location_autocomplete_field.dart';
 
 class PosterProfileScreen extends StatefulWidget {
-  const PosterProfileScreen({
-    super.key,
-    required this.flowData,
-  });
+  const PosterProfileScreen({super.key, required this.flowData});
 
   final OnboardingFlowData flowData;
 
@@ -184,18 +181,17 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final strings = appStringsOf(context);
+    final colorScheme = ColorScheme.of(context);
     final headerTitle = _isSignUp
         ? strings.setupProfile
         : strings.employerProfileTitle;
     final cardTitle = _isSignUp
         ? strings.addEmployerInformation
         : strings.updateEmployerInformation;
-    final buttonLabel = _isSignUp
-        ? strings.continueLabel
-        : strings.saveChanges;
+    final buttonLabel = _isSignUp ? strings.continueLabel : strings.saveChanges;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F6FC),
+      backgroundColor: colorScheme.surface,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.only(bottom: bottomInset + 20),
@@ -257,7 +253,7 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: colorScheme.surfaceContainer,
                     borderRadius: BorderRadius.circular(32),
                     boxShadow: const [
                       BoxShadow(
@@ -272,8 +268,8 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
                     children: [
                       Text(
                         cardTitle,
-                        style: const TextStyle(
-                          color: Color(0xFF171C23),
+                        style: TextStyle(
+                          color: colorScheme.onSurface,
                           fontSize: 20,
                           fontWeight: FontWeight.w800,
                         ),
@@ -282,7 +278,7 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
                       Text(
                         strings.tellUsAboutCompany,
                         style: TextStyle(
-                          color: Color(0xFF5B6475),
+                          color: colorScheme.onSurfaceVariant,
                           fontSize: 15,
                           height: 1.35,
                         ),
@@ -338,13 +334,15 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
                       const SizedBox(height: 22),
                       DecoratedBox(
                         decoration: BoxDecoration(
-                          color: const Color(0xFF175BEA),
+                          color: colorScheme.primary,
                           borderRadius: BorderRadius.circular(20),
-                          boxShadow: const [
+                          boxShadow: [
                             BoxShadow(
-                              color: Color(0x26175BEA),
+                              color: colorScheme.primary.withValues(
+                                alpha: 0.15,
+                              ),
                               blurRadius: 18,
-                              offset: Offset(0, 8),
+                              offset: const Offset(0, 8),
                             ),
                           ],
                         ),
@@ -370,8 +368,7 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
                                   ),
                                 )
                               : Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.center,
+                                  mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Text(
                                       buttonLabel,
@@ -397,7 +394,7 @@ class _PosterProfileScreenState extends State<PosterProfileScreen> {
                           strings.updateLater,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Color(0xFF7A8395),
+                            color: colorScheme.onSurfaceVariant,
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
                           ),
@@ -429,13 +426,14 @@ class _EmployerAvatarField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = appStringsOf(context);
+    final colorScheme = ColorScheme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           strings.profilePicture,
           style: TextStyle(
-            color: Color(0xFF212734),
+            color: colorScheme.onSurface,
             fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
@@ -448,12 +446,13 @@ class _EmployerAvatarField extends StatelessWidget {
               builder: (context, value, _) {
                 final imageUrl = value.text.trim();
                 final hasPreview = _isSupportedImageUrl(imageUrl);
+                final colorScheme = ColorScheme.of(context);
 
                 return Container(
                   width: 58,
                   height: 58,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF3F6FB),
+                    color: colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: ClipRRect(
@@ -463,16 +462,16 @@ class _EmployerAvatarField extends StatelessWidget {
                             imageUrl,
                             fit: BoxFit.cover,
                             errorBuilder: (context, error, stackTrace) {
-                              return const Icon(
+                              return Icon(
                                 Icons.add_a_photo_outlined,
-                                color: Color(0xFF7C8395),
+                                color: colorScheme.onSurfaceVariant,
                                 size: 24,
                               );
                             },
                           )
-                        : const Icon(
+                        : Icon(
                             Icons.add_a_photo_outlined,
-                            color: Color(0xFF7C8395),
+                            color: colorScheme.onSurfaceVariant,
                             size: 24,
                           ),
                   ),
@@ -487,7 +486,7 @@ class _EmployerAvatarField extends StatelessWidget {
                   FilledButton.icon(
                     onPressed: isUploading ? null : onPickTap,
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF175BEA),
+                      backgroundColor: colorScheme.primary,
                       minimumSize: const Size(double.infinity, 50),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(18),
@@ -514,8 +513,8 @@ class _EmployerAvatarField extends StatelessWidget {
                     controller.text.trim().isEmpty
                         ? strings.openFilesUploadProfilePhoto
                         : strings.imageUploadedToStorage,
-                    style: const TextStyle(
-                      color: Color(0xFF7A8395),
+                    style: TextStyle(
+                      color: colorScheme.onSurfaceVariant,
                       fontSize: 13,
                       height: 1.35,
                     ),
@@ -551,13 +550,14 @@ class _EmployerTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = ColorScheme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: Color(0xFF212734),
+          style: TextStyle(
+            color: colorScheme.onSurface,
             fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
@@ -570,7 +570,7 @@ class _EmployerTextField extends StatelessWidget {
             hintText: hint,
             prefixIcon: Icon(
               icon,
-              color: const Color(0xFF7C8395),
+              color: colorScheme.onSurfaceVariant,
               size: 22,
             ),
             suffixIcon: suffixIcon == null
@@ -579,12 +579,12 @@ class _EmployerTextField extends StatelessWidget {
                     onPressed: onSuffixTap,
                     icon: Icon(
                       suffixIcon,
-                      color: const Color(0xFF175BEA),
+                      color: colorScheme.primary,
                       size: 22,
                     ),
                   ),
             filled: true,
-            fillColor: const Color(0xFFF3F6FB),
+            fillColor: colorScheme.surfaceContainerHighest,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
               vertical: 16,
@@ -599,13 +599,10 @@ class _EmployerTextField extends StatelessWidget {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18),
-              borderSide: const BorderSide(
-                color: Color(0xFF175BEA),
-                width: 1.4,
-              ),
+              borderSide: BorderSide(color: colorScheme.primary, width: 1.4),
             ),
-            hintStyle: const TextStyle(
-              color: Color(0xFF9AA3B2),
+            hintStyle: TextStyle(
+              color: colorScheme.onSurfaceVariant,
               fontSize: 15,
             ),
           ),
@@ -643,42 +640,40 @@ class _EmployerDropdownField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = appStringsOf(context);
+    final colorScheme = ColorScheme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
-            color: Color(0xFF212734),
+          style: TextStyle(
+            color: colorScheme.onSurface,
             fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
-          value: value,
+          initialValue: value,
           isExpanded: true,
           hint: Text(
             hint,
-            style: const TextStyle(
-              color: Color(0xFF9AA3B2),
-              fontSize: 15,
-            ),
+            style: TextStyle(color: colorScheme.onSurfaceVariant, fontSize: 15),
           ),
           onChanged: onChanged,
-          icon: const Icon(
+          icon: Icon(
             Icons.keyboard_arrow_down_rounded,
-            color: Color(0xFF6E778A),
+            color: colorScheme.onSurfaceVariant,
           ),
-          dropdownColor: Colors.white,
+          dropdownColor: colorScheme.surfaceContainerHighest,
           decoration: InputDecoration(
             prefixIcon: Icon(
               icon,
-              color: const Color(0xFF7C8395),
+              color: colorScheme.onSurfaceVariant,
               size: 22,
             ),
             filled: true,
-            fillColor: const Color(0xFFF3F6FB),
+            fillColor: colorScheme.surfaceContainerHighest,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
               vertical: 16,
@@ -693,13 +688,10 @@ class _EmployerDropdownField extends StatelessWidget {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18),
-              borderSide: const BorderSide(
-                color: Color(0xFF175BEA),
-                width: 1.4,
-              ),
+              borderSide: BorderSide(color: colorScheme.primary, width: 1.4),
             ),
-            hintStyle: const TextStyle(
-              color: Color(0xFF9AA3B2),
+            hintStyle: TextStyle(
+              color: colorScheme.onSurfaceVariant,
               fontSize: 15,
             ),
           ),

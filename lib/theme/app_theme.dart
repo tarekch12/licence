@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 class DzColors {
   static const Color primary = Color(0xFF2563EB);
-  static const Color primaryDark = Color(0xFF111827);
+  static const Color primaryDark = Color(0xFF1D4ED8);
   static const Color accent = Color(0xFF0EA5E9);
   static const Color success = Color(0xFF22C55E);
   static const Color background = Color(0xFFF5F7FB);
@@ -33,7 +33,9 @@ ThemeData buildDzTheme({
   );
   final textColor = isDark ? DzColors.textDark : DzColors.text;
   final mutedColor = isDark ? DzColors.mutedDark : DzColors.muted;
-  final backgroundColor = isDark ? DzColors.backgroundDark : DzColors.background;
+  final backgroundColor = isDark
+      ? DzColors.backgroundDark
+      : DzColors.background;
   final borderColor = isDark ? DzColors.borderDark : DzColors.border;
   final softFillColor = isDark ? DzColors.softFillDark : DzColors.softFill;
   final baseTextTheme = const TextTheme(
@@ -53,16 +55,8 @@ ThemeData buildDzTheme({
       fontSize: 16,
       fontWeight: FontWeight.w700,
     ),
-    bodyLarge: TextStyle(
-      color: Colors.white,
-      fontSize: 14,
-      height: 1.45,
-    ),
-    bodyMedium: TextStyle(
-      color: Colors.white70,
-      fontSize: 13,
-      height: 1.4,
-    ),
+    bodyLarge: TextStyle(color: Colors.white, fontSize: 14, height: 1.45),
+    bodyMedium: TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
   );
   final themedText = baseTextTheme.apply(
     bodyColor: textColor,
@@ -87,16 +81,16 @@ ThemeData buildDzTheme({
       scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
       titleTextStyle: (isArabic
-              ? GoogleFonts.cairo(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: textColor,
-                )
-              : GoogleFonts.poppins(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: textColor,
-                )),
+          ? GoogleFonts.cairo(
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              color: textColor,
+            )
+          : GoogleFonts.poppins(
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              color: textColor,
+            )),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
@@ -222,10 +216,11 @@ class DzSurfaceCard extends StatelessWidget {
       margin: margin,
       padding: padding,
       decoration: BoxDecoration(
-        color: (Theme.of(context).brightness == Brightness.dark
-                ? DzColors.surfaceDark
-                : DzColors.surface)
-            .withOpacity(0.94),
+        color:
+            (Theme.of(context).brightness == Brightness.dark
+                    ? DzColors.surfaceDark
+                    : DzColors.surface)
+                .withOpacity(0.94),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: Theme.of(context).brightness == Brightness.dark

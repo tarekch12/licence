@@ -61,6 +61,18 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final surfaceColor = theme.cardColor;
+    final textColor =
+        theme.textTheme.bodyLarge?.color ??
+        (isDark ? DzColors.textDark : DzColors.text);
+    final mutedColor =
+        theme.textTheme.bodyMedium?.color ??
+        (isDark ? DzColors.mutedDark : DzColors.muted);
+    final secondaryColor =
+        theme.textTheme.bodySmall?.color ??
+        (isDark ? DzColors.mutedDark : DzColors.muted);
     final strings = appStringsOf(context);
     return Scaffold(
       appBar: AppBar(
@@ -68,7 +80,7 @@ class _ChatScreenState extends State<ChatScreen> {
         title: Row(
           children: [
             CircleAvatar(
-              backgroundColor: const Color(0xFFEAF0FF),
+              backgroundColor: surfaceColor,
               backgroundImage: widget.peer.avatarUrl.trim().isEmpty
                   ? null
                   : NetworkImage(widget.peer.avatarUrl),
@@ -77,8 +89,8 @@ class _ChatScreenState extends State<ChatScreen> {
                       widget.peer.name.trim().isEmpty
                           ? '?'
                           : widget.peer.name.trim()[0].toUpperCase(),
-                      style: const TextStyle(
-                        color: DzColors.primary,
+                      style: TextStyle(
+                        color: theme.colorScheme.primary,
                         fontWeight: FontWeight.w700,
                       ),
                     )
@@ -88,10 +100,7 @@ class _ChatScreenState extends State<ChatScreen> {
             Expanded(
               child: Text(
                 widget.peer.name,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: DzColors.text,
-                ),
+                style: TextStyle(fontWeight: FontWeight.w700, color: textColor),
               ),
             ),
           ],
@@ -120,8 +129,8 @@ class _ChatScreenState extends State<ChatScreen> {
                             ? CrossAxisAlignment.end
                             : CrossAxisAlignment.start;
                         final bubbleColor = message.isMine
-                            ? DzColors.primaryDark
-                            : Colors.white.withOpacity(0.95);
+                            ? theme.colorScheme.primary
+                            : surfaceColor;
 
                         return Column(
                           crossAxisAlignment: align,
@@ -150,7 +159,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                 ),
                                 border: message.isMine
                                     ? null
-                                    : Border.all(color: DzColors.border),
+                                    : Border.all(color: theme.dividerColor),
                               ),
                               child: Column(
                                 crossAxisAlignment: align,
@@ -159,8 +168,8 @@ class _ChatScreenState extends State<ChatScreen> {
                                     message.text,
                                     style: TextStyle(
                                       color: message.isMine
-                                          ? Colors.white
-                                          : DzColors.text,
+                                          ? theme.colorScheme.onPrimary
+                                          : textColor,
                                       height: 1.4,
                                     ),
                                   ),
@@ -170,8 +179,9 @@ class _ChatScreenState extends State<ChatScreen> {
                                     style: TextStyle(
                                       fontSize: 11,
                                       color: message.isMine
-                                          ? Colors.white70
-                                          : DzColors.muted,
+                                          ? theme.colorScheme.onPrimary
+                                                .withOpacity(0.72)
+                                          : mutedColor,
                                     ),
                                   ),
                                 ],
@@ -193,8 +203,9 @@ class _ChatScreenState extends State<ChatScreen> {
                         controller: _controller,
                         decoration: InputDecoration(
                           hintText: strings.messageHint,
-                          prefixIcon: const Icon(
+                          prefixIcon: Icon(
                             Icons.chat_bubble_outline_rounded,
+                            color: secondaryColor,
                           ),
                         ),
                       ),
@@ -206,7 +217,10 @@ class _ChatScreenState extends State<ChatScreen> {
                         minimumSize: const Size(54, 54),
                         padding: EdgeInsets.zero,
                       ),
-                      child: const Icon(Icons.send_rounded),
+                      child: Icon(
+                        Icons.send_rounded,
+                        color: theme.colorScheme.onPrimary,
+                      ),
                     ),
                   ],
                 ),

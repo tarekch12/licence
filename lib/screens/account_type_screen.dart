@@ -135,13 +135,16 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
         widget.flowData.mode == AuthMode.signUp;
     final strings = appStringsOf(context);
 
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
       body: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF1258D4), Color(0xFF1A66F2)],
+            colors: [colorScheme.primary, colorScheme.primaryContainer],
           ),
         ),
         child: SafeArea(
@@ -162,13 +165,13 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
                       height: 74,
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: theme.cardColor,
                         borderRadius: BorderRadius.circular(20),
-                        boxShadow: const [
+                        boxShadow: [
                           BoxShadow(
-                            color: Color(0x220B3A8F),
+                            color: theme.shadowColor.withOpacity(0.14),
                             blurRadius: 16,
-                            offset: Offset(0, 8),
+                            offset: const Offset(0, 8),
                           ),
                         ],
                       ),
@@ -183,18 +186,16 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
                     const SizedBox(height: 14),
                     Text(
                       strings.appName,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: colorScheme.onPrimary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       _stepLabel,
-                      style: const TextStyle(
-                        color: Color(0xD9E8F0FF),
-                        fontSize: 16,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onPrimary.withOpacity(0.85),
                         fontWeight: FontWeight.w400,
                       ),
                     ),
@@ -205,9 +206,9 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.fromLTRB(22, 20, 22, 16),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFFDFEFF),
-                    borderRadius: BorderRadius.vertical(
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surface,
+                    borderRadius: const BorderRadius.vertical(
                       top: Radius.circular(34),
                     ),
                   ),
@@ -223,25 +224,25 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
                             children: [
                               Text(
                                 strings.pickAccountType,
-                                style: TextStyle(
-                                  color: Color(0xFF161C25),
-                                  fontSize: 21,
+                                style: theme.textTheme.headlineSmall?.copyWith(
+                                  color: theme.colorScheme.onSurface,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
                               const SizedBox(height: 8),
                               Text(
                                 strings.chooseWorkerOrEmployer,
-                                style: TextStyle(
-                                  color: Color(0xFF4C5468),
-                                  fontSize: 16,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: theme.colorScheme.onSurface
+                                      .withOpacity(0.72),
                                 ),
                               ),
                               const SizedBox(height: 18),
                               Container(
                                 padding: const EdgeInsets.all(6),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFF1F4FA),
+                                  color:
+                                      theme.colorScheme.surfaceContainerHighest,
                                   borderRadius: BorderRadius.circular(22),
                                 ),
                                 child: Row(
@@ -349,6 +350,8 @@ class _TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Row(
       children: [
         SizedBox(
@@ -357,9 +360,9 @@ class _TopBar extends StatelessWidget {
           child: canPop
               ? IconButton(
                   onPressed: onBack,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_back_rounded,
-                    color: Colors.white,
+                    color: colorScheme.onPrimary,
                     size: 28,
                   ),
                   padding: EdgeInsets.zero,
@@ -370,9 +373,8 @@ class _TopBar extends StatelessWidget {
           child: Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 20,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: colorScheme.onPrimary,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -406,6 +408,8 @@ class _AccountTypeOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(18),
@@ -413,14 +417,16 @@ class _AccountTypeOption extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 10),
         decoration: BoxDecoration(
-          color: selected ? Colors.white : const Color(0xFFF1F4FA),
+          color: selected
+              ? theme.cardColor
+              : theme.colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(18),
           boxShadow: selected
-              ? const [
+              ? [
                   BoxShadow(
-                    color: Color(0x14000000),
+                    color: theme.shadowColor.withOpacity(0.12),
                     blurRadius: 12,
-                    offset: Offset(0, 4),
+                    offset: const Offset(0, 4),
                   ),
                 ]
               : null,
@@ -432,25 +438,25 @@ class _AccountTypeOption extends StatelessWidget {
               height: 58,
               decoration: BoxDecoration(
                 color: selected
-                    ? const Color(0xFFE4EDFF)
-                    : const Color(0xFFF0F1F5),
+                    ? colorScheme.primaryContainer
+                    : colorScheme.surface,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 icon,
                 size: 28,
                 color: selected
-                    ? const Color(0xFF1258D4)
-                    : const Color(0xFF3D4560),
+                    ? colorScheme.primary
+                    : colorScheme.onSurface.withOpacity(0.78),
               ),
             ),
             const SizedBox(height: 12),
             Text(
               label,
-              style: TextStyle(
+              style: theme.textTheme.bodyLarge?.copyWith(
                 color: selected
-                    ? const Color(0xFF1258D4)
-                    : const Color(0xFF3D4560),
+                    ? colorScheme.primary
+                    : colorScheme.onSurface.withOpacity(0.88),
                 fontSize: 17,
                 fontWeight: FontWeight.w500,
               ),
@@ -469,17 +475,19 @@ class _FeatureTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
           width: 46,
           height: 46,
-          decoration: const BoxDecoration(
-            color: Color(0xFFDCE4FF),
+          decoration: BoxDecoration(
+            color: colorScheme.primaryContainer,
             shape: BoxShape.circle,
           ),
-          child: Icon(feature.icon, color: const Color(0xFF124FB9), size: 22),
+          child: Icon(feature.icon, color: colorScheme.primary, size: 22),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -488,18 +496,16 @@ class _FeatureTile extends StatelessWidget {
             children: [
               Text(
                 feature.title,
-                style: const TextStyle(
-                  color: Color(0xFF161C25),
-                  fontSize: 16,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: colorScheme.onSurface,
                   fontWeight: FontWeight.w500,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 feature.description,
-                style: const TextStyle(
-                  color: Color(0xFF4C5468),
-                  fontSize: 13,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurface.withOpacity(0.7),
                   height: 1.3,
                 ),
               ),

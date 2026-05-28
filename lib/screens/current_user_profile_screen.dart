@@ -711,11 +711,17 @@ class _CurrentUserProfileScreenState
   @override
   Widget build(BuildContext context) {
     final strings = ref.watch(appStringsProvider);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
     final bottom = MediaQuery.of(context).padding.bottom + 108;
     final tags = _profileTags;
+    final surfaceColor = theme.cardColor;
+    final softFillColor = colorScheme.surfaceContainerHighest;
+    final topControlBackground = colorScheme.onPrimary.withOpacity(0.18);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F7FC),
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SingleChildScrollView(
         key: const PageStorageKey<String>('current-user-profile'),
         padding: EdgeInsets.only(bottom: bottom),
@@ -798,7 +804,7 @@ class _CurrentUserProfileScreenState
               child: Container(
                 padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: surfaceColor,
                   borderRadius: BorderRadius.circular(36),
                   boxShadow: const [
                     BoxShadow(
@@ -856,7 +862,7 @@ class _CurrentUserProfileScreenState
                         vertical: 16,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF3F6FB),
+                        color: softFillColor,
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: MapLocationLink(
@@ -915,15 +921,20 @@ class _CurrentUserProfileScreenState
                         width: double.infinity,
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF3F6FB),
+                          color: softFillColor,
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: Text(
                           strings.noPostsToShowYet,
-                          style: const TextStyle(
-                            color: Color(0xFF7A8395),
-                            fontSize: 14,
-                          ),
+                          style:
+                              textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                                fontSize: 14,
+                              ) ??
+                              TextStyle(
+                                color: colorScheme.onSurfaceVariant,
+                                fontSize: 14,
+                              ),
                         ),
                       )
                     else
@@ -951,7 +962,7 @@ class _CurrentUserProfileScreenState
                         width: double.infinity,
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF3F6FB),
+                          color: softFillColor,
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: Column(
@@ -1174,10 +1185,14 @@ class _Metric extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
+
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF2F5FA),
+        color: theme.colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
@@ -1194,11 +1209,17 @@ class _Metric extends StatelessWidget {
           Text(
             label,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Color(0xFF232936),
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
-            ),
+            style:
+                textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                ) ??
+                TextStyle(
+                  color: colorScheme.onSurfaceVariant,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                ),
           ),
         ],
       ),
@@ -1212,12 +1233,16 @@ class _Skill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF2F7FF),
+        color: theme.colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFD2E2FF)),
+        border: Border.all(color: theme.dividerColor),
       ),
       child: Text(
         label,
@@ -1239,6 +1264,10 @@ class _SavedJobTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final colorScheme = theme.colorScheme;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(18),
@@ -1247,7 +1276,7 @@ class _SavedJobTile extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFFF3F6FB),
+          color: theme.colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(18),
         ),
         child: Column(
@@ -1264,12 +1293,22 @@ class _SavedJobTile extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               post.employer.name,
-              style: const TextStyle(color: Color(0xFF7A8395), fontSize: 14),
+              style:
+                  textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    fontSize: 14,
+                  ) ??
+                  TextStyle(color: colorScheme.onSurfaceVariant, fontSize: 14),
             ),
             const SizedBox(height: 8),
             Text(
               post.location,
-              style: const TextStyle(color: Color(0xFF7A8395), fontSize: 13),
+              style:
+                  textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    fontSize: 13,
+                  ) ??
+                  TextStyle(color: colorScheme.onSurfaceVariant, fontSize: 13),
             ),
           ],
         ),
