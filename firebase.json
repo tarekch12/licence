@@ -10,25 +10,5 @@
         "firebase-debug.*.log"
       ]
     }
-  ],
-  "flutter": {
-    "platforms": {
-      "android": {
-        "default": {
-          "projectId": "licence-7271e",
-          "appId": "1:341434092341:android:2f537f2b11a98d82ce5a7c",
-          "fileOutput": "android/app/google-services.json"
-        }
-      },
-      "dart": {
-        "lib/firebase_options.dart": {
-          "projectId": "licence-7271e",
-          "configurations": {
-            "android": "1:341434092341:android:2f537f2b11a98d82ce5a7c",
-            "ios": "1:341434092341:ios:ac904351331642d6ce5a7c"
-          }
-        }
-      }
-    }
-  }
+  ]
 }

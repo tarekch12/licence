@@ -1,7 +1,12 @@
-const functions = require('firebase-functions');
+const { onDocumentCreated } = require('firebase-functions/v2/firestore');
+const { setGlobalOptions } = require('firebase-functions/v2');
 const admin = require('firebase-admin');
 
 admin.initializeApp();
+setGlobalOptions({
+  region: 'europe-west1',
+  serviceAccount: 'licence-7271e@appspot.gserviceaccount.com',
+});
 
 const db = admin.firestore();
 const messaging = admin.messaging();
@@ -47,13 +52,14 @@ async function removeInvalidTokens(userId, tokens, responses) {
   });
 }
 
-exports.sendPushForUserNotification = functions.firestore
-  .document('users/{userId}/notifications/{notificationId}')
-  .onCreate(async (snapshot, context) => {
-    const notification = snapshot.data();
-    const userId = context.params.userId;
+exports.sendPushForUserNotification = onDocumentCreated(
+  'users/{userId}/notifications/{notificationId}',
+  async (event) => {
+    const snapshot = event.data;
+    const notification = snapshot && snapshot.data();
+    const userId = event.params.userId;
 
-    if (!notification || !userId) {
+    if (!snapshot || !notification || !userId) {
       return null;
     }
 
@@ -66,7 +72,9 @@ exports.sendPushForUserNotification = functions.firestore
 
     const userDoc = await db.collection('users').doc(userId).get();
     const tokens = Array.isArray(userDoc.get('notificationTokens'))
-      ? userDoc.get('notificationTokens').filter((token) => typeof token === 'string' && token.trim())
+      ? userDoc
+          .get('notificationTokens')
+          .filter((token) => typeof token === 'string' && token.trim())
       : [];
 
     if (tokens.length === 0) {
@@ -74,7 +82,7 @@ exports.sendPushForUserNotification = functions.firestore
     }
 
     const data = {
-      notificationId: context.params.notificationId,
+      notificationId: event.params.notificationId,
       type: asTrimmedString(notification.type),
       ...asStringMap(notification.data),
     };
@@ -114,4 +122,5 @@ exports.sendPushForUserNotification = functions.firestore
     ]);
 
     return null;
-  });
+  },
+);

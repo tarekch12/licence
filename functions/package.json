@@ -3,7 +3,7 @@
   "description": "Firebase Cloud Functions for Licence app push notifications",
   "private": true,
   "engines": {
-    "node": "18"
+    "node": "22"
   },
   "dependencies": {
     "firebase-admin": "^11.10.1",
