@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:licence/models/app_flow.dart';
-import 'package:licence/providers/language_providers.dart';
-import 'package:licence/routes/app_routes.dart';
-import 'package:licence/services/auth_service.dart';
+import 'package:khadamati/models/app_flow.dart';
+import 'package:khadamati/providers/language_providers.dart';
+import 'package:khadamati/routes/app_routes.dart';
+import 'package:khadamati/services/auth_service.dart';
 
 class AccountTypeScreen extends StatefulWidget {
   const AccountTypeScreen({super.key, required this.flowData});

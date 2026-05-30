@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:licence/models/social_models.dart';
-import 'package:licence/providers/language_providers.dart';
-import 'package:licence/theme/app_theme.dart';
+import 'package:khadamati/models/social_models.dart';
+import 'package:khadamati/providers/language_providers.dart';
+import 'package:khadamati/theme/app_theme.dart';
 
 class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key, this.notifications = const []});

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:licence/models/app_flow.dart';
-import 'package:licence/models/social_models.dart';
-import 'package:licence/providers/auth_providers.dart';
-import 'package:licence/screens/account_type_screen.dart';
-import 'package:licence/screens/app_shell_screen.dart';
-import 'package:licence/screens/auth_choice_screen.dart';
-import 'package:licence/screens/verify_email_screen.dart';
+import 'package:khadamati/models/app_flow.dart';
+import 'package:khadamati/models/social_models.dart';
+import 'package:khadamati/providers/auth_providers.dart';
+import 'package:khadamati/screens/account_type_screen.dart';
+import 'package:khadamati/screens/app_shell_screen.dart';
+import 'package:khadamati/screens/auth_choice_screen.dart';
+import 'package:khadamati/screens/verify_email_screen.dart';
 
 class SessionGate extends ConsumerWidget {
   const SessionGate({super.key});
@@ -73,9 +73,7 @@ class _SessionLoadingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Scaffold(
       backgroundColor: Color(0xFFF2F5FB),
-      body: Center(
-        child: CircularProgressIndicator(),
-      ),
+      body: Center(child: CircularProgressIndicator()),
     );
   }
 }

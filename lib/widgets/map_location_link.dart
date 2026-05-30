@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:licence/providers/language_providers.dart';
-import 'package:licence/services/maps_service.dart';
-import 'package:licence/services/places_service.dart';
+import 'package:khadamati/providers/language_providers.dart';
+import 'package:khadamati/services/maps_service.dart';
+import 'package:khadamati/services/places_service.dart';
 
 class MapLocationLink extends StatelessWidget {
   const MapLocationLink({
@@ -86,20 +86,14 @@ class MapLocationLink extends StatelessWidget {
           mainAxisSize: mainAxisSize,
           children: [
             if (icon != null) ...[
-              Icon(
-                icon,
-                size: 16,
-                color: iconColor ?? const Color(0xFF7A8395),
-              ),
+              Icon(icon, size: 16, color: iconColor ?? const Color(0xFF7A8395)),
               const SizedBox(width: 4),
             ],
             if (mainAxisSize == MainAxisSize.max)
               Expanded(child: textWidget)
             else
               ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: effectiveMaxWidth ?? 220,
-                ),
+                constraints: BoxConstraints(maxWidth: effectiveMaxWidth ?? 220),
                 child: textWidget,
               ),
           ],

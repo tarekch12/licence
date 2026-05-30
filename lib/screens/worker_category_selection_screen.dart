@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:licence/models/app_flow.dart';
-import 'package:licence/providers/language_providers.dart';
-import 'package:licence/routes/app_routes.dart';
+import 'package:khadamati/models/app_flow.dart';
+import 'package:khadamati/providers/language_providers.dart';
+import 'package:khadamati/routes/app_routes.dart';
 
 class WorkerCategorySelectionScreen extends StatefulWidget {
   const WorkerCategorySelectionScreen({super.key, required this.flowData});

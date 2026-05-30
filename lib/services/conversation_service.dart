@@ -1,10 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:licence/models/app_flow.dart';
-import 'package:licence/models/firebase_user_profile.dart';
-import 'package:licence/models/firestore_conversation.dart';
-import 'package:licence/models/social_models.dart';
-import 'package:licence/services/notification_service.dart';
-import 'package:licence/services/user_profile_service.dart';
+import 'package:khadamati/models/app_flow.dart';
+import 'package:khadamati/models/firebase_user_profile.dart';
+import 'package:khadamati/models/firestore_conversation.dart';
+import 'package:khadamati/models/social_models.dart';
+import 'package:khadamati/services/notification_service.dart';
+import 'package:khadamati/services/user_profile_service.dart';
 
 class ConversationService {
   ConversationService._();
@@ -191,10 +191,12 @@ class ConversationService {
       'unreadCounts.${peer.id}': FieldValue.increment(1),
     });
 
-    await NotificationService.instance.createMessageNotification(
+    await NotificationService.instance.tryCreateMessageNotification(
       receiverId: peer.id,
       senderName: currentUser.name,
       messagePreview: normalizedText,
+      conversationId: conversationId,
+      senderId: currentUser.id,
     );
   }
 

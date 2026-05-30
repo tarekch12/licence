@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:licence/models/social_models.dart';
+import 'package:khadamati/models/social_models.dart';
 
 class NotificationService {
   NotificationService._();
@@ -12,6 +12,54 @@ class NotificationService {
           .doc(userId)
           .collection('notifications');
 
+  Future<void> tryCreateMessageNotification({
+    required String receiverId,
+    required String senderName,
+    required String messagePreview,
+    String? conversationId,
+    String? senderId,
+  }) async {
+    try {
+      await createMessageNotification(
+        receiverId: receiverId,
+        senderName: senderName,
+        messagePreview: messagePreview,
+        conversationId: conversationId,
+        senderId: senderId,
+      );
+    } catch (_) {}
+  }
+
+  Future<void> tryCreateApplicationStatusNotification({
+    required String applicantId,
+    required String employerName,
+    required String offerTitle,
+    required String status,
+  }) async {
+    try {
+      await createApplicationStatusNotification(
+        applicantId: applicantId,
+        employerName: employerName,
+        offerTitle: offerTitle,
+        status: status,
+      );
+    } catch (_) {}
+  }
+
+  Future<void> tryCreateNewApplicationNotification({
+    required String employerId,
+    required String applicantName,
+    required String offerTitle,
+  }) async {
+    try {
+      await createNewApplicationNotification(
+        employerId: employerId,
+        applicantName: applicantName,
+        offerTitle: offerTitle,
+      );
+    } catch (_) {}
+  }
+
   Stream<List<AppNotificationItem>> watchNotifications(String userId) {
     if (userId.trim().isEmpty) {
       return Stream.value(const <AppNotificationItem>[]);
@@ -21,14 +69,10 @@ class NotificationService {
       final docs = snapshot.docs.toList()
         ..sort(
           (left, right) => ((right.data()['createdAtMs'] as num?)?.toInt() ?? 0)
-              .compareTo(
-                ((left.data()['createdAtMs'] as num?)?.toInt() ?? 0),
-              ),
+              .compareTo(((left.data()['createdAtMs'] as num?)?.toInt() ?? 0)),
         );
 
-      final items = docs
-          .map(_mapNotification)
-          .toList(growable: false);
+      final items = docs.map(_mapNotification).toList(growable: false);
       return List<AppNotificationItem>.unmodifiable(items);
     });
   }
@@ -38,9 +82,9 @@ class NotificationService {
       return;
     }
 
-    final snapshot = await _notifications(userId)
-        .where('isRead', isEqualTo: false)
-        .get();
+    final snapshot = await _notifications(
+      userId,
+    ).where('isRead', isEqualTo: false).get();
 
     if (snapshot.docs.isEmpty) {
       return;
@@ -57,8 +101,12 @@ class NotificationService {
     required String receiverId,
     required String senderName,
     required String messagePreview,
+    String? conversationId,
+    String? senderId,
   }) async {
-    final normalizedSender = senderName.trim().isEmpty ? 'Someone' : senderName.trim();
+    final normalizedSender = senderName.trim().isEmpty
+        ? 'Someone'
+        : senderName.trim();
     final preview = messagePreview.trim();
     await _createNotification(
       userId: receiverId,
@@ -67,6 +115,11 @@ class NotificationService {
       subtitle: preview.isEmpty
           ? '$normalizedSender sent you a message.'
           : '$normalizedSender: $preview',
+      data: {
+        if (conversationId?.trim().isNotEmpty ?? false)
+          'conversationId': conversationId!.trim(),
+        if (senderId?.trim().isNotEmpty ?? false) 'senderId': senderId!.trim(),
+      },
     );
   }
 
@@ -76,15 +129,16 @@ class NotificationService {
     required String offerTitle,
     required String status,
   }) async {
-    final normalizedEmployer =
-        employerName.trim().isEmpty ? 'Employer' : employerName.trim();
+    final normalizedEmployer = employerName.trim().isEmpty
+        ? 'Employer'
+        : employerName.trim();
     final normalizedOffer = offerTitle.trim();
     await _createNotification(
       userId: applicantId,
       type: NotificationType.application,
       title: 'Application update',
-      subtitle:
-          '$normalizedEmployer marked "$normalizedOffer" as $status.',
+      subtitle: '$normalizedEmployer marked "$normalizedOffer" as $status.',
+      data: {'status': status.trim()},
     );
   }
 
@@ -93,8 +147,9 @@ class NotificationService {
     required String applicantName,
     required String offerTitle,
   }) async {
-    final normalizedApplicant =
-        applicantName.trim().isEmpty ? 'A worker' : applicantName.trim();
+    final normalizedApplicant = applicantName.trim().isEmpty
+        ? 'A worker'
+        : applicantName.trim();
     await _createNotification(
       userId: employerId,
       type: NotificationType.application,
@@ -108,6 +163,7 @@ class NotificationService {
     required NotificationType type,
     required String title,
     required String subtitle,
+    Map<String, String> data = const {},
   }) async {
     if (userId.trim().isEmpty) {
       return;
@@ -121,6 +177,8 @@ class NotificationService {
       'isRead': false,
       'createdAt': FieldValue.serverTimestamp(),
       'createdAtMs': nowMs,
+      'pushSent': false,
+      if (data.isNotEmpty) 'data': data,
     });
   }
 

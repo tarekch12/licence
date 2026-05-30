@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:licence/models/app_flow.dart';
-import 'package:licence/models/social_models.dart';
+import 'package:khadamati/models/app_flow.dart';
+import 'package:khadamati/models/social_models.dart';
 
 class FirestoreJobOffer {
   const FirestoreJobOffer({
@@ -56,7 +56,8 @@ class FirestoreJobOffer {
   ) {
     final data = snapshot.data() ?? const <String, dynamic>{};
     final rawSalary = data['salary'];
-    final createdAtMs = (data['createdAtMs'] as num?)?.toInt() ??
+    final createdAtMs =
+        (data['createdAtMs'] as num?)?.toInt() ??
         ((data['createdAt'] as Timestamp?)?.millisecondsSinceEpoch ??
             DateTime.now().millisecondsSinceEpoch);
 
@@ -169,8 +170,9 @@ class FirestoreJobOffer {
   }
 
   static String _formatRelative(int createdAtMs) {
-    final difference =
-        DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(createdAtMs));
+    final difference = DateTime.now().difference(
+      DateTime.fromMillisecondsSinceEpoch(createdAtMs),
+    );
 
     if (difference.inMinutes < 1) {
       return 'Now';

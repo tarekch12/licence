@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:licence/models/app_flow.dart';
-import 'package:licence/models/firebase_user_profile.dart';
+import 'package:khadamati/models/app_flow.dart';
+import 'package:khadamati/models/firebase_user_profile.dart';
 
 class AppUser {
   const AppUser({

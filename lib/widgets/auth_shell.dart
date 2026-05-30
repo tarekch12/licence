@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:licence/providers/language_providers.dart';
-import 'package:licence/widgets/google_icon.dart';
+import 'package:khadamati/providers/language_providers.dart';
+import 'package:khadamati/widgets/google_icon.dart';
 
 class AuthScreenScaffold extends StatelessWidget {
   const AuthScreenScaffold({

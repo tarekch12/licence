@@ -1,34 +1,35 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:licence/models/app_flow.dart';
-import 'package:licence/models/firebase_user_profile.dart';
-import 'package:licence/models/job_application.dart';
-import 'package:licence/models/social_models.dart';
-import 'package:licence/providers/language_providers.dart';
-import 'package:licence/routes/app_routes.dart';
-import 'package:licence/screens/chat_screen.dart';
-import 'package:licence/screens/current_user_profile_screen.dart';
-import 'package:licence/screens/home_feed_screen.dart';
-import 'package:licence/screens/messages_screen.dart';
-import 'package:licence/screens/notifications_screen.dart';
-import 'package:licence/screens/post_detail_screen.dart';
-import 'package:licence/screens/public_profile_screen.dart';
-import 'package:licence/services/application_service.dart';
-import 'package:licence/services/auth_service.dart';
-import 'package:licence/services/conversation_service.dart';
-import 'package:licence/services/job_offer_service.dart';
-import 'package:licence/services/notification_service.dart';
-import 'package:licence/services/storage_service.dart';
-import 'package:licence/services/user_profile_service.dart';
-import 'package:licence/theme/app_theme.dart';
-import 'package:licence/widgets/app_text_field.dart';
-import 'package:licence/widgets/bottom_navbar.dart';
-import 'package:licence/widgets/chat_item.dart';
-import 'package:licence/widgets/location_autocomplete_field.dart';
-import 'package:licence/widgets/map_location_link.dart';
-import 'package:licence/widgets/profile_header.dart';
-import 'package:licence/widgets/rating_stars.dart';
+import 'package:khadamati/models/app_flow.dart';
+import 'package:khadamati/models/firebase_user_profile.dart';
+import 'package:khadamati/models/job_application.dart';
+import 'package:khadamati/models/social_models.dart';
+import 'package:khadamati/providers/language_providers.dart';
+import 'package:khadamati/routes/app_routes.dart';
+import 'package:khadamati/screens/chat_screen.dart';
+import 'package:khadamati/screens/current_user_profile_screen.dart';
+import 'package:khadamati/screens/home_feed_screen.dart';
+import 'package:khadamati/screens/messages_screen.dart';
+import 'package:khadamati/screens/notifications_screen.dart';
+import 'package:khadamati/screens/post_detail_screen.dart';
+import 'package:khadamati/screens/public_profile_screen.dart';
+import 'package:khadamati/services/application_service.dart';
+import 'package:khadamati/services/auth_service.dart';
+import 'package:khadamati/services/conversation_service.dart';
+import 'package:khadamati/services/job_offer_service.dart';
+import 'package:khadamati/services/notification_service.dart';
+import 'package:khadamati/services/push_notification_service.dart';
+import 'package:khadamati/services/storage_service.dart';
+import 'package:khadamati/services/user_profile_service.dart';
+import 'package:khadamati/theme/app_theme.dart';
+import 'package:khadamati/widgets/app_text_field.dart';
+import 'package:khadamati/widgets/bottom_navbar.dart';
+import 'package:khadamati/widgets/chat_item.dart';
+import 'package:khadamati/widgets/location_autocomplete_field.dart';
+import 'package:khadamati/widgets/map_location_link.dart';
+import 'package:khadamati/widgets/profile_header.dart';
+import 'package:khadamati/widgets/rating_stars.dart';
 
 class AppShellScreen extends StatefulWidget {
   const AppShellScreen({super.key, required this.accountType});
@@ -348,7 +349,9 @@ class _AppShellScreenState extends State<AppShellScreen> {
     await NotificationService.instance.markAllRead(_currentUser.id);
 
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const NotificationsScreen()),
+      MaterialPageRoute<void>(
+        builder: (_) => NotificationsScreen(notifications: _notifications),
+      ),
     );
   }
 
@@ -689,6 +692,7 @@ class _AppShellScreenState extends State<AppShellScreen> {
 
   Future<void> _logoutToSignUp() async {
     try {
+      await PushNotificationService.instance.removeCurrentToken();
       await AuthService.instance.signOut();
       if (!mounted) {
         return;

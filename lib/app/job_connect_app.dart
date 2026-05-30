@@ -1,21 +1,21 @@
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:licence/app/session_gate.dart';
-import 'package:licence/models/app_flow.dart';
-import 'package:licence/providers/language_providers.dart';
-import 'package:licence/providers/theme_providers.dart';
-import 'package:licence/routes/app_routes.dart';
-import 'package:licence/screens/app_shell_screen.dart';
-import 'package:licence/screens/account_type_screen.dart';
-import 'package:licence/screens/auth_choice_screen.dart';
-import 'package:licence/screens/auth_form_screen.dart';
-import 'package:licence/screens/candidate_profile_screen.dart';
-import 'package:licence/screens/poster_profile_screen.dart';
-import 'package:licence/screens/verify_email_screen.dart';
-import 'package:licence/screens/worker_category_selection_screen.dart';
-import 'package:licence/screens/worker_cv_screen.dart';
-import 'package:licence/theme/app_theme.dart';
+import 'package:khadamati/app/session_gate.dart';
+import 'package:khadamati/models/app_flow.dart';
+import 'package:khadamati/providers/language_providers.dart';
+import 'package:khadamati/providers/theme_providers.dart';
+import 'package:khadamati/routes/app_routes.dart';
+import 'package:khadamati/screens/account_type_screen.dart';
+import 'package:khadamati/screens/app_shell_screen.dart';
+import 'package:khadamati/screens/auth_choice_screen.dart';
+import 'package:khadamati/screens/auth_form_screen.dart';
+import 'package:khadamati/screens/candidate_profile_screen.dart';
+import 'package:khadamati/screens/poster_profile_screen.dart';
+import 'package:khadamati/screens/verify_email_screen.dart';
+import 'package:khadamati/screens/worker_category_selection_screen.dart';
+import 'package:khadamati/screens/worker_cv_screen.dart';
+import 'package:khadamati/theme/app_theme.dart';
 
 class JobConnectApp extends ConsumerWidget {
   const JobConnectApp({super.key});
@@ -37,10 +37,7 @@ class JobConnectApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       theme: buildDzTheme(locale: locale),
-      darkTheme: buildDzTheme(
-        locale: locale,
-        brightness: Brightness.dark,
-      ),
+      darkTheme: buildDzTheme(locale: locale, brightness: Brightness.dark),
       themeMode: themeMode,
       initialRoute: AppRoutes.sessionGate,
       onGenerateRoute: (settings) {

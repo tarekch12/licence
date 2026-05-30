@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:licence/models/firebase_user_profile.dart';
-import 'package:licence/services/auth_service.dart';
-import 'package:licence/services/user_profile_service.dart';
+import 'package:khadamati/models/firebase_user_profile.dart';
+import 'package:khadamati/services/auth_service.dart';
+import 'package:khadamati/services/user_profile_service.dart';
 
 final authServiceProvider = Provider<AuthService>((ref) {
   return AuthService.instance;
@@ -22,10 +22,11 @@ final currentUserProvider = Provider<User?>((ref) {
   return ref.watch(authStateChangesProvider).valueOrNull;
 });
 
-final userProfileProvider =
-    StreamProvider.family<FirebaseUserProfile?, String>((ref, uid) {
-  return ref.watch(userProfileServiceProvider).watchProfile(uid);
-});
+final userProfileProvider = StreamProvider.family<FirebaseUserProfile?, String>(
+  (ref, uid) {
+    return ref.watch(userProfileServiceProvider).watchProfile(uid);
+  },
+);
 
 final authControllerProvider = AsyncNotifierProvider<AuthController, void>(
   AuthController.new,
@@ -33,10 +34,11 @@ final authControllerProvider = AsyncNotifierProvider<AuthController, void>(
 
 enum VerifyEmailAction { refresh, resend, signOut }
 
-final verifyEmailActionProvider =
-    StateProvider.autoDispose<VerifyEmailAction?>((ref) {
-  return null;
-});
+final verifyEmailActionProvider = StateProvider.autoDispose<VerifyEmailAction?>(
+  (ref) {
+    return null;
+  },
+);
 
 class AuthController extends AsyncNotifier<void> {
   AuthService get _authService => ref.read(authServiceProvider);
@@ -44,10 +46,7 @@ class AuthController extends AsyncNotifier<void> {
   @override
   FutureOr<void> build() {}
 
-  Future<void> signIn({
-    required String email,
-    required String password,
-  }) async {
+  Future<void> signIn({required String email, required String password}) async {
     state = const AsyncLoading();
 
     try {

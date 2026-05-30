@@ -1,4 +1,4 @@
-import 'package:licence/models/app_flow.dart';
+import 'package:khadamati/models/app_flow.dart';
 
 class FirebaseUserProfile {
   const FirebaseUserProfile({
@@ -47,14 +47,12 @@ class FirebaseUserProfile {
   final int likes;
   final int dislikes;
 
-  factory FirebaseUserProfile.fromMap(
-    String uid,
-    Map<String, dynamic> data,
-  ) {
+  factory FirebaseUserProfile.fromMap(String uid, Map<String, dynamic> data) {
     return FirebaseUserProfile(
       uid: uid,
       email: (data['email'] as String? ?? '').trim(),
-      accountType: accountTypeFromStorage(
+      accountType:
+          accountTypeFromStorage(
             (data['accountType'] as String? ?? '').trim(),
           ) ??
           AccountType.candidate,

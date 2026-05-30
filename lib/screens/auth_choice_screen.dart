@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:licence/providers/language_providers.dart';
-import 'package:licence/providers/auth_providers.dart';
-import 'package:licence/routes/app_routes.dart';
-import 'package:licence/widgets/auth_shell.dart';
-import 'package:licence/widgets/language_toggle_button.dart';
+import 'package:khadamati/providers/auth_providers.dart';
+import 'package:khadamati/providers/language_providers.dart';
+import 'package:khadamati/routes/app_routes.dart';
+import 'package:khadamati/widgets/auth_shell.dart';
+import 'package:khadamati/widgets/language_toggle_button.dart';
 
 class AuthChoiceScreen extends ConsumerStatefulWidget {
   const AuthChoiceScreen({super.key});
@@ -39,7 +39,9 @@ class _AuthChoiceScreenState extends ConsumerState<AuthChoiceScreen> {
 
   Future<void> _signIn() async {
     try {
-      await ref.read(authControllerProvider.notifier).signIn(
+      await ref
+          .read(authControllerProvider.notifier)
+          .signIn(
             email: _emailController.text.trim(),
             password: _passwordController.text,
           );

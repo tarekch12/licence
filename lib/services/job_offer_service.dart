@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:licence/models/firestore_job_offer.dart';
-import 'package:licence/models/social_models.dart';
-import 'package:licence/services/places_service.dart';
+import 'package:khadamati/models/firestore_job_offer.dart';
+import 'package:khadamati/models/social_models.dart';
+import 'package:khadamati/services/places_service.dart';
 
 class JobOfferValidationException implements Exception {
   const JobOfferValidationException(this.message);

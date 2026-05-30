@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:licence/models/social_models.dart';
+import 'package:khadamati/models/social_models.dart';
 
 class FirestoreConversation {
   const FirestoreConversation({

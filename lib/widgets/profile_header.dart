@@ -1,16 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:licence/models/social_models.dart';
-import 'package:licence/providers/language_providers.dart';
-import 'package:licence/theme/app_theme.dart';
-import 'package:licence/widgets/map_location_link.dart';
-import 'package:licence/widgets/rating_stars.dart';
+import 'package:khadamati/models/social_models.dart';
+import 'package:khadamati/providers/language_providers.dart';
+import 'package:khadamati/theme/app_theme.dart';
+import 'package:khadamati/widgets/map_location_link.dart';
+import 'package:khadamati/widgets/rating_stars.dart';
 
 class ProfileHeader extends StatelessWidget {
-  const ProfileHeader({
-    super.key,
-    required this.user,
-    this.onMessageTap,
-  });
+  const ProfileHeader({super.key, required this.user, this.onMessageTap});
 
   final AppUser user;
   final VoidCallback? onMessageTap;
@@ -140,10 +136,7 @@ class ProfileHeader extends StatelessWidget {
 }
 
 class _MetricCard extends StatelessWidget {
-  const _MetricCard({
-    required this.label,
-    required this.value,
-  });
+  const _MetricCard({required this.label, required this.value});
 
   final String label;
   final String value;
@@ -161,10 +154,7 @@ class _MetricCard extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
-              color: DzColors.muted,
-              fontSize: 12,
-            ),
+            style: const TextStyle(color: DzColors.muted, fontSize: 12),
           ),
           const SizedBox(height: 6),
           Text(

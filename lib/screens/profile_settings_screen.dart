@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:licence/models/social_models.dart';
-import 'package:licence/providers/language_providers.dart';
-import 'package:licence/providers/theme_providers.dart';
-import 'package:licence/theme/app_theme.dart';
-import 'package:licence/widgets/language_toggle_button.dart';
+import 'package:khadamati/models/social_models.dart';
+import 'package:khadamati/providers/language_providers.dart';
+import 'package:khadamati/providers/theme_providers.dart';
+import 'package:khadamati/theme/app_theme.dart';
+import 'package:khadamati/widgets/language_toggle_button.dart';
 
 class ProfileSettingsScreen extends ConsumerStatefulWidget {
   const ProfileSettingsScreen({

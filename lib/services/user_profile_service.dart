@@ -1,9 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
-import 'package:licence/models/app_flow.dart';
-import 'package:licence/models/firebase_user_profile.dart';
-import 'package:licence/services/places_service.dart';
+import 'package:khadamati/models/app_flow.dart';
+import 'package:khadamati/models/firebase_user_profile.dart';
+import 'package:khadamati/services/places_service.dart';
 
 class ProfileValidationException implements Exception {
   const ProfileValidationException(this.message);
@@ -119,39 +119,25 @@ class UserProfileService {
       );
     }
     if (normalizedName.length < 2) {
-      throw const ProfileValidationException(
-        'Enter your full name.',
-      );
+      throw const ProfileValidationException('Enter your full name.');
     }
     if (age == null) {
-      throw const ProfileValidationException(
-        'Enter a valid age.',
-      );
+      throw const ProfileValidationException('Enter a valid age.');
     }
     if (age < 16 || age > 100) {
-      throw const ProfileValidationException(
-        'Age must be between 16 and 100.',
-      );
+      throw const ProfileValidationException('Age must be between 16 and 100.');
     }
     if (phoneDigits.length < 8) {
-      throw const ProfileValidationException(
-        'Enter a valid contact number.',
-      );
+      throw const ProfileValidationException('Enter a valid contact number.');
     }
     if (!_emailPattern.hasMatch(normalizedEmail)) {
-      throw const ProfileValidationException(
-        'Enter a valid email address.',
-      );
+      throw const ProfileValidationException('Enter a valid email address.');
     }
     if (PlacesService.instance.looksLikeCoordinates(normalizedLocation)) {
-      throw const ProfileValidationException(
-        'Enter your location.',
-      );
+      throw const ProfileValidationException('Enter your location.');
     }
     if (normalizedLocation.length < 2) {
-      throw const ProfileValidationException(
-        'Enter your location.',
-      );
+      throw const ProfileValidationException('Enter your location.');
     }
   }
 
@@ -182,36 +168,25 @@ class UserProfileService {
     final normalizedAvatarUrl = avatarUrl.trim();
 
     if (normalizedEmployerName.length < 2) {
-      throw const ProfileValidationException(
-        'Enter the employer name.',
-      );
+      throw const ProfileValidationException('Enter the employer name.');
     }
     if (!_emailPattern.hasMatch(normalizedEmail)) {
-      throw const ProfileValidationException(
-        'Enter a valid contact email.',
-      );
+      throw const ProfileValidationException('Enter a valid contact email.');
     }
     if (normalizedCompanyName.length < 2) {
-      throw const ProfileValidationException(
-        'Enter the company name.',
-      );
+      throw const ProfileValidationException('Enter the company name.');
     }
     if (normalizedDomain.isEmpty) {
-      throw const ProfileValidationException(
-        'Select a domain.',
-      );
+      throw const ProfileValidationException('Select a domain.');
     }
     if (PlacesService.instance.looksLikeCoordinates(normalizedPlace)) {
-      throw const ProfileValidationException(
-        'Enter the company location.',
-      );
+      throw const ProfileValidationException('Enter the company location.');
     }
     if (normalizedPlace.length < 2) {
-      throw const ProfileValidationException(
-        'Enter the company location.',
-      );
+      throw const ProfileValidationException('Enter the company location.');
     }
-    if (normalizedAvatarUrl.isNotEmpty && !_isSupportedImageUrl(normalizedAvatarUrl)) {
+    if (normalizedAvatarUrl.isNotEmpty &&
+        !_isSupportedImageUrl(normalizedAvatarUrl)) {
       throw const ProfileValidationException(
         'Enter a valid profile picture URL.',
       );
@@ -347,13 +322,10 @@ class UserProfileService {
     required String uid,
     required String cvFile,
   }) async {
-    await _users.doc(uid).set(
-      {
-        'cvFile': cvFile.trim(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      },
-      SetOptions(merge: true),
-    );
+    await _users.doc(uid).set({
+      'cvFile': cvFile.trim(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
   }
 
   Future<void> saveEmployerProfile({
@@ -452,34 +424,23 @@ class UserProfileService {
       final employerDoc = _employers.doc(user.uid);
       final batch = FirebaseFirestore.instance.batch();
       final avatarStoragePath = _storagePathForUrl(normalizedAvatarUrl);
-      batch.set(
-        userDoc,
-        {
-          'avatarUrl': normalizedAvatarUrl,
-          'avatarStoragePath': avatarStoragePath,
-          'updatedAt': FieldValue.serverTimestamp(),
-        },
-        SetOptions(merge: true),
-      );
-      batch.set(
-        employerDoc,
-        {
-          'avatarUrl': normalizedAvatarUrl,
-          'avatarStoragePath': avatarStoragePath,
-          'updatedAt': FieldValue.serverTimestamp(),
-        },
-        SetOptions(merge: true),
-      );
+      batch.set(userDoc, {
+        'avatarUrl': normalizedAvatarUrl,
+        'avatarStoragePath': avatarStoragePath,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+      batch.set(employerDoc, {
+        'avatarUrl': normalizedAvatarUrl,
+        'avatarStoragePath': avatarStoragePath,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
       await batch.commit();
     } else {
-      await userDoc.set(
-        {
-          'avatarUrl': normalizedAvatarUrl,
-          'avatarStoragePath': _storagePathForUrl(normalizedAvatarUrl),
-          'updatedAt': FieldValue.serverTimestamp(),
-        },
-        SetOptions(merge: true),
-      );
+      await userDoc.set({
+        'avatarUrl': normalizedAvatarUrl,
+        'avatarStoragePath': _storagePathForUrl(normalizedAvatarUrl),
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
     }
 
     await user.updatePhotoURL(normalizedAvatarUrl);

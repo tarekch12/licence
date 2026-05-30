@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:licence/models/app_flow.dart';
-import 'package:licence/models/social_models.dart';
+import 'package:khadamati/models/app_flow.dart';
+import 'package:khadamati/models/social_models.dart';
 
 enum ApplicationStatus { pending, accepted, completed }
 

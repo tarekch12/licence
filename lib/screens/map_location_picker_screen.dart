@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:licence/providers/language_providers.dart';
-import 'package:licence/services/places_service.dart';
+import 'package:khadamati/providers/language_providers.dart';
+import 'package:khadamati/services/places_service.dart';
 
 class MapLocationPickerScreen extends StatefulWidget {
   const MapLocationPickerScreen({

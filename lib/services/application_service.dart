@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:licence/models/job_application.dart';
-import 'package:licence/models/social_models.dart';
-import 'package:licence/services/notification_service.dart';
+import 'package:khadamati/models/job_application.dart';
+import 'package:khadamati/models/social_models.dart';
+import 'package:khadamati/services/notification_service.dart';
 
 class ApplicationService {
   ApplicationService._();
@@ -40,7 +40,7 @@ class ApplicationService {
     );
 
     await docRef.set(application.toMap(), SetOptions(merge: true));
-    await NotificationService.instance.createNewApplicationNotification(
+    await NotificationService.instance.tryCreateNewApplicationNotification(
       employerId: post.employer.id,
       applicantName: applicant.name,
       offerTitle: post.title,
@@ -55,7 +55,7 @@ class ApplicationService {
       'updatedAt': FieldValue.serverTimestamp(),
     });
 
-    await NotificationService.instance.createApplicationStatusNotification(
+    await NotificationService.instance.tryCreateApplicationStatusNotification(
       applicantId: application.applicant.id,
       employerName: '',
       offerTitle: application.offerTitle,
@@ -111,7 +111,7 @@ class ApplicationService {
       });
     });
 
-    await NotificationService.instance.createApplicationStatusNotification(
+    await NotificationService.instance.tryCreateApplicationStatusNotification(
       applicantId: application.applicant.id,
       employerName: '',
       offerTitle: application.offerTitle,

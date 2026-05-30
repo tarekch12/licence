@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:licence/localization/app_strings.dart';
+import 'package:khadamati/localization/app_strings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum AppLanguage { english, arabic }
@@ -53,9 +53,7 @@ class AppLanguageController extends Notifier<AppLanguage> {
 
   void toggle() {
     setLanguage(
-      state == AppLanguage.english
-          ? AppLanguage.arabic
-          : AppLanguage.english,
+      state == AppLanguage.english ? AppLanguage.arabic : AppLanguage.english,
     );
   }
 }

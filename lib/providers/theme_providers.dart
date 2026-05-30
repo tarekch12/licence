@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:licence/providers/language_providers.dart';
+import 'package:khadamati/providers/language_providers.dart';
 
 enum AppThemePreference { system, light, dark }
 

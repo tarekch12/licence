@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:licence/models/app_flow.dart';
-import 'package:licence/models/job_application.dart';
-import 'package:licence/models/social_models.dart';
-import 'package:licence/providers/language_providers.dart';
-import 'package:licence/theme/app_theme.dart';
-import 'package:licence/widgets/image_carousel.dart';
-import 'package:licence/widgets/map_location_link.dart';
+import 'package:khadamati/models/app_flow.dart';
+import 'package:khadamati/models/job_application.dart';
+import 'package:khadamati/models/social_models.dart';
+import 'package:khadamati/providers/language_providers.dart';
+import 'package:khadamati/theme/app_theme.dart';
+import 'package:khadamati/widgets/image_carousel.dart';
+import 'package:khadamati/widgets/map_location_link.dart';
 
 class PostCard extends StatelessWidget {
   const PostCard({

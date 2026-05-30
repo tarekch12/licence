@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:licence/theme/app_theme.dart';
+import 'package:khadamati/theme/app_theme.dart';
 
 class PageShell extends StatelessWidget {
   const PageShell({
@@ -109,10 +109,7 @@ class _TopBar extends StatelessWidget {
               ),
               const Text(
                 'Job onboarding',
-                style: TextStyle(
-                  color: Color(0xFF6B7280),
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: Color(0xFF6B7280), fontSize: 12),
               ),
             ],
           ),

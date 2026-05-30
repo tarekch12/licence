@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:licence/providers/language_providers.dart';
-import 'package:licence/screens/map_location_picker_screen.dart';
-import 'package:licence/services/places_service.dart';
+import 'package:khadamati/providers/language_providers.dart';
+import 'package:khadamati/screens/map_location_picker_screen.dart';
+import 'package:khadamati/services/places_service.dart';
 
 class LocationAutocompleteField extends StatefulWidget {
   const LocationAutocompleteField({
@@ -138,9 +138,8 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
   Future<void> _openMaps() async {
     final result = await Navigator.of(context).push<String>(
       MaterialPageRoute<String>(
-        builder: (_) => MapLocationPickerScreen(
-          initialQuery: widget.controller.text,
-        ),
+        builder: (_) =>
+            MapLocationPickerScreen(initialQuery: widget.controller.text),
       ),
     );
 
@@ -151,18 +150,16 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
     if (PlacesService.instance.looksLikeCoordinates(normalizedResult)) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(_unresolvedPlaceMessage),
-          ),
-        );
+        ..showSnackBar(SnackBar(content: Text(_unresolvedPlaceMessage)));
       return;
     }
     final resolvedResult = await PlacesService.instance.resolveDisplayLocation(
       value: normalizedResult,
       languageCode: Localizations.localeOf(context).languageCode,
     );
-    final displayValue = resolvedResult.isEmpty ? normalizedResult : resolvedResult;
+    final displayValue = resolvedResult.isEmpty
+        ? normalizedResult
+        : resolvedResult;
     widget.controller.value = TextEditingValue(
       text: displayValue,
       selection: TextSelection.collapsed(offset: displayValue.length),
@@ -173,9 +170,7 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
   void _selectSuggestion(PlaceSuggestion suggestion) {
     widget.controller.value = TextEditingValue(
       text: suggestion.description,
-      selection: TextSelection.collapsed(
-        offset: suggestion.description.length,
-      ),
+      selection: TextSelection.collapsed(offset: suggestion.description.length),
     );
     setState(() => _suggestions = const <PlaceSuggestion>[]);
   }
@@ -250,10 +245,7 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
                 width: 1.4,
               ),
             ),
-            hintStyle: const TextStyle(
-              color: Color(0xFF9CA5B4),
-              fontSize: 15,
-            ),
+            hintStyle: const TextStyle(color: Color(0xFF9CA5B4), fontSize: 15),
           ),
         ),
         const SizedBox(height: 8),
@@ -261,28 +253,19 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
           _suggestions.isEmpty
               ? strings.typeLocationToSeeSuggestions
               : strings.tapSuggestionToFillLocation,
-          style: const TextStyle(
-            color: Color(0xFF7A8395),
-            fontSize: 12,
-          ),
+          style: const TextStyle(color: Color(0xFF7A8395), fontSize: 12),
         ),
         const SizedBox(height: 4),
         Text(
           strings.openMapsExternallyHint,
-          style: const TextStyle(
-            color: Color(0xFF98A2B3),
-            fontSize: 11,
-          ),
+          style: const TextStyle(color: Color(0xFF98A2B3), fontSize: 11),
         ),
         if (!PlacesService.instance.isConfigured &&
             widget.controller.text.trim().isNotEmpty) ...[
           const SizedBox(height: 8),
           Text(
             strings.googleMapsApiKeyRequired,
-            style: const TextStyle(
-              color: Color(0xFF7A8395),
-              fontSize: 12,
-            ),
+            style: const TextStyle(color: Color(0xFF7A8395), fontSize: 12),
           ),
         ],
         if (_suggestions.isNotEmpty) ...[

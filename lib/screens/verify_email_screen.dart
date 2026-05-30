@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:licence/providers/auth_providers.dart';
-import 'package:licence/providers/language_providers.dart';
-import 'package:licence/routes/app_routes.dart';
+import 'package:khadamati/providers/auth_providers.dart';
+import 'package:khadamati/providers/language_providers.dart';
+import 'package:khadamati/routes/app_routes.dart';
 
 class VerifyEmailScreen extends ConsumerWidget {
   const VerifyEmailScreen({super.key});

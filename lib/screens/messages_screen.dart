@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:licence/models/firestore_conversation.dart';
-import 'package:licence/models/social_models.dart';
-import 'package:licence/providers/language_providers.dart';
-import 'package:licence/screens/chat_screen.dart';
-import 'package:licence/services/conversation_service.dart';
-import 'package:licence/theme/app_theme.dart';
+import 'package:khadamati/models/firestore_conversation.dart';
+import 'package:khadamati/models/social_models.dart';
+import 'package:khadamati/providers/language_providers.dart';
+import 'package:khadamati/screens/chat_screen.dart';
+import 'package:khadamati/services/conversation_service.dart';
+import 'package:khadamati/theme/app_theme.dart';
 
 class MessagesScreen extends StatefulWidget {
   const MessagesScreen({super.key, required this.currentUser});

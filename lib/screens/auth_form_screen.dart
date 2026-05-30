@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:licence/providers/auth_providers.dart';
-import 'package:licence/providers/language_providers.dart';
-import 'package:licence/routes/app_routes.dart';
-import 'package:licence/widgets/auth_shell.dart';
-import 'package:licence/widgets/language_toggle_button.dart';
+import 'package:khadamati/providers/auth_providers.dart';
+import 'package:khadamati/providers/language_providers.dart';
+import 'package:khadamati/routes/app_routes.dart';
+import 'package:khadamati/widgets/auth_shell.dart';
+import 'package:khadamati/widgets/language_toggle_button.dart';
 
 class AuthFormScreen extends ConsumerStatefulWidget {
   const AuthFormScreen({super.key});
@@ -14,9 +14,7 @@ class AuthFormScreen extends ConsumerStatefulWidget {
 }
 
 class _AuthFormScreenState extends ConsumerState<AuthFormScreen> {
-  static final RegExp _emailPattern = RegExp(
-    r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-  );
+  static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   late final TextEditingController _emailController;
   late final TextEditingController _passwordController;
@@ -80,11 +78,12 @@ class _AuthFormScreenState extends ConsumerState<AuthFormScreen> {
     }
 
     try {
-      final verificationWarning =
-          await ref.read(authControllerProvider.notifier).signUp(
-                email: _emailController.text.trim(),
-                password: _passwordController.text,
-              );
+      final verificationWarning = await ref
+          .read(authControllerProvider.notifier)
+          .signUp(
+            email: _emailController.text.trim(),
+            password: _passwordController.text,
+          );
 
       if (!mounted) {
         return;

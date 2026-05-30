@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:licence/app/job_connect_app.dart';
+import 'package:khadamati/app/job_connect_app.dart';
 
 void main() {
   testWidgets('sign up employer flow opens employer profile before app shell', (
@@ -17,7 +17,10 @@ void main() {
     await tester.tap(find.text('Sign up').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('After this step, complete the profile information.'), findsOneWidget);
+    expect(
+      find.text('After this step, complete the profile information.'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Employer'));
     await tester.pumpAndSettle();

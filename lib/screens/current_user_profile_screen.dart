@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:licence/models/app_flow.dart';
-import 'package:licence/models/social_models.dart';
-import 'package:licence/providers/language_providers.dart';
-import 'package:licence/screens/profile_settings_screen.dart';
-import 'package:licence/services/auth_service.dart';
-import 'package:licence/services/storage_service.dart';
-import 'package:licence/services/user_profile_service.dart';
-import 'package:licence/theme/app_theme.dart';
-import 'package:licence/widgets/app_text_field.dart';
-import 'package:licence/widgets/location_autocomplete_field.dart';
-import 'package:licence/widgets/map_location_link.dart';
+import 'package:khadamati/models/app_flow.dart';
+import 'package:khadamati/models/social_models.dart';
+import 'package:khadamati/providers/language_providers.dart';
+import 'package:khadamati/screens/profile_settings_screen.dart';
+import 'package:khadamati/services/auth_service.dart';
+import 'package:khadamati/services/storage_service.dart';
+import 'package:khadamati/services/user_profile_service.dart';
+import 'package:khadamati/theme/app_theme.dart';
+import 'package:khadamati/widgets/app_text_field.dart';
+import 'package:khadamati/widgets/location_autocomplete_field.dart';
+import 'package:khadamati/widgets/map_location_link.dart';
 
 class CurrentUserProfileScreen extends ConsumerStatefulWidget {
   const CurrentUserProfileScreen({

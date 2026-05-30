@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:licence/models/app_flow.dart';
-import 'package:licence/models/social_models.dart';
-import 'package:licence/providers/language_providers.dart';
-import 'package:licence/theme/app_theme.dart';
-import 'package:licence/widgets/map_location_link.dart';
+import 'package:khadamati/models/app_flow.dart';
+import 'package:khadamati/models/social_models.dart';
+import 'package:khadamati/providers/language_providers.dart';
+import 'package:khadamati/theme/app_theme.dart';
+import 'package:khadamati/widgets/map_location_link.dart';
+import 'package:khadamati/widgets/signal_button.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class PublicProfileScreen extends StatelessWidget {
@@ -334,19 +335,36 @@ class PublicProfileScreen extends StatelessWidget {
                           ],
                           if (onMessageTap != null) ...[
                             const SizedBox(height: 18),
-                            SizedBox(
-                              width: double.infinity,
-                              child: FilledButton.icon(
-                                onPressed: onMessageTap,
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: DzColors.primary,
-                                  minimumSize: const Size(double.infinity, 54),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(18),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: FilledButton.icon(
+                                    onPressed: onMessageTap,
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: DzColors.primary,
+                                      minimumSize: const Size(
+                                        double.infinity,
+                                        54,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(18),
+                                      ),
+                                    ),
+                                    icon: const Icon(Icons.send_rounded),
+                                    label: Text(strings.sendMessage),
                                   ),
                                 ),
-                                icon: const Icon(Icons.send_rounded),
-                                label: Text(strings.sendMessage),
+                                const SizedBox(width: 10),
+                                SignalButton(targetUser: user, showLabel: true),
+                              ],
+                            ),
+                          ] else ...[
+                            const SizedBox(height: 18),
+                            SizedBox(
+                              width: double.infinity,
+                              child: SignalButton(
+                                targetUser: user,
+                                showLabel: true,
                               ),
                             ),
                           ],
