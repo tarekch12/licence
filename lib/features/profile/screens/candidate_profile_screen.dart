@@ -432,16 +432,16 @@ class _CandidateAvatarField extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    controller.text.trim().isEmpty
-                        ? strings.openFilesUploadProfilePhoto
-                        : strings.imageUploadedToStorage,
-                    style: TextStyle(
-                      color: colorScheme.onSurfaceVariant,
-                      fontSize: 13,
-                      height: 1.35,
-                    ),
-                  ),
+                  // Text(
+                  //   controller.text.trim().isEmpty
+                  //       ? strings.openFilesUploadProfilePhoto
+                  //       : strings.imageUploadedToStorage,
+                  //   style: TextStyle(
+                  //     color: colorScheme.onSurfaceVariant,
+                  //     fontSize: 13,
+                  //     height: 1.35,
+                  //   ),
+                  // ),
                 ],
               ),
             ),

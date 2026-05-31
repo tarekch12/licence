@@ -4,9 +4,9 @@ import 'package:khadamati/core/models/social_models.dart';
 import 'package:khadamati/core/providers/language_providers.dart';
 import 'package:khadamati/core/routes/app_routes.dart';
 import 'package:khadamati/features/auth/services/auth_service.dart';
+import 'package:khadamati/features/location/widgets/location_autocomplete_field.dart';
 import 'package:khadamati/features/profile/services/storage_service.dart';
 import 'package:khadamati/features/profile/services/user_profile_service.dart';
-import 'package:khadamati/features/location/widgets/location_autocomplete_field.dart';
 
 class PosterProfileScreen extends StatefulWidget {
   const PosterProfileScreen({super.key, required this.flowData});
@@ -509,16 +509,16 @@ class _EmployerAvatarField extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    controller.text.trim().isEmpty
-                        ? strings.openFilesUploadProfilePhoto
-                        : strings.imageUploadedToStorage,
-                    style: TextStyle(
-                      color: colorScheme.onSurfaceVariant,
-                      fontSize: 13,
-                      height: 1.35,
-                    ),
-                  ),
+                  // Text(
+                  //   controller.text.trim().isEmpty
+                  //       ? strings.openFilesUploadProfilePhoto
+                  //       : strings.imageUploadedToStorage,
+                  //   style: TextStyle(
+                  //     color: colorScheme.onSurfaceVariant,
+                  //     fontSize: 13,
+                  //     height: 1.35,
+                  //   ),
+                  // ),
                 ],
               ),
             ),

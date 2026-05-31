@@ -294,7 +294,7 @@ class _CurrentUserProfileScreenState
       );
 
       widget.onUserChanged(widget.user.copyWith(avatarUrl: avatarUrl));
-      _showMessage(strings.imageUploadedToStorage);
+     // _showMessage(strings.imageUploadedToStorage);
     } on StorageUploadException catch (error) {
       _showMessage(strings.translateStorageMessage(error.message));
     } catch (_) {
