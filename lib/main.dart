@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:khadamati/app/job_connect_app.dart';
 import 'package:khadamati/firebase_options.dart';
-import 'package:khadamati/providers/language_providers.dart';
-import 'package:khadamati/services/push_notification_service.dart';
+import 'package:khadamati/core/providers/language_providers.dart';
+import 'package:khadamati/features/notifications/services/push_notification_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> main() async {
